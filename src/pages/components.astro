@@ -1,0 +1,1268 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Callout from '@/components/Callout.astro';
+import Accordion from '@/components/Accordion.astro';
+import Tabs from '@/components/Tabs.astro';
+import TabPanel from '@/components/TabPanel.astro';
+import LinkCard from '@/components/LinkCard.astro';
+import RepoCard from '@/components/RepoCard.astro';
+import ShapeLoader from '@/components/ShapeLoader.astro';
+import Steps from '@/components/Steps.astro';
+import StepItem from '@/components/StepItem.astro';
+import MetricGrid from '@/components/MetricGrid.astro';
+import MetricCard from '@/components/MetricCard.astro';
+import Figure from '@/components/Figure.astro';
+import ImageGallery from '@/components/ImageGallery.astro';
+import Badge from '@/components/Badge.astro';
+import QuoteCard from '@/components/QuoteCard.astro';
+import CompareCard from '@/components/CompareCard.astro';
+import ProgressBar from '@/components/ProgressBar.astro';
+import VideoEmbed from '@/components/VideoEmbed.astro';
+import AudioCard from '@/components/AudioCard.astro';
+import Spoiler from '@/components/Spoiler.astro';
+import Checklist from '@/components/Checklist.astro';
+import ChecklistItem from '@/components/ChecklistItem.astro';
+import Carousel from '@/components/Carousel.astro';
+import CarouselItem from '@/components/CarouselItem.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import WavyDivider from '@/components/WavyDivider.astro';
+import demoShapes from '@/assets/demo-shapes.svg';
+import demoSurfaces from '@/assets/demo-surfaces.svg';
+import demoMotion from '@/assets/demo-motion.svg';
+---
+
+<BaseLayout
+  title="可选组件库"
+  description="M3E.Journal 内置的 Material 3 Expressive 可选内容组件，可直接用于 MDX 文章与自定义页面。"
+>
+  <div class="m3-container m3-components-page">
+    <PageHeader
+      backHref="/about"
+      backLabel="关于模板"
+      kicker="Components"
+      title="可选组件展板"
+    />
+
+    <div class="m3-comp-sections">
+      <!-- 1. MetricGrid & MetricCard -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">指标网格 (MetricGrid / MetricCard)</h2>
+          <code class="m3-comp-path">@/components/MetricGrid.astro</code>
+        </div>
+        <MetricGrid columns={3} label="组件系统指标">
+          <MetricCard
+            label="内置主题"
+            value="5 × 2"
+            hint="5 套调色盘 × 明暗双模式实时切换"
+            shape="clover"
+            icon="palette"
+            tone="primary"
+          />
+          <MetricCard
+            label="圆角与动效"
+            value="Spring"
+            hint="空间弹性曲线 + 分组圆角联动"
+            shape="scallop"
+            icon="bolt"
+            tone="secondary"
+          />
+          <MetricCard
+            label="构建产物"
+            value="100% SSG"
+            hint="零运行时模板开销，纯静态输出"
+            shape="gem"
+            icon="layers"
+            tone="tertiary"
+          />
+        </MetricGrid>
+      </section>
+
+      <!-- 2. Tabs & TabPanel -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">分段选项卡 (Tabs / TabPanel)</h2>
+          <code class="m3-comp-path">@/components/Tabs.astro</code>
+        </div>
+        <Tabs label="MDX 引入示例">
+          <TabPanel title="MDX 引入" icon="code" badge="推荐">
+            <pre class="m3-comp-code"><code>{`import Tabs from '@/components/Tabs.astro';
+import TabPanel from '@/components/TabPanel.astro';
+
+<Tabs label="包管理器">
+  <TabPanel title="pnpm" icon="terminal">pnpm dev</TabPanel>
+  <TabPanel title="npm">npm run dev</TabPanel>
+</Tabs>`}</code></pre>
+          </TabPanel>
+          <TabPanel title="包管理器" icon="terminal">
+            <pre class="m3-comp-code"><code>{`# 安装依赖并启动本地开发服务器
+pnpm install
+pnpm dev`}</code></pre>
+          </TabPanel>
+          <TabPanel title="键盘无障碍" icon="tune">
+            支持 <code>ArrowLeft</code> / <code>ArrowRight</code>、<code>Home</code> / <code>End</code> 方向键在选项卡间焦点切换，并附带完整 WAI-ARIA <code>tablist</code> 语义。
+          </TabPanel>
+        </Tabs>
+      </section>
+
+      <!-- 3. Accordion -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">折叠面板 (Accordion)</h2>
+          <code class="m3-comp-path">@/components/Accordion.astro</code>
+        </div>
+        <div class="m3-grouped-list">
+          <Accordion
+            title="如何在 Markdown / MDX 中使用这些组件？"
+            subtitle="推荐在 .mdx 文章顶部按需 import"
+            badge="MDX"
+            icon="widgets"
+            tone="primary"
+            open
+          >
+            <p>
+              Astro 内置的 <code>@astrojs/mdx</code> 允许你在 <code>.mdx</code> 文件中像写 JSX 一样引入任何 <code>.astro</code> 组件，普通 <code>.md</code> 只需修改后缀为 <code>.mdx</code> 即可使用。
+            </p>
+          </Accordion>
+          <Accordion
+            title="分组圆角是如何自动计算的？"
+            subtitle="复用全局 .m3-grouped-list 容器"
+            icon="layers"
+            tone="surface"
+          >
+            <p>
+              只要将多个 <code>&lt;Accordion /&gt;</code> 或 <code>&lt;LinkCard /&gt;</code> 放入 <code>&lt;div class="m3-grouped-list"&gt;</code>，首尾卡片会自动获得 <code>28px</code> 外圆角，中间邻接边自动保持 <code>4px</code>。
+            </p>
+          </Accordion>
+          <Accordion
+            title="是否兼容深浅色与减弱动画偏好？"
+            subtitle="遵循 tokens.css 与 prefers-reduced-motion"
+            icon="tune"
+            tone="tertiary"
+          >
+            <p>
+              所有新增组件全部基于语义化 CSS 变量（<code>--md-sys-color-*</code>）编写，并在 <code>prefers-reduced-motion: reduce</code> 下自动跳过非必要位移动画。
+            </p>
+          </Accordion>
+        </div>
+      </section>
+
+      <!-- 4. Steps & StepItem -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">步骤引导 (Steps / StepItem)</h2>
+          <code class="m3-comp-path">@/components/Steps.astro</code>
+        </div>
+        <Steps label="新建文章流程">
+          <StepItem title="在内容目录创建 MDX 文件" tone="primary">
+            在 <code>src/content/blog/</code> 下新建 <code>my-post.mdx</code>，填写标题、摘要、标签与 <code>accentShape</code>。
+          </StepItem>
+          <StepItem title="按需引入表现力组件" tone="secondary">
+            在正文前导入 <code>Callout</code>、<code>Tabs</code>、<code>Accordion</code>、<code>LinkCard</code> 或 <code>Figure</code> 来丰富技术叙事。
+          </StepItem>
+          <StepItem title="运行校验与静态构建" tone="tertiary">
+            执行 <code>pnpm check &amp;&amp; pnpm build</code> 检查类型与链接完整性，即可部署到任意静态托管平台。
+          </StepItem>
+        </Steps>
+      </section>
+
+      <!-- 5. LinkCard -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">引用链接卡片 (LinkCard)</h2>
+          <code class="m3-comp-path">@/components/LinkCard.astro</code>
+        </div>
+        <div class="m3-grouped-list">
+          <LinkCard
+            title="阅读《Material 3 Expressive：当设计系统开始“表达情绪”》"
+            description="拆解动态色调层级、有机几何与弹性物理动效的设计原则。"
+            href="/blog/material-3-expressive-design"
+            badge="站内精选"
+            shape="clover"
+            tone="primary"
+          />
+          <LinkCard
+            title="浏览全部标签归档"
+            description="按主题快速探索 Astro、Motion、Design Tokens 与排版实践文章。"
+            href="/tags"
+            badge="标签云"
+            shape="scallop"
+            icon="sell"
+            tone="secondary"
+          />
+          <LinkCard
+            title="Astro 官方文档"
+            description="了解 Astro 5 Content Layer、MDX 集成与 View Transitions。"
+            href="https://docs.astro.build"
+            shape="gem"
+            tone="tertiary"
+          />
+        </div>
+      </section>
+
+      <!-- 5b. RepoCard -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">GitHub 仓库展示卡片 (RepoCard)</h2>
+          <code class="m3-comp-path">@/components/RepoCard.astro</code>
+        </div>
+        <div class="m3-grouped-list">
+          <RepoCard
+            repo="withastro/astro"
+            description="The web framework for content-driven websites. Build faster with Zero-JS islands & Content Layer."
+            language="TypeScript"
+            stars={50200}
+            forks={2680}
+            license="MIT"
+            topics={['astro', 'ssg', 'web-framework']}
+            tone="surface"
+          />
+          <RepoCard
+            repo="material-components/material-web"
+            description="Material Design 3 Web Components powered by Lit and Material You design tokens."
+            language="TypeScript"
+            stars={12400}
+            forks={2100}
+            license="Apache-2.0"
+            topics={['material-design', 'web-components', 'lit']}
+            tone="primary"
+          />
+        </div>
+      </section>
+
+      <!-- 6. Figure, ImageGallery & Callout -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">图片画框 (Figure) 与图库 (ImageGallery)</h2>
+          <code class="m3-comp-path">@/components/Figure.astro / ImageGallery.astro</code>
+        </div>
+        <Figure
+          src={demoShapes}
+          alt="Material 3 Expressive 形状与渐变几何示例"
+          caption="支持传入 astro:assets 本地导入或 URL 字符串，内置宽高比裁剪与全局灯箱放大（点击右上角或图片任意处即可预览）。"
+          credit="Lightbox"
+          ratio="21/9"
+          tone="primary"
+        />
+        <ImageGallery
+          columns={3}
+          ratio="16/9"
+          tone="secondary"
+          caption="多图 Bento 图库支持 2/3 列自适应网格，点击任意图片可呼出全局灯箱并通过键盘方向键或按钮切换浏览。"
+          images={[
+            {
+              src: demoShapes,
+              alt: 'Expressive 形状系统',
+              caption: 'Shapes：35 种几何容器与形态平滑过渡',
+            },
+            {
+              src: demoSurfaces,
+              alt: 'Surface 色阶与圆角层级',
+              caption: 'Surfaces：Bento 表面色阶与嵌套圆角',
+            },
+            {
+              src: demoMotion,
+              alt: 'Spring 弹性物理曲线',
+              caption: 'Motion：弹簧阻尼动效与阅读波浪线',
+            },
+          ]}
+        />
+        <Figure
+          caption="不传入 src 时，Figure 同样可以作为普通容器包裹自定义图表、SVG 或交互演示。"
+          credit="Slot Demo"
+          tone="surface"
+        >
+          <div class="m3-figure-demo" aria-hidden="true">
+            <div class="m3-figure-demo__pill">Surface Lowest</div>
+            <div class="m3-figure-demo__pill m3-figure-demo__pill--mid">Primary Container</div>
+            <div class="m3-figure-demo__pill m3-figure-demo__pill--end">Tertiary Container</div>
+          </div>
+        </Figure>
+        <Callout type="note" title="全站可选图片能力说明">
+          Markdown / MDX 正文内的普通图片会自动启用点击放大灯箱（添加 <code>data-no-lightbox</code> 可禁用）；文章 Frontmatter 支持可选 <code>cover</code>、<code>coverAlt</code>、<code>coverCaption</code>，会自动同步到文章卡片封面、文章顶部头图及 OpenGraph/Twitter 卡片元数据；作者卡片亦支持在 <code>src/data/site.ts</code> 中可选配置 <code>avatarSrc</code>。
+        </Callout>
+        <Callout type="tip" title="已有提示块支持 4 种语义色调">
+          <code>Callout</code> 支持 <code>note</code>、<code>tip</code>、<code>warning</code> 与 <code>expressive</code> 四种变体，与上述新组件共用同一套圆角和色阶系统。
+        </Callout>
+      </section>
+
+      <!-- 7. Badge -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">行内徽章 (Badge)</h2>
+          <code class="m3-comp-path">@/components/Badge.astro</code>
+        </div>
+        <div class="m3-badge-row">
+          <Badge tone="primary" dot pulse>实时主题已启用</Badge>
+          <Badge tone="secondary" icon="widgets">Astro 5 + MDX</Badge>
+          <Badge tone="tertiary" icon="bolt">Spring Motion</Badge>
+          <Badge tone="surface">v1.0.0</Badge>
+          <Badge tone="outline" size="sm">Optional</Badge>
+        </div>
+      </section>
+
+      <!-- 8. QuoteCard -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">引言卡片 (QuoteCard)</h2>
+          <code class="m3-comp-path">@/components/QuoteCard.astro</code>
+        </div>
+        <QuoteCard
+          author="Material 3 Expressive"
+          role="Design Language"
+          source="Shapes & Spring Physics"
+          tone="secondary"
+          shape="clover"
+        >
+          有表现力的界面不仅传递信息，还通过形状变形、色调对比与弹簧节奏建立情感共鸣。
+        </QuoteCard>
+      </section>
+
+      <!-- 9. CompareCard -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">正反 / 前后对比卡片 (CompareCard)</h2>
+          <code class="m3-comp-path">@/components/CompareCard.astro</code>
+        </div>
+        <CompareCard
+          mode="do-dont"
+          leftTitle="推荐：语义化 Tonal Surface"
+          rightTitle="避免：硬编码白色半透明"
+          leftBadge="M3 Spec"
+          rightBadge="易在深色模式失效"
+        >
+          <Fragment slot="left">
+            使用 <code>color-mix(in srgb, var(--md-sys-color-on-primary-container) 11%, transparent)</code> 混合前景与背景，确保明暗模式及 5 套主题下对比度稳定。
+          </Fragment>
+          <Fragment slot="right">
+            直接写死 <code>rgb(255 255 255 / 0.22)</code> 或纯白底色，切换到深色模式后容易发灰、刺眼或丢失层次感。
+          </Fragment>
+        </CompareCard>
+      </section>
+
+      <!-- 10. ProgressBar -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">波浪 / 线性进度条 (ProgressBar)</h2>
+          <code class="m3-comp-path">@/components/ProgressBar.astro</code>
+        </div>
+        <div class="m3-pb-demo">
+          <ProgressBar
+            label="设计令牌与组件化覆盖率"
+            value={78}
+            hint="未满 100% 时展示流动波浪进度线"
+            tone="primary"
+          />
+          <ProgressBar
+            label="静态构建与类型校验"
+            value={100}
+            hint="达到 100% 后自动拉直为水平直线"
+            tone="tertiary"
+          />
+          <ProgressBar
+            label="经典线性进度样式 (variant='linear')"
+            value={64}
+            variant="linear"
+            tone="secondary"
+          />
+        </div>
+      </section>
+
+      <!-- 11. Checklist & ChecklistItem -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">交互清单 (Checklist / ChecklistItem)</h2>
+          <code class="m3-comp-path">@/components/Checklist.astro</code>
+        </div>
+        <Checklist title="发布前检查清单（支持点击勾选）">
+          <ChecklistItem
+            label="配置 src/data/site.ts 站点名称、作者与 Bilibili 社交链接"
+            hint="支持自定义头像形状与预设主题"
+            checked
+            interactive
+            badge="已完成"
+          />
+          <ChecklistItem
+            label="用 MDX 编写长文并引入 Tabs、CompareCard 或 VideoEmbed"
+            hint="点击左侧 Material 复选框可即时切换状态"
+            interactive
+            badge="可交互"
+          />
+          <ChecklistItem
+            label="运行 pnpm check && pnpm build 验证无报错"
+            hint="静态条目模式（未开启 interactive）"
+            checked
+          />
+        </Checklist>
+      </section>
+
+      <!-- 12. Carousel & CarouselItem -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">横向画廊 (Carousel / CarouselItem)</h2>
+          <code class="m3-comp-path">@/components/Carousel.astro</code>
+        </div>
+        <Carousel label="组件特性横向画廊">
+          <CarouselItem
+            title="Shape Morphing"
+            subtitle="鼠标悬停或点击即可驱动多边形平滑变形"
+            href="/about"
+            shape="clover"
+            tone="primary"
+          />
+          <CarouselItem
+            title="分组圆角容器"
+            subtitle="外圆角 28px 与内邻接圆角 4px 自动联动"
+            href="/blog"
+            shape="scallop"
+            tone="secondary"
+          />
+          <CarouselItem
+            title="Dynamic Color"
+            subtitle="5 套调色盘与明暗双模式实时切换"
+            shape="arch"
+            tone="tertiary"
+          />
+          <CarouselItem
+            title="Bilibili 视频懒加载"
+            subtitle="点击封面再加载播放器，保持零首屏负担"
+            shape="gem"
+            tone="surface"
+            width="lg"
+          />
+        </Carousel>
+      </section>
+
+      <!-- 13. VideoEmbed -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">视频嵌入 (VideoEmbed / Bilibili)</h2>
+          <code class="m3-comp-path">@/components/VideoEmbed.astro</code>
+        </div>
+        <VideoEmbed
+          bvid="BV1GJ411x7h7"
+          title="Bilibili 懒加载视频卡片示例"
+          caption="传入 bvid 后默认展示轻量封面，用户点击播放按钮后才注入 Bilibili iframe 播放器。"
+          tone="primary"
+        />
+      </section>
+
+      <!-- 14. AudioCard -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">音频播放卡片 (AudioCard)</h2>
+          <code class="m3-comp-path">@/components/AudioCard.astro</code>
+        </div>
+        <AudioCard
+          src="/audio/demo-chime.wav"
+          title="Expressive Chime (Demo)"
+          artist="M3E Sound Lab"
+          caption="原生 <audio> 驱动的轻量播放器：支持拖拽进度、多卡片互斥播放与路由切换自动暂停。"
+          tone="primary"
+        />
+      </section>
+
+      <!-- 15. Spoiler -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">剧透与答案遮罩 (Spoiler)</h2>
+          <code class="m3-comp-path">@/components/Spoiler.astro</code>
+        </div>
+        <p class="m3-comp-inline-demo">
+          支持行内轻遮罩，例如：<Spoiler hint="剧透">点击即可平滑揭晓这段隐藏结论</Spoiler>，也支持不带提示词的纯模糊文本：<Spoiler>关键参数</Spoiler>。
+        </p>
+        <Spoiler block hint="点击查看本题 / 代码解析">
+          <p>
+            当 <code>block</code> 属性开启时，整个区域会显示独立的折叠顶栏与模糊保护层；点击后不仅会平滑去模糊，内部文本也会恢复正常选中与复制能力。
+          </p>
+        </Spoiler>
+      </section>
+
+      <!-- 16. ShapeLoader -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">变形加载指示器 (ShapeLoader)</h2>
+          <code class="m3-comp-path">@/components/ShapeLoader.astro</code>
+        </div>
+        <div class="m3-badge-row">
+          <ShapeLoader size={34} tone="primary" label="加载中示例（Primary）" />
+          <ShapeLoader size={34} tone="secondary" label="加载中示例（Secondary）" />
+          <ShapeLoader size={34} tone="tertiary" label="加载中示例（Tertiary）" />
+          <ShapeLoader size={28} tone="primary" contained label="容器加载示例（Primary）" />
+          <ShapeLoader size={28} tone="secondary" contained label="容器加载示例（Secondary）" />
+          <ShapeLoader size={28} tone="tertiary" contained label="容器加载示例（Tertiary）" />
+        </div>
+      </section>
+
+      <!-- 17. Expressive Button Family: Split Button / Connected Group / Toggle Button -->
+      <section class="m3-comp-section">
+        <div class="m3-comp-section__head">
+          <h2 class="m3-headline-lg">表现力按钮家族 (Split Button / Connected Group / Toggle Button)</h2>
+          <code class="m3-comp-path">.m3-split-btn / .m3-connected-group / .m3-toggle-btn</code>
+        </div>
+
+        <div class="m3-btn-family">
+          <!-- 17a. Split Button -->
+          <div class="m3-btn-demo-card">
+            <div class="m3-btn-demo-card__head">
+              <div>
+                <h3 class="m3-title-lg">分裂按钮 (Split Button)</h3>
+                <p class="m3-btn-demo-card__desc">
+                  左侧主动作与右侧触发器成对出现：外侧保持 <code>20px</code> 胶囊，内邻接角 <code>4px</code>；展开菜单时右侧按钮四角变为全胶囊且箭头翻转 <code>180°</code>。
+                </p>
+              </div>
+              <code class="m3-comp-path">.m3-split-btn / __lead / __trail</code>
+            </div>
+
+            <div class="m3-btn-demo-card__stage">
+              <div class="m3-comp-split-wrap" data-comp-split-wrap>
+                <div class="m3-split-btn" data-comp-split role="group" aria-label="分裂按钮交互示例">
+                  <button type="button" class="m3-split-btn__lead" data-comp-split-lead>
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="bolt" size={18} />
+                    <span>快速操作</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-split-btn__trail"
+                    id="m3-comp-split-trigger"
+                    data-comp-split-trail
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls="m3-comp-split-menu"
+                    aria-label="展开更多操作菜单"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="keyboard_arrow_down" size={18} class="m3-split-btn__chevron" />
+                  </button>
+                </div>
+
+                <div
+                  class="m3-comp-split-popover m3-popover-surface"
+                  id="m3-comp-split-menu"
+                  data-comp-split-menu
+                  role="menu"
+                  aria-labelledby="m3-comp-split-trigger"
+                  hidden
+                >
+                  <div class="m3-comp-menu-label" role="presentation">Edit</div>
+                  <div class="m3-grouped-list m3-grouped-list--compact" role="none">
+                    <button
+                      type="button"
+                      class="m3-grouped-item m3-comp-menu-item"
+                      role="menuitem"
+                      data-comp-menu-action="Edit · 复制配置"
+                    >
+                      <md-ripple></md-ripple>
+                      <MaterialIcon name="content_copy" size={18} />
+                      <span>复制配置</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="m3-grouped-item m3-comp-menu-item"
+                      role="menuitem"
+                      data-comp-menu-action="Edit · 编辑备注"
+                    >
+                      <md-ripple></md-ripple>
+                      <MaterialIcon name="notes" size={18} />
+                      <span>编辑备注</span>
+                    </button>
+                  </div>
+
+                  <md-divider class="m3-comp-menu-divider"></md-divider>
+
+                  <div class="m3-comp-menu-label" role="presentation">Settings</div>
+                  <div class="m3-grouped-list m3-grouped-list--compact" role="none">
+                    <button
+                      type="button"
+                      class="m3-grouped-item m3-comp-menu-item"
+                      role="menuitem"
+                      data-comp-menu-action="Settings · 参数调优"
+                    >
+                      <md-ripple></md-ripple>
+                      <MaterialIcon name="tune" size={18} />
+                      <span>参数调优</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="m3-grouped-item m3-comp-menu-item"
+                      role="menuitem"
+                      data-comp-menu-action="Settings · 显示偏好"
+                    >
+                      <md-ripple></md-ripple>
+                      <MaterialIcon name="visibility" size={18} />
+                      <span>显示偏好</span>
+                    </button>
+                  </div>
+
+                  <md-divider class="m3-comp-menu-divider"></md-divider>
+
+                  <div class="m3-comp-menu-label" role="presentation">Quick Actions</div>
+                  <div class="m3-grouped-list m3-grouped-list--compact" role="none">
+                    <button
+                      type="button"
+                      class="m3-grouped-item m3-comp-menu-item"
+                      role="menuitem"
+                      data-comp-menu-action="Quick Actions · 分享组件"
+                    >
+                      <md-ripple></md-ripple>
+                      <MaterialIcon name="share" size={18} />
+                      <span>分享组件</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="m3-grouped-item m3-comp-menu-item"
+                      role="menuitem"
+                      data-comp-menu-action="Quick Actions · 收藏预设"
+                    >
+                      <md-ripple></md-ripple>
+                      <MaterialIcon name="bookmark" size={18} />
+                      <span>收藏预设</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <span class="m3-btn-demo-status" data-comp-split-status aria-live="polite">
+                点击左侧执行主操作，或点击右侧展开分组菜单
+              </span>
+            </div>
+          </div>
+
+          <!-- 17b. Connected Button Group -->
+          <div class="m3-btn-demo-card">
+            <div class="m3-btn-demo-card__head">
+              <div>
+                <h3 class="m3-title-lg">连体挤推按钮组 (Connected Button Group)</h3>
+                <p class="m3-btn-demo-card__desc">
+                  未选中项相邻内侧保持 <code>8px</code>、首尾外侧全胶囊；选中项（<code>.is-selected</code> / <code>aria-pressed="true"</code>）四角展开为全胶囊并以 Primary 高亮，支持单选、多选与图标组。
+                </p>
+              </div>
+              <code class="m3-comp-path">.m3-connected-group / .m3-cg-item</code>
+            </div>
+
+            <div class="m3-btn-demo-card__stage m3-cg-demo-stage">
+              <div class="m3-cg-demo-cluster">
+                <span class="m3-btn-demo-label">单选视图</span>
+                <div
+                  class="m3-connected-group m3-cg-demo-bar"
+                  data-cg-mode="single"
+                  role="group"
+                  aria-label="单选视图切换工具栏"
+                >
+                  <button
+                    type="button"
+                    class="m3-cg-item m3-cg-demo-btn is-selected"
+                    aria-pressed="true"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="layers" size={18} />
+                    <span>卡片视图</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-cg-item m3-cg-demo-btn"
+                    aria-pressed="false"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="article" size={18} />
+                    <span>列表流</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-cg-item m3-cg-demo-btn"
+                    aria-pressed="false"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="tune" size={18} />
+                    <span>紧凑排布</span>
+                  </button>
+                </div>
+
+                <div
+                  class="m3-connected-group m3-connected-group--icons m3-cg-demo-icons"
+                  data-cg-nav
+                  role="group"
+                  aria-label="方向控制工具栏"
+                >
+                  <button
+                    type="button"
+                    class="m3-icon-btn m3-cg-item m3-cg-item--icon"
+                    data-cg-dir="prev"
+                    aria-label="切换到上一个视图"
+                    title="上一个视图"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="chevron_left" size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-icon-btn m3-cg-item m3-cg-item--icon"
+                    data-cg-dir="next"
+                    aria-label="切换到下一个视图"
+                    title="下一个视图"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="chevron_right" size={20} />
+                  </button>
+                </div>
+              </div>
+
+              <div class="m3-cg-demo-cluster">
+                <span class="m3-btn-demo-label">多选过滤</span>
+                <div
+                  class="m3-connected-group m3-cg-demo-bar"
+                  data-cg-mode="multi"
+                  role="group"
+                  aria-label="多选特性过滤连接组"
+                >
+                  <button
+                    type="button"
+                    class="m3-cg-item m3-cg-demo-btn is-selected"
+                    aria-pressed="true"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="grid_view" size={18} />
+                    <span>栅格</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-cg-item m3-cg-demo-btn"
+                    aria-pressed="false"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="view_agenda" size={18} />
+                    <span>议程</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-cg-item m3-cg-demo-btn is-selected"
+                    aria-pressed="true"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="star" size={18} />
+                    <span>星标</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="m3-cg-item m3-cg-demo-btn"
+                    aria-pressed="false"
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name="bookmark" size={18} />
+                    <span>收藏</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 17c. Standalone Toggle Button -->
+          <div class="m3-btn-demo-card">
+            <div class="m3-btn-demo-card__head">
+              <div>
+                <h3 class="m3-title-lg">独立切换按钮 (Standalone Toggle Button)</h3>
+                <p class="m3-btn-demo-card__desc">
+                  未选中时为全胶囊（<code>20px</code>），按压瞬间收紧为 <code>8px</code> 小圆角，选中态（<code>aria-pressed="true"</code>）定型为 <code>12px</code> 圆角矩形并切换至 Primary 配色。
+                </p>
+              </div>
+              <code class="m3-comp-path">.m3-toggle-btn</code>
+            </div>
+
+            <div class="m3-btn-demo-card__stage m3-toggle-demo-row">
+              <button type="button" class="m3-toggle-btn" aria-pressed="false" data-comp-toggle>
+                <md-ripple></md-ripple>
+                <MaterialIcon name="bookmark" size={18} />
+                <span>加入书签</span>
+              </button>
+              <button type="button" class="m3-toggle-btn" aria-pressed="true" data-comp-toggle>
+                <md-ripple></md-ripple>
+                <MaterialIcon name="check" size={18} />
+                <span>启用弹性动效</span>
+              </button>
+              <button type="button" class="m3-toggle-btn" aria-pressed="false" data-comp-toggle>
+                <md-ripple></md-ripple>
+                <MaterialIcon name="star" size={18} />
+                <span>设为精选</span>
+              </button>
+
+              <span class="m3-btn-demo-status" data-comp-toggle-status aria-live="polite">
+                已选中 1 / 3 项
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <WavyDivider tone="tertiary" />
+  </div>
+</BaseLayout>
+
+<style>
+  .m3-components-page {
+    padding-bottom: 1rem;
+  }
+
+  .m3-comp-sections {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.25rem, 4.5vw, 3rem);
+    margin-bottom: 1rem;
+  }
+
+  .m3-comp-section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .m3-comp-section__head h2 {
+    margin: 0;
+  }
+
+  .m3-comp-path {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.8rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-comp-code {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    border-radius: var(--md-sys-shape-corner-md);
+    background-color: var(--md-sys-color-surface-container-lowest);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.86rem;
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+
+  .m3-figure-demo {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 1.5rem;
+    background-color: var(--md-sys-color-surface-container-lowest);
+  }
+
+  .m3-figure-demo__pill {
+    padding: 1.4rem 1rem;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  .m3-figure-demo__pill--mid {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-figure-demo__pill--end {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  @media (max-width: 640px) {
+    .m3-figure-demo {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .m3-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 1.15rem 1.35rem;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: var(--md-sys-color-surface-container-low);
+  }
+
+  .m3-pb-demo {
+    padding: 1.15rem 1.35rem;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: var(--md-sys-color-surface-container-low);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .m3-btn-family {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .m3-btn-demo-card {
+    padding: 1.15rem 1.35rem;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: var(--md-sys-color-surface-container-low);
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .m3-btn-demo-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .m3-btn-demo-card__head h3 {
+    margin: 0 0 0.25rem;
+  }
+
+  .m3-btn-demo-card__desc {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-btn-demo-card__stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+
+  .m3-btn-demo-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  .m3-btn-demo-status {
+    margin-inline-start: auto;
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.78rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-comp-split-wrap {
+    position: relative;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .m3-comp-split-popover {
+    position: absolute;
+    --_pop-pad: 0.5rem;
+    top: calc(100% + 0.55rem);
+    left: 0;
+    min-width: 228px;
+    max-width: calc(100vw - 3rem);
+    padding: var(--_pop-pad);
+    border-radius: calc(var(--md-sys-shape-corner-lg) + var(--_pop-pad) + 1px);
+    z-index: 40;
+    transform-origin: top left;
+    animation: m3-comp-pop-in 220ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-comp-split-popover.is-closing {
+    pointer-events: none;
+    animation: m3-comp-pop-out 160ms var(--md-sys-motion-emphasized-accel) forwards;
+  }
+
+  .m3-comp-split-popover[hidden] {
+    display: none;
+  }
+
+  .m3-comp-menu-label {
+    padding: 0.18rem 0.55rem 0.34rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-comp-menu-divider {
+    margin: 0.42rem 0.25rem;
+    opacity: 0.65;
+  }
+
+  .m3-comp-menu-item {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.52rem 0.78rem;
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 70%, transparent);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-radius 220ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-comp-menu-item:hover,
+  .m3-comp-menu-item:focus-visible {
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  @keyframes m3-comp-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92) translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes m3-comp-pop-out {
+    from {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.92) translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-comp-split-popover,
+    .m3-comp-split-popover.is-closing {
+      animation: none;
+    }
+  }
+
+  .m3-cg-demo-stage {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+
+  .m3-cg-demo-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.9rem;
+    width: 100%;
+  }
+
+  .m3-cg-demo-bar {
+    --_cg-px: 15px;
+    --_cg-nudge: 3px;
+    max-width: calc(100% + 10px);
+    padding: 5px;
+    margin: -5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .m3-cg-demo-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m3-cg-demo-btn {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    height: 40px;
+    flex-shrink: 0;
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-display-font);
+    font-optical-sizing: auto;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-variation-settings: 'opsz' 18, 'GRAD' 0;
+    white-space: nowrap;
+  }
+
+  .m3-cg-demo-btn:not(.is-selected, [aria-pressed='true']):hover {
+    color: var(--md-sys-color-on-surface);
+    background-color: var(--md-sys-color-secondary-container);
+  }
+
+  .m3-cg-demo-btn:is(.is-selected, [aria-pressed='true']) {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    font-variation-settings: 'opsz' 18, 'GRAD' 75;
+    --md-ripple-hover-color: var(--md-sys-color-on-primary);
+    --md-ripple-pressed-color: var(--md-sys-color-on-primary);
+  }
+
+  .m3-cg-demo-icons {
+    --_cg-w: 40px;
+  }
+
+  .m3-cg-demo-icons > .m3-icon-btn {
+    height: 40px;
+  }
+
+  @media (max-width: 640px) {
+    .m3-btn-demo-status {
+      margin-inline-start: 0;
+    }
+  }
+</style>
+
+<script>
+  import { setupMenuPopover } from '@/utils/menuPopover';
+
+  let compAbort: AbortController | null = null;
+
+  function syncConnectedPressed(btn: HTMLButtonElement, pressed: boolean): void {
+    btn.classList.toggle('is-selected', pressed);
+    btn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+  }
+
+  function initComponentsDemo(): void {
+    compAbort?.abort();
+    compAbort = new AbortController();
+    const { signal } = compAbort;
+
+    if (!document.querySelector('[data-comp-split-wrap], .m3-cg-demo-bar, [data-comp-toggle]')) {
+      return;
+    }
+
+    // 1. Split Button dropdown & lead action
+    const splitWrap = document.querySelector<HTMLElement>('[data-comp-split-wrap]');
+    if (splitWrap) {
+      const splitStatus = document.querySelector<HTMLElement>('[data-comp-split-status]');
+      const leadBtn = splitWrap.querySelector<HTMLButtonElement>('[data-comp-split-lead]');
+      const closeSplitMenu = setupMenuPopover(
+        '[data-comp-split-wrap]',
+        '[data-comp-split-trail]',
+        '[data-comp-split-menu]',
+        {
+          itemSelector: '[role="menuitem"]',
+          closeAnimMs: 180,
+          signal,
+        }
+      );
+
+      leadBtn?.addEventListener(
+        'click',
+        () => {
+          closeSplitMenu(false);
+          if (splitStatus) {
+            splitStatus.textContent = '已触发主操作：快速操作';
+          }
+        },
+        { signal }
+      );
+
+      splitWrap.querySelectorAll<HTMLButtonElement>('[data-comp-menu-action]').forEach((item) => {
+        item.addEventListener(
+          'click',
+          (e) => {
+            const action = item.dataset.compMenuAction || item.textContent?.trim() || '操作';
+            if (splitStatus) {
+              splitStatus.textContent = `已选择菜单项：${action}`;
+            }
+            closeSplitMenu(e.detail === 0);
+          },
+          { signal }
+        );
+      });
+    }
+
+    // 2. Connected Button Group (single-select + directional nav & multi-select)
+    const singleGroup = document.querySelector<HTMLElement>('[data-cg-mode="single"]');
+    if (singleGroup) {
+      const singleBtns = Array.from(singleGroup.querySelectorAll<HTMLButtonElement>('.m3-cg-item'));
+      const setSingleIndex = (targetIdx: number) => {
+        if (singleBtns.length === 0) return;
+        const normalized = ((targetIdx % singleBtns.length) + singleBtns.length) % singleBtns.length;
+        singleBtns.forEach((btn, idx) => syncConnectedPressed(btn, idx === normalized));
+      };
+
+      singleBtns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => setSingleIndex(idx), { signal });
+      });
+
+      document
+        .querySelectorAll<HTMLButtonElement>('[data-cg-nav] [data-cg-dir]')
+        .forEach((navBtn) => {
+          navBtn.addEventListener(
+            'click',
+            () => {
+              const currentIdx = Math.max(
+                0,
+                singleBtns.findIndex(
+                  (b) => b.classList.contains('is-selected') || b.getAttribute('aria-pressed') === 'true'
+                )
+              );
+              const delta = navBtn.dataset.cgDir === 'prev' ? -1 : 1;
+              setSingleIndex(currentIdx + delta);
+            },
+            { signal }
+          );
+        });
+    }
+
+    document.querySelectorAll<HTMLElement>('[data-cg-mode="multi"]').forEach((bar) => {
+      bar.querySelectorAll<HTMLButtonElement>('.m3-cg-item').forEach((btn) => {
+        btn.addEventListener(
+          'click',
+          () => {
+            const next = btn.getAttribute('aria-pressed') !== 'true';
+            syncConnectedPressed(btn, next);
+          },
+          { signal }
+        );
+      });
+    });
+
+    // 3. Standalone Toggle Buttons
+    const toggleBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-comp-toggle]'));
+    const toggleStatus = document.querySelector<HTMLElement>('[data-comp-toggle-status]');
+    const updateToggleStatus = () => {
+      if (!toggleStatus) return;
+      const activeCount = toggleBtns.filter(
+        (btn) => btn.getAttribute('aria-pressed') === 'true'
+      ).length;
+      toggleStatus.textContent = `已选中 ${activeCount} / ${toggleBtns.length} 项`;
+    };
+
+    toggleBtns.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const next = btn.getAttribute('aria-pressed') !== 'true';
+          btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+          updateToggleStatus();
+        },
+        { signal }
+      );
+    });
+    updateToggleStatus();
+  }
+
+  document.addEventListener('astro:page-load', initComponentsDemo);
+</script>

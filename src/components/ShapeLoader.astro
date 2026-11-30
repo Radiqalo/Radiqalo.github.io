@@ -1,0 +1,54 @@
+---
+import { MaterialShapes, roundedPolygonToPath } from 'material-shapes-ts';
+import {
+  DEFAULT_LOADER_SHAPES,
+  resolveShapeName,
+  type ExpressiveShapeInput,
+} from '@/utils/morph';
+
+interface Props {
+  size?: number;
+  tone?: 'primary' | 'secondary' | 'tertiary';
+  contained?: boolean;
+  shapes?: readonly ExpressiveShapeInput[];
+  label?: string;
+  id?: string;
+  hidden?: boolean;
+  class?: string;
+}
+
+const {
+  size = 32,
+  tone = 'primary',
+  contained = false,
+  shapes = DEFAULT_LOADER_SHAPES,
+  label,
+  id,
+  hidden = false,
+  class: className = '',
+} = Astro.props;
+
+const resolvedShapes = shapes.map((s) => resolveShapeName(s));
+const initialPath = roundedPolygonToPath(MaterialShapes.byName(resolvedShapes[0])).toSvgPathData();
+---
+
+<span
+  id={id}
+  class:list={[
+    'm3-loader',
+    `m3-loader--${tone}`,
+    contained && 'm3-loader--contained',
+    className,
+  ]}
+  style={`--_loader-size: ${size}px;`}
+  data-shape-loader
+  data-loader-shapes={resolvedShapes.join(',')}
+  role={label ? 'status' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  hidden={hidden}
+>
+  <svg viewBox="0 0 1 1" fill="currentColor" class="m3-loader__svg" aria-hidden="true">
+    <path d={initialPath} data-loader-path />
+  </svg>
+</span>

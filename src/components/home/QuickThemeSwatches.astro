@@ -1,0 +1,102 @@
+---
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<div
+  class:list={['m3-quick-themes', { 'm3-quick-themes--compact': compact }]}
+  role="group"
+  aria-label={tt('controls.paletteAria')}
+>
+  {SITE.themes.map((t) => (
+    <button
+      type="button"
+      class="m3-quick-swatch"
+      data-quick-theme={t.id}
+      title={t.label}
+      aria-label={`切换到 ${t.label}`}
+      aria-pressed="false"
+      style={`--swatch:${t.swatch}`}
+    >
+      <MaterialIcon name="check" size={compact ? 14 : 16} class="m3-quick-swatch__check" />
+    </button>
+  ))}
+</div>
+
+<style>
+  .m3-quick-themes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .m3-quick-themes--compact {
+    gap: 0.45rem;
+  }
+
+  .m3-quick-swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--md-sys-shape-corner-pill-sm);
+    background-color: var(--swatch);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid var(--md-sys-color-surface);
+    box-shadow: 0 0 0 0 transparent, var(--md-sys-elevation-1);
+    will-change: transform;
+    transition:
+      transform 260ms var(--md-sys-motion-spring-spatial),
+      border-radius 220ms var(--md-sys-motion-emphasized),
+      box-shadow 220ms var(--md-sys-motion-emphasized),
+      border-color 220ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-quick-themes--compact .m3-quick-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--md-sys-shape-corner-pill-xs);
+    border-width: 2px;
+  }
+
+  .m3-quick-swatch :global(.m3-quick-swatch__check) {
+    opacity: 0;
+    transform: scale(0.5);
+    transition:
+      opacity 180ms var(--md-sys-motion-emphasized),
+      transform 260ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-quick-swatch[aria-pressed='true'] {
+    border-radius: var(--md-sys-shape-corner-md);
+    box-shadow: 0 0 0 2px var(--md-sys-color-primary), var(--md-sys-elevation-1);
+  }
+
+  .m3-quick-themes--compact .m3-quick-swatch[aria-pressed='true'] {
+    border-radius: var(--md-sys-shape-corner-sm);
+  }
+
+  .m3-quick-swatch[aria-pressed='true'] :global(.m3-quick-swatch__check) {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .m3-quick-swatch:hover {
+    transform: scale(1.1);
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-quick-swatch:active {
+    transform: scale(0.92);
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+</style>

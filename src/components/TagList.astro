@@ -1,0 +1,55 @@
+---
+export type TagItem = string | { tag: string; count?: number };
+
+interface Props {
+  tags: TagItem[];
+  elevated?: boolean;
+  surface?: 'default' | 'hero';
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  tags,
+  elevated = true,
+  surface = 'default',
+  ariaLabel = '文章标签',
+  class: className = '',
+} = Astro.props;
+
+const normalized = tags.map((item) =>
+  typeof item === 'string'
+    ? { tag: item, label: `#${item}` }
+    : {
+        tag: item.tag,
+        label: item.count !== undefined ? `#${item.tag} (${item.count})` : `#${item.tag}`,
+      }
+);
+---
+
+{normalized.length > 0 && (
+  <md-chip-set
+    class:list={['m3-tag-set', { 'm3-tag-set--hero': surface === 'hero' }, className]}
+    aria-label={ariaLabel}
+  >
+    {normalized.map(({ tag, label }) => (
+      <md-assist-chip
+        label={label}
+        href={`/tags/${encodeURIComponent(tag)}`}
+        elevated={elevated || undefined}
+      ></md-assist-chip>
+    ))}
+  </md-chip-set>
+)}
+
+<style>
+  .m3-tag-set {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .m3-tag-set--hero {
+    --md-assist-chip-elevated-container-color: var(--md-sys-color-surface);
+  }
+</style>

@@ -1,0 +1,202 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import MaterialIcon from './MaterialIcon.astro';
+
+export interface GalleryImageItem {
+  src: string | ImageMetadata;
+  alt?: string;
+  caption?: string;
+}
+
+interface Props {
+  images: GalleryImageItem[];
+  columns?: 2 | 3;
+  ratio?: '16/9' | '4/3' | '1/1' | 'auto';
+  caption?: string;
+  tone?: 'surface' | 'primary' | 'secondary' | 'tertiary';
+  zoomable?: boolean;
+}
+
+const {
+  images,
+  columns = 2,
+  ratio = '4/3',
+  caption,
+  tone = 'surface',
+  zoomable = true,
+} = Astro.props;
+---
+
+<figure class:list={['m3-gallery', `m3-gallery--${tone}`]}>
+  <div
+    class:list={['m3-gallery__grid', `m3-gallery__grid--cols-${columns}`]}
+    data-lightbox-group={zoomable ? '' : undefined}
+  >
+    {images.map((item) => {
+      const isAsset = typeof item.src !== 'string';
+      const resolvedSrc = typeof item.src === 'string' ? item.src : item.src.src;
+      const altText = item.alt ?? item.caption ?? '';
+      return zoomable ? (
+        <button
+          type="button"
+          class:list={['m3-gallery__tile', { 'has-ratio': ratio !== 'auto' }]}
+          style={ratio !== 'auto' ? `aspect-ratio: ${ratio};` : undefined}
+          data-lightbox-src={resolvedSrc}
+          data-lightbox-alt={altText}
+          data-lightbox-caption={item.caption ?? altText}
+          aria-label={`放大查看图片${altText ? `：${altText}` : ''}`}
+        >
+          {isAsset ? (
+            <Image
+              src={item.src as ImageMetadata}
+              alt={altText}
+              sizes="(max-width: 640px) 100vw, 420px"
+              loading="lazy"
+              decoding="async"
+            />
+          ) : (
+            <img src={resolvedSrc} alt={altText} loading="lazy" decoding="async" />
+          )}
+          <span class="m3-gallery__zoom m3-zoom-pill" aria-hidden="true">
+            <MaterialIcon name="zoom_in" size={18} />
+          </span>
+          {item.caption && <span class="m3-gallery__tile-cap">{item.caption}</span>}
+        </button>
+      ) : (
+        <div
+          class:list={['m3-gallery__tile', { 'has-ratio': ratio !== 'auto' }]}
+          style={ratio !== 'auto' ? `aspect-ratio: ${ratio};` : undefined}
+        >
+          {isAsset ? (
+            <Image
+              src={item.src as ImageMetadata}
+              alt={altText}
+              sizes="(max-width: 640px) 100vw, 420px"
+              loading="lazy"
+              decoding="async"
+              data-no-lightbox
+            />
+          ) : (
+            <img src={resolvedSrc} alt={altText} loading="lazy" decoding="async" data-no-lightbox />
+          )}
+          {item.caption && <span class="m3-gallery__tile-cap">{item.caption}</span>}
+        </div>
+      );
+    })}
+  </div>
+  {caption && <figcaption class="m3-gallery__caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .m3-gallery {
+    --_gal-pad: 0.75rem;
+    --_gal-radius: var(--md-sys-shape-group-outer);
+    margin: 1.75rem 0;
+    padding: var(--_gal-pad);
+    border-radius: var(--_gal-radius);
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .m3-gallery--primary {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary-container) 50%, var(--md-sys-color-surface-container));
+  }
+
+  .m3-gallery--secondary {
+    background-color: color-mix(in srgb, var(--md-sys-color-secondary-container) 55%, var(--md-sys-color-surface-container));
+  }
+
+  .m3-gallery--tertiary {
+    background-color: color-mix(in srgb, var(--md-sys-color-tertiary-container) 50%, var(--md-sys-color-surface-container));
+  }
+
+  .m3-gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-sys-shape-group-gap);
+    border-radius: calc(var(--_gal-radius) - var(--_gal-pad));
+    overflow: hidden;
+  }
+
+  .m3-gallery__grid--cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .m3-gallery__tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--md-sys-shape-corner-xs);
+    background-color: var(--md-sys-color-surface-container-lowest);
+    cursor: zoom-in;
+  }
+
+  div.m3-gallery__tile {
+    cursor: default;
+  }
+
+  button.m3-gallery__tile:focus-visible {
+    outline: 2.5px solid var(--md-sys-color-primary);
+    outline-offset: -3px;
+  }
+
+  .m3-gallery__tile :global(img) {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized);
+  }
+
+  .m3-gallery__tile.has-ratio :global(img) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  button.m3-gallery__tile:hover :global(img) {
+    transform: scale(1.03);
+  }
+
+  .m3-gallery__tile-cap {
+    position: absolute;
+    left: 0.55rem;
+    right: 0.55rem;
+    bottom: 0.55rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--md-sys-shape-corner-md);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface) 88%, transparent);
+    color: var(--md-sys-color-on-surface);
+    backdrop-filter: blur(8px);
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .m3-gallery__caption {
+    padding: 0.75rem 0.55rem 0.2rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant);
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .m3-gallery__grid--cols-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .m3-gallery__grid,
+    .m3-gallery__grid--cols-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

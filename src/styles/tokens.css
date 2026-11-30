@@ -1,0 +1,107 @@
+/* ==========================================================================
+   Material 3 Expressive Design Tokens
+   Tonal Palettes, Surface Hierarchy, Expressive Shapes & Spring Motion
+   ========================================================================== */
+
+:root {
+  /* Typography (Google / Material 3 Expressive Stack) */
+  --md-sys-typescale-display-font: 'Google Sans Flex', 'Noto Sans SC', 'PingFang SC', system-ui, sans-serif;
+  --md-sys-typescale-body-font: 'Roboto Flex', 'Google Sans Flex', 'Noto Sans SC', 'PingFang SC', system-ui, -apple-system, sans-serif;
+  --md-sys-typescale-mono-font: 'Google Sans Code', 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --md-sys-typescale-code-font: 'Maple Mono NF CN', 'Google Sans Code', 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* @material/web Typography, Shape & Elevation Bridge */
+  --md-ref-typeface-brand: var(--md-sys-typescale-display-font);
+  --md-ref-typeface-plain: var(--md-sys-typescale-body-font);
+  --md-color-shadow: #000000;
+  --md-sys-color-shadow: #000000;
+  --md-sys-color-scrim: #000000;
+
+  /* M3 Expressive Pill Chips (tonal surface instead of default wireframe outline) */
+  --md-assist-chip-container-shape: var(--md-sys-shape-corner-full);
+  --md-assist-chip-outline-width: 0px;
+  --md-assist-chip-elevated-container-color: var(--md-sys-color-surface-container-highest);
+  --md-assist-chip-elevated-container-elevation: 0;
+  --md-assist-chip-elevated-hover-container-elevation: 1;
+  --md-filter-chip-container-shape: var(--md-sys-shape-corner-full);
+  --md-filter-chip-outline-width: 0px;
+  --md-filter-chip-elevated-container-color: var(--md-sys-color-surface-container-highest);
+  --md-filter-chip-elevated-container-elevation: 0;
+  --md-filter-chip-elevated-hover-container-elevation: 1;
+  --md-filter-chip-elevated-selected-container-color: var(--md-sys-color-secondary-container);
+  --md-filled-button-container-shape: var(--md-sys-shape-corner-pill-md);
+  --md-filled-tonal-button-container-shape: var(--md-sys-shape-corner-pill-md);
+  --md-outlined-button-container-shape: var(--md-sys-shape-corner-pill-md);
+  --md-text-button-container-shape: var(--md-sys-shape-corner-pill-md);
+  --md-filled-button-label-text-font: var(--md-sys-typescale-display-font);
+  --md-filled-tonal-button-label-text-font: var(--md-sys-typescale-display-font);
+  --md-outlined-button-label-text-font: var(--md-sys-typescale-display-font);
+  --md-text-button-label-text-font: var(--md-sys-typescale-display-font);
+  --md-filled-button-label-text-weight: 600;
+  --md-filled-tonal-button-label-text-weight: 600;
+  --md-outlined-button-label-text-weight: 600;
+  --md-text-button-label-text-weight: 700;
+  --md-icon-button-state-layer-shape: var(--md-sys-shape-corner-pill-md);
+  --md-switch-icon-size: 14px;
+  --md-switch-selected-icon-size: 14px;
+
+  /* MD3 State Layer Opacities (hover 8%, focus/pressed 10%) */
+  --md-sys-state-hover-opacity: 0.08;
+  --md-sys-state-focus-opacity: 0.1;
+  --md-sys-state-pressed-opacity: 0.1;
+  --md-ripple-hover-opacity: 0.08;
+  --md-ripple-pressed-opacity: 0.1;
+
+  /* Official Material 3 Shape Scale */
+  --md-sys-shape-corner-none: 0px;
+  --md-sys-shape-corner-xs: 4px;
+  --md-sys-shape-corner-sm: 8px;
+  --md-sys-shape-corner-md: 12px;
+  --md-sys-shape-corner-lg: 16px;
+  --md-sys-shape-corner-xl: 28px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* Pill & intermediate morph-friendly corner tokens (avoids 9999px -> 12px interpolation snap) */
+  --md-sys-shape-corner-pill-xs: 14px;
+  --md-sys-shape-corner-pill-sm: 18px;
+  --md-sys-shape-corner-pill-md: 20px;
+  --md-sys-shape-corner-pill-lg: 24px;
+
+  /* Semantic Success / Diff-Add Accent */
+  --md-sys-color-success: #16a34a;
+  --md-sys-color-on-success-accent: #15803d;
+
+  /* M3 Expressive Grouped List / Container Tokens */
+  --md-sys-shape-group-outer: var(--md-sys-shape-corner-xl);
+  --md-sys-shape-group-inner: var(--md-sys-shape-corner-xs);
+  --md-sys-shape-group-gap: 2px;
+
+  /* M3 Expressive Spring & Motion Curves */
+  --md-sys-motion-spring-spatial: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --md-sys-motion-spring-expressive: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --md-sys-motion-spring-fast: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --md-sys-motion-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-emphasized-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md-sys-motion-effects-default: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-duration-short: 180ms;
+  --md-sys-motion-duration-medium: 320ms;
+  --md-sys-motion-duration-long: 500ms;
+  --md-sys-motion-duration-extra-long: 650ms;
+
+  /* Elevation Shadows (subtle tonal + ambient) */
+  --md-sys-elevation-1: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --md-sys-elevation-2: 0 4px 12px -2px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.04);
+  --md-sys-elevation-3: 0 12px 28px -6px rgb(0 0 0 / 0.12), 0 4px 10px -4px rgb(0 0 0 / 0.06);
+
+  /* Layout */
+  --container-max: 1200px;
+  --content-max: 760px;
+  --sidebar-width: 260px;
+  --sidebar-gap: 1.5rem;
+}
+
+html[data-mode='dark'] {
+  --md-sys-color-success: #4ade80;
+  --md-sys-color-on-success-accent: #86efac;
+}

@@ -1,0 +1,247 @@
+---
+import MaterialIcon, { type MaterialIconName } from './MaterialIcon.astro';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  icon?: MaterialIconName;
+  open?: boolean;
+  tone?: 'surface' | 'primary' | 'secondary' | 'tertiary';
+}
+
+const {
+  title,
+  subtitle,
+  badge,
+  icon,
+  open = false,
+  tone = 'surface',
+} = Astro.props;
+---
+
+<details
+  class:list={['m3-accordion', 'm3-grouped-item', `m3-accordion--${tone}`]}
+  open={open}
+>
+  <summary class="m3-accordion__summary">
+    <md-ripple></md-ripple>
+    {icon && (
+      <span class="m3-accordion__icon" aria-hidden="true">
+        <MaterialIcon name={icon} size={18} />
+      </span>
+    )}
+    <span class="m3-accordion__titles">
+      <span class="m3-accordion__title">{title}</span>
+      {subtitle && <span class="m3-accordion__subtitle">{subtitle}</span>}
+    </span>
+    {badge && <span class="m3-accordion__badge">{badge}</span>}
+    <span class="m3-accordion__chevron" aria-hidden="true">
+      <MaterialIcon name="keyboard_arrow_down" size={20} />
+    </span>
+  </summary>
+  <div class="m3-accordion__body">
+    <div class="m3-accordion__content">
+      <slot />
+    </div>
+  </div>
+</details>
+
+<style>
+  .m3-accordion {
+    --m3-acc-bg: var(--md-sys-color-surface-container-low);
+    --m3-acc-bg-open: var(--md-sys-color-surface-container);
+    --m3-acc-icon-bg: var(--md-sys-color-secondary-container);
+    --m3-acc-icon-fg: var(--md-sys-color-on-secondary-container);
+    border-radius: var(--m3-group-radius, var(--md-sys-shape-group-outer));
+    background-color: var(--m3-acc-bg);
+    overflow: hidden;
+    transition:
+      border-radius 220ms var(--md-sys-motion-emphasized),
+      background-color 200ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-accordion--primary {
+    --m3-acc-bg: color-mix(in srgb, var(--md-sys-color-primary-container) 36%, var(--md-sys-color-surface-container-low));
+    --m3-acc-bg-open: color-mix(in srgb, var(--md-sys-color-primary-container) 48%, var(--md-sys-color-surface-container-low));
+    --m3-acc-icon-bg: var(--md-sys-color-primary);
+    --m3-acc-icon-fg: var(--md-sys-color-on-primary);
+  }
+
+  .m3-accordion--secondary {
+    --m3-acc-bg: color-mix(in srgb, var(--md-sys-color-secondary-container) 45%, var(--md-sys-color-surface-container-low));
+    --m3-acc-bg-open: color-mix(in srgb, var(--md-sys-color-secondary-container) 62%, var(--md-sys-color-surface-container-low));
+    --m3-acc-icon-bg: var(--md-sys-color-secondary);
+    --m3-acc-icon-fg: var(--md-sys-color-on-secondary);
+  }
+
+  .m3-accordion--tertiary {
+    --m3-acc-bg: color-mix(in srgb, var(--md-sys-color-tertiary-container) 40%, var(--md-sys-color-surface-container-low));
+    --m3-acc-bg-open: color-mix(in srgb, var(--md-sys-color-tertiary-container) 56%, var(--md-sys-color-surface-container-low));
+    --m3-acc-icon-bg: var(--md-sys-color-tertiary);
+    --m3-acc-icon-fg: var(--md-sys-color-on-tertiary);
+  }
+
+  .m3-accordion[open] {
+    background-color: var(--m3-acc-bg-open);
+  }
+
+  :global(:not(.m3-grouped-list)) > .m3-accordion:has(+ .m3-accordion) {
+    margin-bottom: 0;
+  }
+
+  :global(:not(.m3-grouped-list)) > .m3-accordion + .m3-accordion {
+    margin-top: var(--md-sys-shape-group-gap);
+  }
+
+  .m3-accordion:hover {
+    border-radius: var(--m3-group-radius, var(--md-sys-shape-corner-lg));
+  }
+
+  .m3-accordion:not([open]):hover {
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, var(--m3-acc-bg));
+  }
+
+  .m3-accordion:has(.m3-accordion__body:active) {
+    --m3-group-inner: var(--md-sys-shape-group-inner);
+  }
+
+  .m3-accordion:not(:has(.m3-accordion__body:active)):active {
+    border-radius: var(--m3-group-radius, var(--md-sys-shape-corner-md));
+  }
+
+  .m3-accordion__summary {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .m3-accordion__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .m3-accordion__summary:focus-visible {
+    outline: 2.5px solid var(--md-sys-color-primary);
+    outline-offset: -3px;
+    border-radius: inherit;
+  }
+
+  .m3-accordion__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--md-sys-shape-corner-md);
+    background-color: var(--m3-acc-icon-bg);
+    color: var(--m3-acc-icon-fg);
+    flex-shrink: 0;
+  }
+
+  .m3-accordion__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .m3-accordion__title {
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.35;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-accordion__subtitle {
+    font-size: 0.84rem;
+    color: var(--md-sys-color-on-surface-variant);
+    line-height: 1.4;
+  }
+
+  .m3-accordion__badge {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.22rem 0.65rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    flex-shrink: 0;
+  }
+
+  .m3-accordion__chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--md-sys-color-on-surface-variant);
+    flex-shrink: 0;
+    transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-accordion[open] .m3-accordion__chevron {
+    transform: rotate(180deg);
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-accordion__body {
+    border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  }
+
+  .m3-accordion[open] .m3-accordion__body {
+    animation: m3-accordion-in 240ms var(--md-sys-motion-emphasized-decel);
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    .m3-accordion::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized),
+        opacity 200ms ease,
+        content-visibility var(--md-sys-motion-duration-medium) ease allow-discrete;
+    }
+
+    .m3-accordion[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+
+    .m3-accordion[open] .m3-accordion__body {
+      animation: none;
+    }
+  }
+
+  .m3-accordion__content {
+    padding: 0.95rem 1.25rem 1.2rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-accordion__content :global(*:first-child) {
+    margin-top: 0;
+  }
+
+  .m3-accordion__content :global(*:last-child) {
+    margin-bottom: 0;
+  }
+
+  @keyframes m3-accordion-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

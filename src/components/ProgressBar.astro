@@ -1,0 +1,217 @@
+---
+interface Props {
+  value: number;
+  max?: number;
+  label?: string;
+  hint?: string;
+  showValue?: boolean;
+  variant?: 'wavy' | 'linear';
+  tone?: 'primary' | 'secondary' | 'tertiary';
+}
+
+const {
+  value,
+  max = 100,
+  label,
+  hint,
+  showValue = true,
+  variant = 'wavy',
+  tone = 'primary',
+} = Astro.props;
+
+const safeMax = max > 0 ? max : 100;
+const clamped = Math.max(0, Math.min(safeMax, value));
+const pct = Math.round((clamped / safeMax) * 100);
+const isEmpty = pct <= 0;
+const isFull = pct >= 100;
+
+const waveParts = ['M -24 5 Q -18 8.5, -12 5'];
+for (let x = 0; x <= 1440; x += 12) {
+  waveParts.push(`T ${x} 5`);
+}
+const waveD = isFull ? 'M -24 5 L 1440 5' : waveParts.join(' ');
+---
+
+<div class:list={['m3-pb', `m3-pb--${tone}`, `m3-pb--${variant}`]}>
+  {(label || showValue) && (
+    <div class="m3-pb__head">
+      {label && <span class="m3-pb__label">{label}</span>}
+      {showValue && <span class="m3-pb__pct">{pct}%</span>}
+    </div>
+  )}
+  <div
+    class:list={['m3-pb__bar', { 'is-empty': isEmpty, 'is-full': isFull }]}
+    style={`--m3-pb-pct: ${pct}%;`}
+    role="progressbar"
+    aria-label={label || '进度'}
+    aria-valuemin={0}
+    aria-valuemax={safeMax}
+    aria-valuenow={clamped}
+  >
+    {variant === 'wavy' ? (
+      <div class="m3-pb__fill-wrap" aria-hidden="true">
+        <svg class="m3-pb__svg" height="10" aria-hidden="true">
+          <path
+            class:list={['m3-pb__path', { 'is-full': isFull }]}
+            d={waveD}
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3.5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+    ) : (
+      <div class="m3-pb__fill" aria-hidden="true" />
+    )}
+    <div class="m3-pb__track" aria-hidden="true">
+      <span class="m3-pb__stop" />
+    </div>
+  </div>
+  {hint && <div class="m3-pb__hint">{hint}</div>}
+</div>
+
+<style>
+  .m3-pb {
+    --m3-pb-color: var(--md-sys-color-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 1rem 0;
+  }
+
+  .m3-pb--secondary {
+    --m3-pb-color: var(--md-sys-color-secondary);
+  }
+
+  .m3-pb--tertiary {
+    --m3-pb-color: var(--md-sys-color-tertiary);
+  }
+
+  .m3-pb__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .m3-pb__label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-pb__pct {
+    font-family: var(--md-sys-typescale-display-font);
+    font-size: 0.85rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--m3-pb-color);
+  }
+
+  .m3-pb__bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    height: 10px;
+  }
+
+  .m3-pb--linear .m3-pb__bar {
+    height: 8px;
+  }
+
+  .m3-pb__bar.is-empty,
+  .m3-pb__bar.is-full {
+    gap: 0;
+  }
+
+  .m3-pb__fill-wrap {
+    width: var(--m3-pb-pct, 0%);
+    height: 100%;
+    flex-shrink: 0;
+    overflow: hidden;
+    color: var(--m3-pb-color);
+  }
+
+  .m3-pb__fill {
+    width: var(--m3-pb-pct, 0%);
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background-color: var(--m3-pb-color);
+  }
+
+  .m3-pb__bar:not(.is-full) .m3-pb__fill-wrap,
+  .m3-pb__bar:not(.is-full) .m3-pb__fill {
+    max-width: calc(100% - 10px);
+  }
+
+  .m3-pb__bar.is-empty .m3-pb__fill-wrap,
+  .m3-pb__bar.is-empty .m3-pb__fill {
+    display: none;
+  }
+
+  .m3-pb__svg {
+    display: block;
+    width: 1440px;
+    max-width: none;
+    height: 10px;
+  }
+
+  .m3-pb__path {
+    animation: m3-pb-flow 1.4s linear infinite;
+  }
+
+  .m3-pb__path.is-full {
+    animation: none;
+  }
+
+  .m3-pb__track {
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    position: relative;
+    border-radius: 999px;
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  .m3-pb--linear .m3-pb__track {
+    height: 8px;
+  }
+
+  .m3-pb__bar.is-full .m3-pb__track {
+    display: none;
+  }
+
+  .m3-pb__stop {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--m3-pb-color);
+  }
+
+  .m3-pb__hint {
+    font-size: 0.8rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  @keyframes m3-pb-flow {
+    from {
+      transform: translateX(0px);
+    }
+    to {
+      transform: translateX(24px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-pb__path {
+      animation: none;
+    }
+  }
+</style>

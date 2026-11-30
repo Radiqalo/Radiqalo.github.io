@@ -1,0 +1,163 @@
+---
+import { tt } from '@/i18n';
+import { formatDate } from '@/utils/posts';
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  category: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  wordCount?: string;
+  readingTime: string;
+  variant?: 'card' | 'featured' | 'hero';
+  linkCategory?: boolean;
+}
+
+const {
+  category,
+  pubDate,
+  updatedDate,
+  wordCount,
+  readingTime,
+  variant = 'card',
+  linkCategory = false,
+} = Astro.props;
+---
+
+<div class:list={['m3-post-meta', `m3-post-meta--${variant}`]}>
+  {linkCategory ? (
+    <a href={`/blog?category=${encodeURIComponent(category)}`} class="m3-post-meta__cat">
+      {category}
+    </a>
+  ) : (
+    <span class="m3-post-meta__cat">{category}</span>
+  )}
+  <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+  {updatedDate && <span class="m3-post-meta__updated">{tt('post.updatedPrefix')}{formatDate(updatedDate)}</span>}
+  {(wordCount || readingTime) && (
+    <span class="m3-post-meta__stats">
+      {wordCount && (
+        <span class="m3-post-meta__item">
+          <MaterialIcon name="notes" size={15} class="m3-post-meta__icon" />
+          <span>{wordCount}</span>
+        </span>
+      )}
+      <span class="m3-post-meta__item">
+        <MaterialIcon name="schedule" size={15} class="m3-post-meta__icon" />
+        <span>{readingTime}</span>
+      </span>
+    </span>
+  )}
+</div>
+
+<style>
+  .m3-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.7rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-post-meta__item,
+  .m3-post-meta time,
+  .m3-post-meta__updated,
+  .m3-post-meta__stats {
+    white-space: nowrap;
+  }
+
+  .m3-post-meta__stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m3-post-meta__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .m3-post-meta :global(.m3-post-meta__icon) {
+    flex-shrink: 0;
+    opacity: 0.86;
+  }
+
+  .m3-post-meta--featured {
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-post-meta--featured > :not(.m3-post-meta__cat) {
+    opacity: 0.84;
+  }
+
+  .m3-post-meta--hero {
+    font-size: 0.88rem;
+    color: inherit;
+    opacity: 0.88;
+    margin-bottom: 1rem;
+  }
+
+  .m3-post-meta__cat {
+    padding: 0.25rem 0.7rem;
+    border-radius: var(--md-sys-shape-corner-pill-xs);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    white-space: nowrap;
+  }
+
+  a.m3-post-meta__cat {
+    position: relative;
+    z-index: 2;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-radius 240ms var(--md-sys-motion-emphasized),
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  a.m3-post-meta__cat:hover {
+    border-radius: var(--md-sys-shape-corner-sm);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  a.m3-post-meta__cat:active {
+    transform: scale(0.95);
+  }
+
+  .m3-post-meta--featured .m3-post-meta__cat {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .m3-post-meta--featured a.m3-post-meta__cat:hover {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary) 84%, var(--md-sys-color-on-primary));
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .m3-post-meta--hero .m3-post-meta__cat {
+    padding: 0.25rem 0.8rem;
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-post-meta--hero a.m3-post-meta__cat:hover {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  @media (max-width: 560px) {
+    .m3-post-meta {
+      gap: 0.38rem 0.6rem;
+      font-size: 0.79rem;
+    }
+
+    .m3-post-meta__stats {
+      gap: 0.6rem;
+    }
+  }
+</style>

@@ -1,0 +1,137 @@
+---
+import {
+  MaterialShapes,
+  roundedPolygonToPath,
+} from 'material-shapes-ts';
+import {
+  COMPLEMENTARY_MORPH,
+  resolveShapeName,
+  type ExpressiveShapeInput,
+} from '@/utils/morph';
+
+interface Props {
+  shape?: ExpressiveShapeInput;
+  morphTo?: ExpressiveShapeInput | 'auto';
+  tone?: 'primary' | 'secondary' | 'tertiary';
+  appearance?: 'container' | 'solid' | 'watermark';
+  size?: number | string;
+  class?: string;
+  pathId?: string;
+}
+
+const {
+  shape = 'clover',
+  morphTo,
+  tone = 'primary',
+  appearance = 'container',
+  size = 64,
+  class: className = '',
+  pathId,
+} = Astro.props;
+
+const resolvedName = resolveShapeName(shape);
+const resolvedMorphTarget =
+  morphTo === 'auto'
+    ? COMPLEMENTARY_MORPH[resolvedName]
+    : morphTo
+      ? resolveShapeName(morphTo)
+      : undefined;
+
+const pathData = roundedPolygonToPath(MaterialShapes.byName(resolvedName)).toSvgPathData();
+const sizeVal = typeof size === 'number' ? `${size}px` : size;
+---
+
+<div
+  class:list={['m3e-shape', `m3e-shape--${tone}`, `m3e-shape--${appearance}`, className]}
+  style={`width: ${sizeVal}; height: ${sizeVal};`}
+  aria-hidden={!Astro.slots.has('default')}
+>
+  <svg viewBox="0 0 1 1" fill="currentColor" class="m3e-shape__svg">
+    <path
+      id={pathId}
+      d={pathData}
+      data-current-shape={resolvedName}
+      data-morph-from={resolvedMorphTarget ? resolvedName : undefined}
+      data-morph-to={resolvedMorphTarget}
+    />
+  </svg>
+  <div class="m3e-shape__content">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .m3e-shape {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: color 180ms ease;
+  }
+
+  .m3e-shape__svg {
+    width: 100%;
+    height: 100%;
+    transition: transform var(--md-sys-motion-duration-long) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3e-shape--primary {
+    color: var(--md-sys-color-primary-container);
+  }
+  .m3e-shape--primary .m3e-shape__content {
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3e-shape--secondary {
+    color: var(--md-sys-color-secondary-container);
+  }
+  .m3e-shape--secondary .m3e-shape__content {
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3e-shape--tertiary {
+    color: var(--md-sys-color-tertiary-container);
+  }
+  .m3e-shape--tertiary .m3e-shape__content {
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .m3e-shape--solid.m3e-shape--primary {
+    color: var(--md-sys-color-primary);
+  }
+  .m3e-shape--solid.m3e-shape--primary .m3e-shape__content {
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .m3e-shape--solid.m3e-shape--secondary {
+    color: var(--md-sys-color-secondary);
+  }
+  .m3e-shape--solid.m3e-shape--secondary .m3e-shape__content {
+    color: var(--md-sys-color-on-secondary);
+  }
+
+  .m3e-shape--solid.m3e-shape--tertiary {
+    color: var(--md-sys-color-tertiary);
+  }
+  .m3e-shape--solid.m3e-shape--tertiary .m3e-shape__content {
+    color: var(--md-sys-color-on-tertiary);
+  }
+
+  .m3e-shape.m3e-shape--watermark {
+    color: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .m3e-shape.m3e-shape--watermark .m3e-shape__content {
+    color: currentColor;
+  }
+
+  .m3e-shape__content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 800;
+  }
+</style>

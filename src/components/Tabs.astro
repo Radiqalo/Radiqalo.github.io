@@ -1,0 +1,354 @@
+---
+interface Props {
+  label?: string;
+  defaultIndex?: number;
+}
+
+const { label = '选项卡切换', defaultIndex = 0 } = Astro.props;
+---
+
+<div class="m3-tabs" data-m3-tabs data-default-index={defaultIndex}>
+  <div class="m3-tabs__bar-wrap">
+    <div class="m3-tabs__bar" role="tablist" aria-label={label}></div>
+  </div>
+  <div class="m3-tabs__panels">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .m3-tabs {
+    margin: 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .m3-tabs__bar-wrap {
+    display: flex;
+    max-width: 100%;
+    padding: 4px;
+    margin: -4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .m3-tabs__bar-wrap::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m3-tabs__bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--md-sys-shape-corner-pill-lg);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+    position: relative;
+    isolation: isolate;
+    flex-shrink: 0;
+    min-width: max-content;
+    --_indicator-bg: var(--md-sys-color-secondary-container);
+    --_indicator-radius: var(--md-sys-shape-corner-pill-md);
+  }
+
+  .m3-tabs__bar :global(.m3-spring-indicator) {
+    border-radius: var(--md-sys-shape-corner-pill-md);
+    background-color: var(--md-sys-color-secondary-container);
+    transition: border-radius 220ms var(--md-sys-motion-spring-fast);
+  }
+
+  .m3-tabs__bar:has(.m3-tabs__btn.is-active:active) :global(.m3-spring-indicator) {
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-tabs :global(.m3-tabs__btn) {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.45rem 1.1rem;
+    border-radius: var(--md-sys-shape-corner-pill-md);
+    font-family: var(--md-sys-typescale-display-font);
+    font-optical-sizing: auto;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-variation-settings: 'opsz' 18, 'GRAD' 0;
+    color: var(--md-sys-color-on-surface-variant);
+    background-color: transparent;
+    white-space: nowrap;
+    --md-ripple-hover-color: var(--md-sys-color-on-surface);
+    --md-ripple-pressed-color: var(--md-sys-color-on-surface);
+    transition:
+      border-radius 220ms var(--md-sys-motion-spring-fast),
+      transform 240ms var(--md-sys-motion-spring-spatial),
+      background-color 180ms ease,
+      color 180ms ease,
+      font-variation-settings 220ms var(--md-sys-motion-spring-fast);
+  }
+
+  .m3-tabs :global(.m3-tabs__btn .m3-tab-panel__icon) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .m3-tabs :global(.m3-tabs__btn:hover:not(.is-active)) {
+    color: var(--md-sys-color-on-surface);
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+  }
+
+  .m3-tabs :global(.m3-tabs__btn.is-active) {
+    color: var(--md-sys-color-on-secondary-container);
+    font-variation-settings: 'opsz' 18, 'GRAD' 80;
+    --md-ripple-hover-color: var(--md-sys-color-on-secondary-container);
+    --md-ripple-pressed-color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-tabs :global(.m3-tabs__btn:active) {
+    border-radius: var(--md-sys-shape-corner-md);
+    transform: scale(0.97);
+  }
+
+  .m3-tabs :global(.m3-tabs__bar:not([data-spring-ready]) .m3-tabs__btn.is-active) {
+    background-color: var(--md-sys-color-secondary-container);
+  }
+
+  .m3-tabs :global(.m3-tabs__badge) {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  .m3-tabs__panels {
+    padding: 1.25rem 1.45rem;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    overflow: hidden;
+  }
+
+  @media (max-width: 640px) {
+    .m3-tabs__panels {
+      padding: 0.95rem 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-tabs__bar :global(.m3-spring-indicator),
+    .m3-tabs :global(.m3-tabs__btn) {
+      transition: none;
+    }
+
+    .m3-tabs :global(.m3-tabs__btn:active) {
+      transform: none;
+    }
+  }
+
+  .m3-tabs:not([data-ready]) :global(.m3-tab-panel:not(:first-child)) {
+    display: none;
+  }
+</style>
+
+<script>
+  import { prefersReducedMotion } from '@/utils/motion';
+  import { createSlidingIndicator } from '@/utils/springIndicator';
+
+  let tabsAbort: AbortController | null = null;
+  let tabIdSeed = 0;
+
+  function initTabs() {
+    tabsAbort?.abort();
+    tabsAbort = new AbortController();
+    const { signal } = tabsAbort;
+
+    document.querySelectorAll<HTMLElement>('[data-m3-tabs]').forEach((root) => {
+      const bar = root.querySelector<HTMLElement>('.m3-tabs__bar');
+      const panelsWrap = root.querySelector<HTMLElement>('.m3-tabs__panels');
+      if (!bar || !panelsWrap) return;
+
+      const panels = Array.from(panelsWrap.children).filter((el): el is HTMLElement =>
+        el.classList.contains('m3-tab-panel')
+      );
+      if (panels.length === 0) return;
+
+      const seed = ++tabIdSeed;
+      const defaultIdx = Math.min(
+        panels.length - 1,
+        Math.max(0, Number(root.dataset.defaultIndex ?? 0) || 0)
+      );
+
+      bar.innerHTML = '';
+      const buttons: HTMLButtonElement[] = [];
+
+      const indicator = createSlidingIndicator({
+        container: bar,
+        signal,
+      });
+
+      let activeIdx = -1;
+      let panelsSizeAnim: Animation | null = null;
+      let panelContentAnim: Animation | null = null;
+
+      const activate = (idx: number, focusTab = false, revealTab = false, animate = true) => {
+        if (idx === activeIdx) {
+          const currentBtn = buttons[idx];
+          if (currentBtn && focusTab) currentBtn.focus();
+          if (currentBtn && revealTab) {
+            currentBtn.scrollIntoView({
+              block: 'nearest',
+              inline: 'nearest',
+              behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+            });
+          }
+          return;
+        }
+
+        const prevIdx = activeIdx;
+        const shouldAnimate =
+          animate &&
+          prevIdx !== -1 &&
+          !prefersReducedMotion() &&
+          panelsWrap.getClientRects().length > 0;
+        const oldRect = shouldAnimate ? panelsWrap.getBoundingClientRect() : null;
+        if (shouldAnimate) {
+          panelsSizeAnim?.cancel();
+          panelsSizeAnim = null;
+        }
+        activeIdx = idx;
+
+        buttons.forEach((btn, i) => {
+          const selected = i === idx;
+          btn.classList.toggle('is-active', selected);
+          btn.setAttribute('aria-selected', String(selected));
+          btn.tabIndex = selected ? 0 : -1;
+          if (selected && focusTab) btn.focus();
+          if (selected && revealTab) {
+            btn.scrollIntoView({
+              block: 'nearest',
+              inline: 'nearest',
+              behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+            });
+          }
+        });
+        panels.forEach((panel, i) => {
+          const active = i === idx;
+          panel.hidden = !active;
+          panel.classList.toggle('is-active', active);
+        });
+        indicator.moveTo(buttons[idx] ?? null, animate);
+
+        if (shouldAnimate && oldRect) {
+          const newRect = panelsWrap.getBoundingClientRect();
+          const heightChanged = Math.abs(newRect.height - oldRect.height) > 0.5;
+          const widthChanged = Math.abs(newRect.width - oldRect.width) > 0.5;
+
+          if (heightChanged || widthChanged) {
+            const fromFrame: Keyframe = {};
+            const toFrame: Keyframe = {};
+            if (heightChanged) {
+              fromFrame.height = `${oldRect.height}px`;
+              toFrame.height = `${newRect.height}px`;
+            }
+            if (widthChanged) {
+              fromFrame.width = `${oldRect.width}px`;
+              toFrame.width = `${newRect.width}px`;
+            }
+            panelsSizeAnim = panelsWrap.animate([fromFrame, toFrame], {
+              duration: 280,
+              easing: 'cubic-bezier(0.2, 1, 0.22, 1)',
+            });
+          }
+
+          const activePanel = panels[idx];
+          if (activePanel) {
+            panelContentAnim?.cancel();
+            const dir = idx > prevIdx ? 1 : -1;
+            panelContentAnim = activePanel.animate(
+              [
+                { opacity: 0, transform: `translate3d(${dir * 8}px, 4px, 0) scale(0.994)` },
+                { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' },
+              ],
+              {
+                duration: 240,
+                easing: 'cubic-bezier(0.05, 0.7, 0.1, 1)',
+              }
+            );
+          }
+        }
+      };
+
+      panels.forEach((panel, i) => {
+        const tabId = `m3-tab-${seed}-${i}`;
+        const panelId = `m3-panel-${seed}-${i}`;
+        panel.id = panelId;
+        panel.setAttribute('aria-labelledby', tabId);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = tabId;
+        btn.className = 'm3-tabs__btn';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-controls', panelId);
+
+        const ripple = document.createElement('md-ripple');
+        btn.appendChild(ripple);
+
+        const iconSlot = panel.querySelector<HTMLElement>('.m3-tab-panel__icon');
+        if (iconSlot) {
+          const iconClone = iconSlot.cloneNode(true) as HTMLElement;
+          iconClone.hidden = false;
+          iconClone.style.display = 'inline-flex';
+          btn.appendChild(iconClone);
+        }
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = panel.dataset.tabTitle || `Tab ${i + 1}`;
+        btn.appendChild(labelSpan);
+
+        if (panel.dataset.tabBadge) {
+          const badgeSpan = document.createElement('span');
+          badgeSpan.className = 'm3-tabs__badge';
+          badgeSpan.textContent = panel.dataset.tabBadge;
+          btn.appendChild(badgeSpan);
+        }
+
+        btn.addEventListener('click', () => activate(i, false, true, true), { signal });
+        btn.addEventListener(
+          'keydown',
+          (e) => {
+            let next = i;
+            if (e.key === 'ArrowRight') next = (i + 1) % panels.length;
+            else if (e.key === 'ArrowLeft') next = (i - 1 + panels.length) % panels.length;
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = panels.length - 1;
+            else return;
+            e.preventDefault();
+            activate(next, true, true, true);
+          },
+          { signal }
+        );
+
+        bar.appendChild(btn);
+        buttons.push(btn);
+      });
+
+      activate(defaultIdx, false, false, false);
+      root.setAttribute('data-ready', 'true');
+    });
+  }
+
+  document.addEventListener('astro:page-load', initTabs);
+</script>

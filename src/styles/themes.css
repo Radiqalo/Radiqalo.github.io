@@ -1,0 +1,380 @@
+/* ==========================================================================
+   Material 3 Expressive Color Themes (Berry, Ocean, Terracotta, Forest, Indigo)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Theme 1: Berry (Default Expressive Plum/Berry)
+   -------------------------------------------------------------------------- */
+:root,
+:root[data-theme='berry'] {
+  --md-sys-color-primary: #86468C;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #FFD6FE;
+  --md-sys-color-on-primary-container: #36003E;
+
+  --md-sys-color-secondary: #6E586B;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #F7DAF2;
+  --md-sys-color-on-secondary-container: #271626;
+
+  --md-sys-color-tertiary: #9E4332;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-sys-color-tertiary-container: #FFDAD4;
+  --md-sys-color-on-tertiary-container: #3F0A03;
+
+  --md-sys-color-error: #BA1A1A;
+  --md-sys-color-on-error: #FFFFFF;
+  --md-sys-color-error-container: #FFDAD6;
+  --md-sys-color-on-error-container: #410002;
+
+  --md-sys-color-surface: #FFF7FA;
+  --md-sys-color-surface-dim: #E4D7DE;
+  --md-sys-color-surface-bright: #FFF7FA;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #FCF0F6;
+  --md-sys-color-surface-container: #F6EAF0;
+  --md-sys-color-surface-container-high: #F0E4EB;
+  --md-sys-color-surface-container-highest: #EADEE5;
+
+  --md-sys-color-on-surface: #201A1F;
+  --md-sys-color-on-surface-variant: #4E444B;
+  --md-sys-color-outline: #80737C;
+  --md-sys-color-outline-variant: #D2C2CC;
+
+  --md-sys-color-inverse-surface: #352E34;
+  --md-sys-color-inverse-on-surface: #FAEDF4;
+  --md-sys-color-inverse-primary: #F5B2F8;
+}
+
+:root[data-mode='dark'][data-theme='berry'],
+:root[data-mode='dark'] {
+  --md-sys-color-primary: #F5B2F8;
+  --md-sys-color-on-primary: #51145A;
+  --md-sys-color-primary-container: #6B2D72;
+  --md-sys-color-on-primary-container: #FFD6FE;
+
+  --md-sys-color-secondary: #DABFD6;
+  --md-sys-color-on-secondary: #3D2B3C;
+  --md-sys-color-secondary-container: #554153;
+  --md-sys-color-on-secondary-container: #F7DAF2;
+
+  --md-sys-color-tertiary: #FFB4A7;
+  --md-sys-color-on-tertiary: #5F160A;
+  --md-sys-color-tertiary-container: #7E2B1D;
+  --md-sys-color-on-tertiary-container: #FFDAD4;
+
+  --md-sys-color-error: #FFB4AB;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000A;
+  --md-sys-color-on-error-container: #FFDAD6;
+
+  --md-sys-color-surface: #0B090B;
+  --md-sys-color-surface-dim: #0B090B;
+  --md-sys-color-surface-bright: #2D262D;
+  --md-sys-color-surface-container-lowest: #050405;
+  --md-sys-color-surface-container-low: #120E12;
+  --md-sys-color-surface-container: #161216;
+  --md-sys-color-surface-container-high: #1E191E;
+  --md-sys-color-surface-container-highest: #282228;
+
+  --md-sys-color-on-surface: #F4EAF0;
+  --md-sys-color-on-surface-variant: #CABAC4;
+  --md-sys-color-outline: #8C7E87;
+  --md-sys-color-outline-variant: #352D33;
+
+  --md-sys-color-inverse-surface: #F4EAF0;
+  --md-sys-color-inverse-on-surface: #1E191E;
+  --md-sys-color-inverse-primary: #86468C;
+}
+
+/* --------------------------------------------------------------------------
+   Theme 2: Ocean (Expressive Teal & Coral)
+   -------------------------------------------------------------------------- */
+:root[data-theme='ocean'] {
+  --md-sys-color-primary: #006874;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #9EEFFD;
+  --md-sys-color-on-primary-container: #001F24;
+
+  --md-sys-color-secondary: #4A6267;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #CDE7EC;
+  --md-sys-color-on-secondary-container: #051F23;
+
+  --md-sys-color-tertiary: #8B4A60;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-sys-color-tertiary-container: #FFD9E2;
+  --md-sys-color-on-tertiary-container: #39071C;
+
+  --md-sys-color-surface: #F5FAFB;
+  --md-sys-color-surface-dim: #D5DBDC;
+  --md-sys-color-surface-bright: #F5FAFB;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #EFF5F6;
+  --md-sys-color-surface-container: #E9EFF0;
+  --md-sys-color-surface-container-high: #E3E9EA;
+  --md-sys-color-surface-container-highest: #DEE3E5;
+
+  --md-sys-color-on-surface: #171D1E;
+  --md-sys-color-on-surface-variant: #3F484A;
+  --md-sys-color-outline: #6F797A;
+  --md-sys-color-outline-variant: #BFC8CA;
+
+  --md-sys-color-inverse-surface: #2B3133;
+  --md-sys-color-inverse-on-surface: #ECF2F3;
+  --md-sys-color-inverse-primary: #82D3E0;
+}
+
+:root[data-mode='dark'][data-theme='ocean'] {
+  --md-sys-color-primary: #82D3E0;
+  --md-sys-color-on-primary: #00363D;
+  --md-sys-color-primary-container: #004F58;
+  --md-sys-color-on-primary-container: #9EEFFD;
+
+  --md-sys-color-secondary: #B1CBD0;
+  --md-sys-color-on-secondary: #1C3438;
+  --md-sys-color-secondary-container: #334B4F;
+  --md-sys-color-on-secondary-container: #CDE7EC;
+
+  --md-sys-color-tertiary: #FFB1C8;
+  --md-sys-color-on-tertiary: #541D32;
+  --md-sys-color-tertiary-container: #6F3348;
+  --md-sys-color-on-tertiary-container: #FFD9E2;
+
+  --md-sys-color-surface: #070B0C;
+  --md-sys-color-surface-dim: #070B0C;
+  --md-sys-color-surface-bright: #273032;
+  --md-sys-color-surface-container-lowest: #030506;
+  --md-sys-color-surface-container-low: #0D1314;
+  --md-sys-color-surface-container: #111718;
+  --md-sys-color-surface-container-high: #181F21;
+  --md-sys-color-surface-container-highest: #21292B;
+
+  --md-sys-color-on-surface: #E7EDF0;
+  --md-sys-color-on-surface-variant: #B6C2C5;
+  --md-sys-color-outline: #7E888B;
+  --md-sys-color-outline-variant: #2A3336;
+
+  --md-sys-color-inverse-surface: #E7EDF0;
+  --md-sys-color-inverse-on-surface: #181F21;
+  --md-sys-color-inverse-primary: #006874;
+}
+
+/* --------------------------------------------------------------------------
+   Theme 3: Terracotta (Warm Expressive Rust & Amber)
+   -------------------------------------------------------------------------- */
+:root[data-theme='terracotta'] {
+  --md-sys-color-primary: #9C4221;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #FFDBD0;
+  --md-sys-color-on-primary-container: #390C00;
+
+  --md-sys-color-secondary: #77574D;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #FFDBD0;
+  --md-sys-color-on-secondary-container: #2C160E;
+
+  --md-sys-color-tertiary: #6C5D2F;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-sys-color-tertiary-container: #F5E1A7;
+  --md-sys-color-on-tertiary-container: #231B00;
+
+  --md-sys-color-surface: #FFF8F6;
+  --md-sys-color-surface-dim: #E8D6D1;
+  --md-sys-color-surface-bright: #FFF8F6;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #FFF0EB;
+  --md-sys-color-surface-container: #FCEAE4;
+  --md-sys-color-surface-container-high: #F6E4DF;
+  --md-sys-color-surface-container-highest: #F0DFD9;
+
+  --md-sys-color-on-surface: #231917;
+  --md-sys-color-on-surface-variant: #53433F;
+  --md-sys-color-outline: #85736E;
+  --md-sys-color-outline-variant: #D8C2BC;
+
+  --md-sys-color-inverse-surface: #392E2B;
+  --md-sys-color-inverse-on-surface: #FFEDE8;
+  --md-sys-color-inverse-primary: #FFB59E;
+}
+
+:root[data-mode='dark'][data-theme='terracotta'] {
+  --md-sys-color-primary: #FFB59E;
+  --md-sys-color-on-primary: #5D1900;
+  --md-sys-color-primary-container: #7D2C0D;
+  --md-sys-color-on-primary-container: #FFDBD0;
+
+  --md-sys-color-secondary: #E7BDB1;
+  --md-sys-color-on-secondary: #442A22;
+  --md-sys-color-secondary-container: #5D4037;
+  --md-sys-color-on-secondary-container: #FFDBD0;
+
+  --md-sys-color-tertiary: #D8C58D;
+  --md-sys-color-on-tertiary: #3B2F05;
+  --md-sys-color-tertiary-container: #534519;
+  --md-sys-color-on-tertiary-container: #F5E1A7;
+
+  --md-sys-color-surface: #0C0807;
+  --md-sys-color-surface-dim: #0C0807;
+  --md-sys-color-surface-bright: #302521;
+  --md-sys-color-surface-container-lowest: #060403;
+  --md-sys-color-surface-container-low: #140E0C;
+  --md-sys-color-surface-container: #18110F;
+  --md-sys-color-surface-container-high: #211815;
+  --md-sys-color-surface-container-highest: #2B201C;
+
+  --md-sys-color-on-surface: #F6E8E3;
+  --md-sys-color-on-surface-variant: #CDB8B1;
+  --md-sys-color-outline: #8F7C76;
+  --md-sys-color-outline-variant: #382B27;
+
+  --md-sys-color-inverse-surface: #F6E8E3;
+  --md-sys-color-inverse-on-surface: #211815;
+  --md-sys-color-inverse-primary: #9C4221;
+}
+
+/* --------------------------------------------------------------------------
+   Theme 4: Forest (Expressive Botanical Sage & Lime)
+   -------------------------------------------------------------------------- */
+:root[data-theme='forest'] {
+  --md-sys-color-primary: #2B6A46;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #B0F1C4;
+  --md-sys-color-on-primary-container: #002110;
+
+  --md-sys-color-secondary: #4F6354;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #D1E8D5;
+  --md-sys-color-on-secondary-container: #0C1F13;
+
+  --md-sys-color-tertiary: #3A6470;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-sys-color-tertiary-container: #BEEAF7;
+  --md-sys-color-on-tertiary-container: #001F27;
+
+  --md-sys-color-surface: #F6FBF5;
+  --md-sys-color-surface-dim: #D6DCD6;
+  --md-sys-color-surface-bright: #F6FBF5;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #F0F5EF;
+  --md-sys-color-surface-container: #EAEFE9;
+  --md-sys-color-surface-container-high: #E4EAE4;
+  --md-sys-color-surface-container-highest: #DFE4DE;
+
+  --md-sys-color-on-surface: #171D19;
+  --md-sys-color-on-surface-variant: #414942;
+  --md-sys-color-outline: #717972;
+  --md-sys-color-outline-variant: #C0C9C0;
+
+  --md-sys-color-inverse-surface: #2C322D;
+  --md-sys-color-inverse-on-surface: #EDF2EC;
+  --md-sys-color-inverse-primary: #95D5A9;
+}
+
+:root[data-mode='dark'][data-theme='forest'] {
+  --md-sys-color-primary: #95D5A9;
+  --md-sys-color-on-primary: #00391D;
+  --md-sys-color-primary-container: #0D512F;
+  --md-sys-color-on-primary-container: #B0F1C4;
+
+  --md-sys-color-secondary: #B5CCB9;
+  --md-sys-color-on-secondary: #213527;
+  --md-sys-color-secondary-container: #384B3D;
+  --md-sys-color-on-secondary-container: #D1E8D5;
+
+  --md-sys-color-tertiary: #A2CDDA;
+  --md-sys-color-on-tertiary: #023640;
+  --md-sys-color-tertiary-container: #214C57;
+  --md-sys-color-on-tertiary-container: #BEEAF7;
+
+  --md-sys-color-surface: #070B08;
+  --md-sys-color-surface-dim: #070B08;
+  --md-sys-color-surface-bright: #283129;
+  --md-sys-color-surface-container-lowest: #030604;
+  --md-sys-color-surface-container-low: #0E130F;
+  --md-sys-color-surface-container: #121813;
+  --md-sys-color-surface-container-high: #1A211B;
+  --md-sys-color-surface-container-highest: #222B24;
+
+  --md-sys-color-on-surface: #E8EDE7;
+  --md-sys-color-on-surface-variant: #B8C3B9;
+  --md-sys-color-outline: #7F8A80;
+  --md-sys-color-outline-variant: #2B342D;
+
+  --md-sys-color-inverse-surface: #E8EDE7;
+  --md-sys-color-inverse-on-surface: #1A211B;
+  --md-sys-color-inverse-primary: #2B6A46;
+}
+
+/* --------------------------------------------------------------------------
+   Theme 5: Indigo (Expressive Electric Indigo & Violet)
+   -------------------------------------------------------------------------- */
+:root[data-theme='indigo'] {
+  --md-sys-color-primary: #4355B9;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #DEE0FF;
+  --md-sys-color-on-primary-container: #000D5F;
+
+  --md-sys-color-secondary: #5B5D72;
+  --md-sys-color-on-secondary: #FFFFFF;
+  --md-sys-color-secondary-container: #E0E1F9;
+  --md-sys-color-on-secondary-container: #181A2C;
+
+  --md-sys-color-tertiary: #77536D;
+  --md-sys-color-on-tertiary: #FFFFFF;
+  --md-sys-color-tertiary-container: #FFD7F1;
+  --md-sys-color-on-tertiary-container: #2D1227;
+
+  --md-sys-color-surface: #FBF8FF;
+  --md-sys-color-surface-dim: #DBD9E2;
+  --md-sys-color-surface-bright: #FBF8FF;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #F5F2FA;
+  --md-sys-color-surface-container: #EFECF5;
+  --md-sys-color-surface-container-high: #E9E7EF;
+  --md-sys-color-surface-container-highest: #E3E1E9;
+
+  --md-sys-color-on-surface: #1B1B21;
+  --md-sys-color-on-surface-variant: #46464F;
+  --md-sys-color-outline: #767680;
+  --md-sys-color-outline-variant: #C6C5D0;
+
+  --md-sys-color-inverse-surface: #303036;
+  --md-sys-color-inverse-on-surface: #F2EFF7;
+  --md-sys-color-inverse-primary: #BAC3FF;
+}
+
+:root[data-mode='dark'][data-theme='indigo'] {
+  --md-sys-color-primary: #BAC3FF;
+  --md-sys-color-on-primary: #092289;
+  --md-sys-color-primary-container: #293CA0;
+  --md-sys-color-on-primary-container: #DEE0FF;
+
+  --md-sys-color-secondary: #C4C5DD;
+  --md-sys-color-on-secondary: #2D2F42;
+  --md-sys-color-secondary-container: #434559;
+  --md-sys-color-on-secondary-container: #E0E1F9;
+
+  --md-sys-color-tertiary: #E6BAD8;
+  --md-sys-color-on-tertiary: #45263E;
+  --md-sys-color-tertiary-container: #5E3C55;
+  --md-sys-color-on-tertiary-container: #FFD7F1;
+
+  --md-sys-color-surface: #090A0E;
+  --md-sys-color-surface-dim: #090A0E;
+  --md-sys-color-surface-bright: #2C2E3A;
+  --md-sys-color-surface-container-lowest: #040507;
+  --md-sys-color-surface-container-low: #101117;
+  --md-sys-color-surface-container: #14151C;
+  --md-sys-color-surface-container-high: #1C1D26;
+  --md-sys-color-surface-container-highest: #252732;
+
+  --md-sys-color-on-surface: #ECEAF2;
+  --md-sys-color-on-surface-variant: #BEBECD;
+  --md-sys-color-outline: #858593;
+  --md-sys-color-outline-variant: #30313D;
+
+  --md-sys-color-inverse-surface: #ECEAF2;
+  --md-sys-color-inverse-on-surface: #1C1D26;
+  --md-sys-color-inverse-primary: #4355B9;
+}

@@ -1,0 +1,273 @@
+---
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  hint?: string;
+  block?: boolean;
+  defaultOpen?: boolean;
+}
+
+const { hint, block = false, defaultOpen = false } = Astro.props;
+const blockHint = hint ?? '隐藏内容';
+---
+
+{block ? (
+  <div
+    class:list={['m3-spoiler-block', { 'is-revealed': defaultOpen }]}
+    data-m3-spoiler-block
+    data-revealed={defaultOpen ? 'true' : 'false'}
+  >
+    <button
+      type="button"
+      class="m3-spoiler-block__toggle"
+      data-m3-spoiler-toggle
+      aria-expanded={defaultOpen ? 'true' : 'false'}
+    >
+      <span class="m3-spoiler-block__lead">
+        <span class="m3-spoiler-block__icon m3-spoiler-block__icon--off" aria-hidden="true">
+          <MaterialIcon name="visibility_off" size={17} />
+        </span>
+        <span class="m3-spoiler-block__icon m3-spoiler-block__icon--on" aria-hidden="true">
+          <MaterialIcon name="visibility" size={17} />
+        </span>
+        <span class="m3-spoiler-block__hint">{blockHint}</span>
+      </span>
+      <span class="m3-spoiler-block__state" data-spoiler-state>
+        {defaultOpen ? '点击收起' : '点击揭晓'}
+      </span>
+    </button>
+    <div class="m3-spoiler-block__body" data-m3-spoiler-body>
+      <div class="m3-spoiler-block__inner">
+        <slot />
+      </div>
+    </div>
+  </div>
+) : (
+  <button
+    type="button"
+    class:list={['m3-spoiler-inline', { 'is-revealed': defaultOpen }]}
+    data-m3-spoiler-inline
+    aria-expanded={defaultOpen ? 'true' : 'false'}
+    aria-label={hint ? `${hint}（点击切换显示）` : '剧透隐藏文本（点击切换显示）'}
+    title={defaultOpen ? '点击重新隐藏' : hint ?? '点击显示'}
+  >
+    {hint && (
+      <span class="m3-spoiler-inline__badge" aria-hidden="true">
+        <MaterialIcon name="visibility_off" size={13} />
+        <span>{hint}</span>
+      </span>
+    )}
+    <span class="m3-spoiler-inline__text">
+      <slot />
+    </span>
+  </button>
+)}
+
+<style>
+  .m3-spoiler-inline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.06em 0.45em;
+    margin-inline: 0.1em;
+    border-radius: var(--md-sys-shape-corner-xs);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    vertical-align: baseline;
+    cursor: pointer;
+    transition:
+      background-color 220ms ease,
+      color 220ms ease,
+      border-radius 220ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-spoiler-inline__badge {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+    font-size: 0.8em;
+    font-weight: 700;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 180ms ease;
+  }
+
+  .m3-spoiler-inline__text {
+    filter: blur(6px);
+    opacity: 0.35;
+    transition:
+      filter 240ms var(--md-sys-motion-emphasized),
+      opacity 220ms ease;
+  }
+
+  .m3-spoiler-inline:not(.is-revealed) .m3-spoiler-inline__text {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .m3-spoiler-inline.is-revealed {
+    background-color: color-mix(in srgb, var(--md-sys-color-secondary-container) 45%, transparent);
+    color: inherit;
+  }
+
+  .m3-spoiler-inline.is-revealed .m3-spoiler-inline__badge {
+    opacity: 0;
+  }
+
+  .m3-spoiler-inline.is-revealed .m3-spoiler-inline__text {
+    filter: blur(0);
+    opacity: 1;
+  }
+
+  .m3-spoiler-block {
+    margin: 1.75rem 0;
+    border-radius: var(--md-sys-shape-group-outer);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
+    background-color: var(--md-sys-color-surface-container);
+    overflow: hidden;
+  }
+
+  .m3-spoiler-block__toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.78rem 1.15rem;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: left;
+    transition: background-color 160ms ease;
+  }
+
+  .m3-spoiler-block__toggle:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--md-sys-color-secondary-container) 55%,
+      var(--md-sys-color-surface-container-high)
+    );
+  }
+
+  .m3-spoiler-block__lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .m3-spoiler-block__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--md-sys-color-primary);
+    flex-shrink: 0;
+  }
+
+  .m3-spoiler-block:not(.is-revealed) .m3-spoiler-block__icon--on,
+  .m3-spoiler-block.is-revealed .m3-spoiler-block__icon--off {
+    display: none;
+  }
+
+  .m3-spoiler-block__state {
+    flex-shrink: 0;
+    padding: 0.18rem 0.62rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .m3-spoiler-block__body {
+    padding: 1rem 1.25rem;
+  }
+
+  .m3-spoiler-block:not(.is-revealed) .m3-spoiler-block__body {
+    cursor: pointer;
+  }
+
+  .m3-spoiler-block__inner {
+    filter: blur(8px);
+    opacity: 0.35;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      filter 260ms var(--md-sys-motion-emphasized),
+      opacity 220ms ease;
+  }
+
+  .m3-spoiler-block.is-revealed .m3-spoiler-block__inner {
+    filter: blur(0);
+    opacity: 1;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .m3-spoiler-block__inner :global(*:first-child) {
+    margin-top: 0;
+  }
+
+  .m3-spoiler-block__inner :global(*:last-child) {
+    margin-bottom: 0;
+  }
+</style>
+
+<script>
+  let spoilerAbort: AbortController | null = null;
+
+  function initSpoilers() {
+    spoilerAbort?.abort();
+    spoilerAbort = new AbortController();
+    const { signal } = spoilerAbort;
+
+    document.querySelectorAll<HTMLButtonElement>('[data-m3-spoiler-inline]').forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const revealed = btn.classList.toggle('is-revealed');
+          btn.setAttribute('aria-expanded', String(revealed));
+        },
+        { signal }
+      );
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-m3-spoiler-block]').forEach((root) => {
+      const toggle = root.querySelector<HTMLButtonElement>('[data-m3-spoiler-toggle]');
+      const body = root.querySelector<HTMLElement>('[data-m3-spoiler-body]');
+      const stateEl = root.querySelector<HTMLElement>('[data-spoiler-state]');
+      if (!toggle) return;
+
+      const setRevealed = (revealed: boolean) => {
+        root.classList.toggle('is-revealed', revealed);
+        root.dataset.revealed = String(revealed);
+        toggle.setAttribute('aria-expanded', String(revealed));
+        if (stateEl) {
+          stateEl.textContent = revealed ? '点击收起' : '点击揭晓';
+        }
+      };
+
+      toggle.addEventListener(
+        'click',
+        () => setRevealed(!root.classList.contains('is-revealed')),
+        { signal }
+      );
+
+      body?.addEventListener(
+        'click',
+        () => {
+          if (!root.classList.contains('is-revealed')) {
+            setRevealed(true);
+          }
+        },
+        { signal }
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initSpoilers);
+</script>

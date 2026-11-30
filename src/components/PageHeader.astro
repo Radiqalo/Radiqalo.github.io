@@ -1,0 +1,92 @@
+---
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  kicker?: string;
+  backHref?: string;
+  backLabel?: string;
+}
+
+const {
+  title,
+  description,
+  kicker,
+  backHref,
+  backLabel,
+} = Astro.props;
+---
+
+<header class="m3-page-header m3-enter">
+  <div class="m3-page-header__top">
+    {backHref && backLabel && (
+      <md-assist-chip
+        elevated
+        href={backHref}
+        label={backLabel}
+      >
+        <MaterialIcon name="chevron_left" size={18} slot="icon" />
+      </md-assist-chip>
+    )}
+    {kicker && (
+      <span class="m3-label-pill m3-page-header__kicker">
+        {kicker}
+      </span>
+    )}
+  </div>
+
+  <h1 class="m3-display-lg m3-page-header__title">
+    {title}
+  </h1>
+  {description && (
+    <p class="m3-page-header__desc">
+      {description}
+    </p>
+  )}
+
+  {Astro.slots.has('default') && (
+    <div class="m3-page-header__extra">
+      <slot />
+    </div>
+  )}
+</header>
+
+<style>
+  .m3-page-header {
+    padding-top: 0;
+    margin-bottom: clamp(1.75rem, 3.5vw, 2.25rem);
+  }
+
+  .m3-page-header__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .m3-page-header__top:empty {
+    display: none;
+  }
+
+  .m3-page-header__kicker {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-page-header__title {
+    margin: 0 0 0.6rem;
+  }
+
+  .m3-page-header__desc {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    max-width: 56ch;
+    font-size: 1.02rem;
+  }
+
+  .m3-page-header__extra {
+    margin-top: 1.5rem;
+  }
+</style>

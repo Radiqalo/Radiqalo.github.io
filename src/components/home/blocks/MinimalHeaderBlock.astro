@@ -1,0 +1,105 @@
+---
+import Avatar from '@/components/Avatar.astro';
+import type { MinimalHeaderBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<MinimalHeaderBlockConfig, 'type'> {
+  posts: BlogPost[];
+}
+
+const { posts, showQuickLinks = true } = Astro.props;
+const avatarAlt = SITE.author.avatarAlt || SITE.author.name;
+---
+
+<header class="m3-minimal-head">
+  <div class="m3-minimal-head__author">
+    <Avatar
+      src={SITE.author.avatarSrc}
+      alt={avatarAlt}
+      size={44}
+      radius="50%"
+      shape={SITE.author.avatarShape}
+      tone="secondary"
+      iconSize={20}
+    />
+    <div>
+      <h1 class="m3-title-lg m3-minimal-head__name">{SITE.author.name}</h1>
+      {SITE.author.role && <div class="m3-minimal-head__role">{SITE.author.role}</div>}
+    </div>
+  </div>
+
+  <p class="m3-minimal-head__bio">{SITE.description}</p>
+
+  {showQuickLinks && (
+    <nav class="m3-minimal-head__links" aria-label="快捷入口">
+      <a href="/blog" class="m3-minimal-link">
+        {tt('blog.heading')} ({posts.length})
+      </a>
+      <a href="/archive" class="m3-minimal-link">{tt('nav.archive')}</a>
+      <a href="/friends" class="m3-minimal-link">{tt('nav.friends')}</a>
+      <a href="/components" class="m3-minimal-link">{tt('nav.components')}</a>
+      <a href="/about" class="m3-minimal-link">{tt('nav.about')}</a>
+    </nav>
+  )}
+</header>
+
+<style>
+  .m3-minimal-head {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .m3-minimal-head__author {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .m3-minimal-head__author > div {
+    min-width: 0;
+  }
+
+  .m3-minimal-head__name {
+    margin: 0;
+    font-weight: 800;
+  }
+
+  .m3-minimal-head__role {
+    font-size: 0.84rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-minimal-head__bio {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.68;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-minimal-head__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .m3-minimal-link {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--md-sys-color-primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--md-sys-color-outline-variant);
+    white-space: nowrap;
+    transition: text-decoration-color 150ms ease;
+  }
+
+  .m3-minimal-link:hover {
+    text-decoration-color: var(--md-sys-color-primary);
+  }
+</style>

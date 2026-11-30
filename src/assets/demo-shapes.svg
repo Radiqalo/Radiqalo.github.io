@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" fill="none">
+  <rect width="800" height="500" fill="#ECE6F0" />
+  <circle cx="640" cy="110" r="95" fill="#FFD8E4" />
+  <rect x="76" y="76" width="210" height="210" rx="64" fill="#D0BCFF" />
+  <path
+    d="M368 122 C428 74 510 112 522 184 C534 256 600 294 560 364 C520 434 426 420 360 398 C294 376 236 404 206 344 C176 284 234 236 254 178 C274 120 308 170 368 122 Z"
+    fill="#6750A4"
+  />
+  <circle cx="400" cy="256" r="54" fill="#EADDFF" />
+  <rect x="520" y="310" width="196" height="96" rx="28" fill="#FEF7FF" stroke="#CAC4D0" stroke-width="2" />
+  <text x="550" y="352" fill="#1D1B20" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Shapes · Morph</text>
+  <text x="550" y="378" fill="#49454F" font-family="system-ui, sans-serif" font-size="14">35 Expressive Polygons</text>
+</svg>

@@ -1,0 +1,80 @@
+---
+import PostCard from '@/components/PostCard.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import type { PostGridBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<PostGridBlockConfig, 'type'> {
+  posts: BlogPost[];
+  featuredPost?: BlogPost;
+  enableTransition?: boolean;
+}
+
+const {
+  posts,
+  featuredPost,
+  title,
+  moreHref,
+  moreLabel,
+  limit = 6,
+  includeFeatured = true,
+  category,
+  idPrefix = 'grid',
+  enableTransition = false,
+} = Astro.props;
+
+const scopedPosts = category ? posts.filter((p) => p.data.category === category) : posts;
+const leadPost = includeFeatured
+  ? (featuredPost && (!category || featuredPost.data.category === category)
+      ? featuredPost
+      : scopedPosts[0])
+  : undefined;
+const gridPosts = scopedPosts.filter((p) => p.id !== leadPost?.id).slice(0, limit);
+const resolvedTitle = title ?? category ?? tt('home.latest');
+const resolvedMoreHref = moreHref ?? (category ? `/blog?category=${encodeURIComponent(category)}` : '/blog');
+---
+
+{(leadPost || gridPosts.length > 0) && (
+  <section class="m3-grid-posts" aria-label={resolvedTitle}>
+    <SectionHeader title={resolvedTitle} moreHref={resolvedMoreHref} moreLabel={moreLabel} />
+    <div class="m3-grid-posts__matrix">
+      {leadPost && (
+        <div class="m3-grid-posts__lead">
+          <PostCard
+            post={leadPost}
+            variant="featured"
+            idPrefix={idPrefix}
+            enableTransition={enableTransition}
+          />
+        </div>
+      )}
+      {gridPosts.map((post) => (
+        <PostCard
+          post={post}
+          variant="grid"
+          idPrefix={idPrefix}
+          enableTransition={enableTransition}
+        />
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .m3-grid-posts__matrix {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .m3-grid-posts__lead {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 760px) {
+    .m3-grid-posts__matrix {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

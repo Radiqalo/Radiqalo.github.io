@@ -1,0 +1,112 @@
+---
+import MaterialIcon, { type MaterialIconName } from './MaterialIcon.astro';
+
+interface Props {
+  tone?: 'primary' | 'secondary' | 'tertiary' | 'surface' | 'outline';
+  size?: 'sm' | 'md';
+  icon?: MaterialIconName;
+  dot?: boolean;
+  pulse?: boolean;
+}
+
+const {
+  tone = 'primary',
+  size = 'md',
+  icon,
+  dot = false,
+  pulse = false,
+} = Astro.props;
+---
+
+<span class:list={['m3-badge', `m3-badge--${tone}`, `m3-badge--${size}`]}>
+  {dot && <span class:list={['m3-badge__dot', { 'is-pulse': pulse }]} aria-hidden="true" />}
+  {icon && <MaterialIcon name={icon} size={size === 'sm' ? 13 : 15} />}
+  <span class="m3-badge__text"><slot /></span>
+</span>
+
+<style>
+  .m3-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 28px;
+    padding: 0.22rem 0.68rem;
+    border-radius: var(--md-sys-shape-corner-sm);
+    border: 1px solid transparent;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.015em;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .m3-badge--sm {
+    min-height: 24px;
+    padding: 0.14rem 0.52rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    gap: 0.28rem;
+  }
+
+  .m3-badge--primary {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    --m3-badge-dot: var(--md-sys-color-primary);
+  }
+
+  .m3-badge--secondary {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    --m3-badge-dot: var(--md-sys-color-secondary);
+  }
+
+  .m3-badge--tertiary {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+    --m3-badge-dot: var(--md-sys-color-tertiary);
+  }
+
+  .m3-badge--surface {
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    --m3-badge-dot: var(--md-sys-color-primary);
+  }
+
+  .m3-badge--outline {
+    background-color: transparent;
+    color: var(--md-sys-color-on-surface-variant);
+    border-color: var(--md-sys-color-outline-variant);
+    --m3-badge-dot: var(--md-sys-color-primary);
+  }
+
+  .m3-badge__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--m3-badge-dot);
+    flex-shrink: 0;
+  }
+
+  .m3-badge__dot.is-pulse {
+    animation: m3-badge-pulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes m3-badge-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.35);
+      opacity: 0.65;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-badge__dot.is-pulse {
+      animation: none;
+    }
+  }
+</style>

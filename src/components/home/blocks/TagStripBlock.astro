@@ -1,0 +1,24 @@
+---
+import TagList from '@/components/TagList.astro';
+import type { TagStripBlockConfig } from '../types';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<TagStripBlockConfig, 'type'> {
+  allTags: { tag: string; count: number }[];
+}
+
+const {
+  allTags,
+  limit = 10,
+  elevated = true,
+  ariaLabel = tt('home.topics'),
+} = Astro.props;
+
+const tags = allTags.slice(0, limit);
+---
+
+{tags.length > 0 && (
+  <section class="m3-tag-strip" aria-label={ariaLabel}>
+    <TagList tags={tags} elevated={elevated} ariaLabel={ariaLabel} />
+  </section>
+)}

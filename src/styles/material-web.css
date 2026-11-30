@@ -1,0 +1,243 @@
+md-filled-button,
+md-filled-tonal-button,
+md-outlined-button,
+md-text-button,
+md-filter-chip,
+md-assist-chip {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+md-filled-button,
+md-filled-tonal-button,
+md-outlined-button,
+md-text-button,
+md-icon-button,
+md-filled-icon-button,
+md-filled-tonal-icon-button,
+md-outlined-icon-button,
+md-filter-chip,
+md-assist-chip,
+md-fab,
+md-switch {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* M3 Expressive light-DOM button & icon-button host alignment */
+md-filled-button,
+md-filled-tonal-button,
+md-outlined-button,
+md-text-button {
+  border-radius: var(--md-sys-shape-corner-pill-md);
+  transition:
+    border-radius 240ms var(--md-sys-motion-spring-fast),
+    transform 260ms var(--md-sys-motion-spring-spatial);
+}
+
+md-filled-button:not([disabled], [soft-disabled]):active,
+md-filled-tonal-button:not([disabled], [soft-disabled]):active,
+md-outlined-button:not([disabled], [soft-disabled]):active,
+md-text-button:not([disabled], [soft-disabled]):active {
+  --md-filled-button-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-filled-tonal-button-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-outlined-button-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-text-button-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-filled-button-pressed-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-filled-tonal-button-pressed-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-outlined-button-pressed-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-text-button-pressed-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  border-radius: var(--md-sys-shape-corner-sm, 8px);
+  transform: scale(0.96);
+}
+
+md-icon-button,
+md-filled-icon-button,
+md-filled-tonal-icon-button,
+md-outlined-icon-button {
+  --md-filled-icon-button-container-shape: var(--md-sys-shape-corner-pill-md);
+  --md-filled-tonal-icon-button-container-shape: var(--md-sys-shape-corner-pill-md);
+  --md-outlined-icon-button-container-shape: var(--md-sys-shape-corner-pill-md);
+  border-radius: var(--md-sys-shape-corner-pill-md);
+  transition:
+    background-color 180ms ease,
+    border-radius 220ms var(--md-sys-motion-spring-fast),
+    transform 260ms var(--md-sys-motion-spring-spatial);
+}
+
+md-icon-button[selected],
+md-filled-icon-button[selected],
+md-filled-tonal-icon-button[selected],
+md-outlined-icon-button[selected] {
+  --md-icon-button-state-layer-shape: var(--md-sys-shape-corner-md, 12px);
+  --md-filled-icon-button-container-shape: var(--md-sys-shape-corner-md, 12px);
+  --md-filled-tonal-icon-button-container-shape: var(--md-sys-shape-corner-md, 12px);
+  --md-outlined-icon-button-container-shape: var(--md-sys-shape-corner-md, 12px);
+  border-radius: var(--md-sys-shape-corner-md, 12px);
+}
+
+md-icon-button:not([disabled], [soft-disabled], [aria-disabled='true']):active,
+md-filled-icon-button:not([disabled], [soft-disabled], [aria-disabled='true']):active,
+md-filled-tonal-icon-button:not([disabled], [soft-disabled], [aria-disabled='true']):active,
+md-outlined-icon-button:not([disabled], [soft-disabled], [aria-disabled='true']):active {
+  --md-icon-button-state-layer-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-filled-icon-button-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-filled-tonal-icon-button-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  --md-outlined-icon-button-container-shape: var(--md-sys-shape-corner-sm, 8px);
+  border-radius: var(--md-sys-shape-corner-sm, 8px);
+  transform: scale(0.92);
+}
+
+/* Pre-upgrade layout sizing for @material/web custom elements (stay visible without FOUC shift) */
+md-filled-button:not(:defined),
+md-filled-tonal-button:not(:defined),
+md-outlined-button:not(:defined),
+md-text-button:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 24px;
+  border-radius: var(--md-sys-shape-corner-pill-md);
+  font-family: var(--md-sys-typescale-display-font);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+md-filled-button:not(:defined) {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+md-filled-tonal-button:not(:defined) {
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+md-text-button:not(:defined) {
+  color: var(--md-sys-color-primary);
+  padding: 0 12px;
+  font-weight: 700;
+}
+
+md-icon-button:not(:defined),
+md-filled-icon-button:not(:defined),
+md-filled-tonal-icon-button:not(:defined),
+md-outlined-icon-button:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+md-chip-set,
+md-chip-set:not(:defined) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  max-width: 100%;
+}
+
+md-filter-chip,
+md-assist-chip {
+  transition:
+    transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+    opacity var(--md-sys-motion-duration-short) ease;
+}
+
+md-filter-chip:active,
+md-assist-chip:active {
+  transform: scale(0.94);
+}
+
+@keyframes m3-chip-select-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  55% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+md-filter-chip[selected] {
+  animation: m3-chip-select-pop 340ms var(--md-sys-motion-spring-spatial);
+}
+
+md-filter-chip:not(:defined),
+md-assist-chip:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 32px;
+  padding: 0 16px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+md-assist-chip:not(:defined)::after,
+md-filter-chip:not(:defined)::after {
+  content: attr(label);
+}
+
+md-fab:not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--md-sys-shape-corner-lg);
+}
+
+md-switch:not(:defined) {
+  display: inline-flex;
+  width: 52px;
+  height: 32px;
+}
+
+md-dialog:not(:defined) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  md-filled-button,
+  md-filled-tonal-button,
+  md-outlined-button,
+  md-text-button,
+  md-icon-button,
+  md-filled-icon-button,
+  md-filled-tonal-icon-button,
+  md-outlined-icon-button,
+  md-filter-chip,
+  md-assist-chip {
+    transition: none;
+  }
+
+  md-filled-button:not([disabled], [soft-disabled]):active,
+  md-filled-tonal-button:not([disabled], [soft-disabled]):active,
+  md-outlined-button:not([disabled], [soft-disabled]):active,
+  md-text-button:not([disabled], [soft-disabled]):active,
+  md-icon-button:not([disabled], [soft-disabled], [aria-disabled='true']):active,
+  md-filled-icon-button:not([disabled], [soft-disabled], [aria-disabled='true']):active,
+  md-filled-tonal-icon-button:not([disabled], [soft-disabled], [aria-disabled='true']):active,
+  md-outlined-icon-button:not([disabled], [soft-disabled], [aria-disabled='true']):active,
+  md-filter-chip:active,
+  md-assist-chip:active {
+    transform: none;
+  }
+
+  md-filter-chip[selected] {
+    animation: none;
+  }
+}

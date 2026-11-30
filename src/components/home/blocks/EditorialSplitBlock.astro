@@ -1,0 +1,427 @@
+---
+import { Image } from 'astro:assets';
+import PostMeta from '@/components/PostMeta.astro';
+import ExpressiveShape from '@/components/ExpressiveShape.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import type { EditorialSplitBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { formatDate, getPostStats } from '@/utils/posts';
+
+interface Props extends Omit<EditorialSplitBlockConfig, 'type'> {
+  posts: BlogPost[];
+  featuredPost?: BlogPost;
+}
+
+const {
+  posts,
+  featuredPost,
+  picksTitle = '近期更新',
+  moreHref = '/blog',
+  moreLabel = '查看全部',
+  limit = 4,
+  excludeFeatured = true,
+  idPrefix = 'editorial',
+} = Astro.props;
+
+const leadPost = featuredPost ?? posts[0];
+const indexPosts = posts
+  .filter((p) => (!excludeFeatured ? true : p.id !== leadPost?.id))
+  .slice(0, limit);
+const leadCover = leadPost?.data.cover;
+const isLeadAssetCover = leadCover !== undefined && typeof leadCover !== 'string';
+const leadLinkId = `m3-editorial-lead-${idPrefix}`;
+---
+
+{leadPost && (
+  <section class="m3-editorial__split" aria-label="本期焦点与近期文章">
+    <article class="m3-editorial__feature" data-morph-trigger>
+      <md-elevation></md-elevation>
+      <md-ripple for={leadLinkId}></md-ripple>
+      {leadCover ? (
+        <div class="m3-editorial__feature-cover">
+          {isLeadAssetCover && typeof leadCover !== 'string' ? (
+            <Image
+              src={leadCover}
+              alt={leadPost.data.coverAlt ?? leadPost.data.title}
+              sizes="(max-width: 900px) 100vw, 680px"
+              loading="eager"
+              decoding="async"
+            />
+          ) : (
+            <img
+              src={leadCover as string}
+              alt={leadPost.data.coverAlt ?? leadPost.data.title}
+              loading="eager"
+              decoding="async"
+            />
+          )}
+        </div>
+      ) : (
+        <div class="m3-editorial__feature-banner">
+          <span class="m3-editorial__feature-badge">封面焦点</span>
+          <ExpressiveShape shape={leadPost.data.accentShape} morphTo="auto" tone={leadPost.data.accentTone} appearance="solid" size={72}>
+            <MaterialIcon name="arrow_outward" size={24} />
+          </ExpressiveShape>
+        </div>
+      )}
+
+      <div class="m3-editorial__feature-body">
+        <PostMeta
+          category={leadPost.data.category}
+          pubDate={leadPost.data.pubDate}
+          wordCount={getPostStats(leadPost.body).wordCountText}
+          readingTime={leadPost.data.readingTime ?? getPostStats(leadPost.body).readingTime}
+          linkCategory
+        />
+        <h2 class="m3-editorial__feature-title">
+          <a href={`/blog/${leadPost.id}`} id={leadLinkId} class="m3-editorial__feature-link">
+            {leadPost.data.title}
+          </a>
+        </h2>
+        <p class="m3-editorial__feature-desc">{leadPost.data.description}</p>
+        <div class="m3-editorial__feature-foot">
+          <div class="m3-editorial__feature-tags">
+            {leadPost.data.tags.slice(0, 3).map((tag) => (
+              <a href={`/tags/${encodeURIComponent(tag)}`} class="m3-editorial__tag">#{tag}</a>
+            ))}
+          </div>
+          <span class="m3-editorial__read-more">
+            阅读全文
+            <MaterialIcon name="arrow_forward" size={16} />
+          </span>
+        </div>
+      </div>
+    </article>
+
+    <aside class="m3-editorial__picks" aria-label={picksTitle}>
+      <div class="m3-editorial__picks-head">
+        <h2 class="m3-title-lg" style="margin: 0;">{picksTitle}</h2>
+        <md-text-button href={moreHref} trailing-icon>
+          <span>{moreLabel}</span>
+          <MaterialIcon name="arrow_outward" size={18} slot="icon" />
+        </md-text-button>
+      </div>
+
+      <ol class="m3-grouped-list m3-editorial__index-list">
+        {indexPosts.map((post, i) => (
+          <li class="m3-grouped-item m3-editorial__index-item">
+            <a href={`/blog/${post.id}`} class="m3-editorial__index-link">
+              <md-ripple></md-ripple>
+              <span class="m3-editorial__num">{String(i + 1).padStart(2, '0')}</span>
+              <div class="m3-editorial__index-meta">
+                <div class="m3-editorial__index-top">
+                  <span class="m3-editorial__index-cat">{post.data.category}</span>
+                  <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                </div>
+                <h3 class="m3-editorial__index-title">{post.data.title}</h3>
+                <p class="m3-editorial__index-desc">{post.data.description}</p>
+              </div>
+              <MaterialIcon name="chevron_right" size={20} class="m3-editorial__index-arrow" />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  </section>
+)}
+
+<style>
+  .m3-editorial__split {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .m3-editorial__feature {
+    position: relative;
+    --md-elevation-level: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container-low);
+    overflow: hidden;
+    transition:
+      background-color 200ms var(--md-sys-motion-emphasized),
+      border-radius 220ms var(--md-sys-motion-emphasized),
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-editorial__feature md-elevation {
+    transition-duration: 220ms;
+    transition-timing-function: var(--md-sys-motion-emphasized);
+  }
+
+  .m3-editorial__feature:hover {
+    --md-elevation-level: 2;
+    background-color: var(--md-sys-color-surface-container-high);
+    border-radius: var(--md-sys-shape-corner-lg);
+  }
+
+  .m3-editorial__feature:active:not(:has(.m3-editorial__tag:active)) {
+    transform: scale(0.988);
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-editorial__feature:has(.m3-editorial__feature-link:focus-visible) {
+    outline: 2.5px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+
+  .m3-editorial__feature-cover {
+    margin: 0.85rem 0.85rem 0;
+    aspect-ratio: 16 / 9;
+    border-radius: calc(var(--md-sys-shape-group-outer) - 0.85rem);
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  .m3-editorial__feature-cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .m3-editorial__feature-banner {
+    margin: 0.85rem 0.85rem 0;
+    padding: 1.35rem 1.5rem;
+    border-radius: calc(var(--md-sys-shape-group-outer) - 0.85rem);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .m3-editorial__feature:hover :global(.m3e-shape__svg) {
+    transform: rotate(12deg) scale(1.06);
+  }
+
+  .m3-editorial__feature-badge {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .m3-editorial__feature-body {
+    padding: clamp(1.35rem, 3vw, 2rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .m3-editorial__feature-title {
+    margin: 0;
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 800;
+    font-size: clamp(1.35rem, 2.8vw, 2.05rem);
+    line-height: 1.24;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .m3-editorial__feature-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .m3-editorial__feature-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .m3-editorial__feature-link:focus-visible {
+    outline: none;
+  }
+
+  .m3-editorial__feature:hover .m3-editorial__feature-link {
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-editorial__feature-desc {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.98rem;
+    line-height: 1.68;
+  }
+
+  .m3-editorial__feature-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.35rem;
+  }
+
+  .m3-editorial__feature-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .m3-editorial__tag {
+    padding: 0.25rem 0.68rem;
+    border-radius: var(--md-sys-shape-corner-pill-xs);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      border-radius 240ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-editorial__tag:hover {
+    border-radius: var(--md-sys-shape-corner-sm);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-editorial__read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--md-sys-color-primary);
+    white-space: nowrap;
+  }
+
+  .m3-editorial__picks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .m3-editorial__picks-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-inline: 0.25rem;
+  }
+
+  .m3-editorial__picks-head :global(md-text-button) {
+    flex-shrink: 0;
+    white-space: nowrap;
+    --md-text-button-label-text-color: var(--md-sys-color-primary);
+    --md-text-button-icon-color: var(--md-sys-color-primary);
+  }
+
+  .m3-editorial__index-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .m3-editorial__index-item {
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container);
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      background-color 180ms ease,
+      border-radius 220ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-editorial__index-item:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .m3-editorial__index-item:active {
+    transform: scale(0.988);
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-editorial__index-link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+  }
+
+  .m3-editorial__num {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-primary);
+    align-self: start;
+    padding-top: 0.1rem;
+  }
+
+  .m3-editorial__index-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .m3-editorial__index-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.55rem;
+    font-size: 0.76rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-editorial__index-top time {
+    white-space: nowrap;
+  }
+
+  .m3-editorial__index-cat {
+    font-weight: 700;
+    color: var(--md-sys-color-secondary);
+    white-space: nowrap;
+  }
+
+  .m3-editorial__index-title {
+    margin: 0;
+    font-family: var(--md-sys-typescale-display-font);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .m3-editorial__index-item:hover .m3-editorial__index-title {
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-editorial__index-desc {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--md-sys-color-on-surface-variant);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .m3-editorial__index-arrow {
+    color: var(--md-sys-color-on-surface-variant);
+    transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-editorial__index-item:hover .m3-editorial__index-arrow {
+    transform: translateX(3px);
+    color: var(--md-sys-color-primary);
+  }
+
+  @media (max-width: 900px) {
+    .m3-editorial__split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

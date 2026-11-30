@@ -1,0 +1,111 @@
+---
+import {
+  siBilibili,
+  siBluesky,
+  siDiscord,
+  siDouban,
+  siGitee,
+  siGithub,
+  siGooglescholar,
+  siHuggingface,
+  siInstagram,
+  siJuejin,
+  siMastodon,
+  siNeteasecloudmusic,
+  siOrcid,
+  siQq,
+  siReddit,
+  siSinaweibo,
+  siSteam,
+  siTelegram,
+  siWechat,
+  siX,
+  siXiaohongshu,
+  siYoutube,
+  siZhihu,
+  type SimpleIcon,
+} from 'simple-icons';
+import type { SocialBrandIconName, SocialIconName } from '@/data/site.types';
+import MaterialIcon, { type MaterialIconName } from './MaterialIcon.astro';
+
+const BRAND_ICON_MAP: Record<SocialBrandIconName, SimpleIcon> = {
+  github: siGithub,
+  bilibili: siBilibili,
+  x: siX,
+  youtube: siYoutube,
+  telegram: siTelegram,
+  discord: siDiscord,
+  bluesky: siBluesky,
+  mastodon: siMastodon,
+  zhihu: siZhihu,
+  weibo: siSinaweibo,
+  xiaohongshu: siXiaohongshu,
+  qq: siQq,
+  wechat: siWechat,
+  juejin: siJuejin,
+  douban: siDouban,
+  neteasecloudmusic: siNeteasecloudmusic,
+  gitee: siGitee,
+  huggingface: siHuggingface,
+  googlescholar: siGooglescholar,
+  orcid: siOrcid,
+  steam: siSteam,
+  instagram: siInstagram,
+  reddit: siReddit,
+};
+
+const MATERIAL_SOCIAL_MAP: Record<'rss' | 'mail' | 'website', MaterialIconName> = {
+  rss: 'rss_feed',
+  mail: 'mail',
+  website: 'link',
+};
+
+interface Props {
+  name: SocialIconName;
+  size?: number;
+  class?: string;
+  slot?: string;
+}
+
+const { name, size = 20, class: className = '', slot } = Astro.props;
+const materialName = name in MATERIAL_SOCIAL_MAP
+  ? MATERIAL_SOCIAL_MAP[name as keyof typeof MATERIAL_SOCIAL_MAP]
+  : undefined;
+const brandIcon = materialName ? undefined : BRAND_ICON_MAP[name as SocialBrandIconName];
+const svgSize = Math.round(size * 0.88);
+---
+
+{materialName ? (
+  <MaterialIcon name={materialName} size={size} class={className} slot={slot} />
+) : brandIcon && (
+  <span
+    class:list={['m3-icon', 'm3-social-icon', className]}
+    slot={slot}
+    style={`width:${size}px;height:${size}px;`}
+    aria-hidden="true"
+  >
+    <svg
+      width={svgSize}
+      height={svgSize}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d={brandIcon.path} />
+    </svg>
+  </span>
+)}
+
+<style>
+  .m3-social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .m3-social-icon svg {
+    display: block;
+  }
+</style>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" fill="none">
+  <rect width="800" height="500" fill="#F3EDF7" />
+  <rect x="64" y="64" width="672" height="372" rx="36" fill="#FEF7FF" stroke="#CAC4D0" stroke-width="1.5" />
+  <rect x="104" y="104" width="144" height="36" rx="18" fill="#EADDFF" />
+  <text x="132" y="128" fill="#21005D" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Display Large</text>
+  <text x="104" y="232" fill="#1D1B20" font-family="system-ui, sans-serif" font-size="76" font-weight="800" letter-spacing="-2">Aa Bb Cc</text>
+  <rect x="104" y="276" width="380" height="16" rx="8" fill="#E6E0E9" />
+  <rect x="104" y="308" width="310" height="16" rx="8" fill="#E6E0E9" />
+  <rect x="104" y="352" width="190" height="44" rx="22" fill="#6750A4" />
+  <text x="138" y="380" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Optical Size</text>
+  <circle cx="604" cy="284" r="88" fill="#FFD8E4" />
+  <text x="562" y="304" fill="#31111D" font-family="system-ui, sans-serif" font-size="56" font-weight="800">字</text>
+</svg>

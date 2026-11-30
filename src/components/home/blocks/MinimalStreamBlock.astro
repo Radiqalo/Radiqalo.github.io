@@ -1,0 +1,214 @@
+---
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import type { MinimalStreamBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { formatDate, getPostStats } from '@/utils/posts';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<MinimalStreamBlockConfig, 'type'> {
+  posts: BlogPost[];
+}
+
+const {
+  posts,
+  title,
+  limit = 8,
+  category,
+  showTotalCount = true,
+} = Astro.props;
+
+const filtered = category ? posts.filter((p) => p.data.category === category) : posts;
+const streamPosts = filtered.slice(0, limit);
+const resolvedTitle = title ?? category ?? tt('home.latest');
+---
+
+{streamPosts.length > 0 && (
+  <section class="m3-minimal-stream" aria-label={resolvedTitle}>
+    <div class="m3-minimal-stream__head">
+      <h2 class="m3-minimal-stream__kicker">{resolvedTitle}</h2>
+      {showTotalCount && (
+        <span class="m3-minimal-stream__total">
+          {tt('tags.tagCount', { count: filtered.length })}
+        </span>
+      )}
+    </div>
+
+    <ol class="m3-grouped-list m3-minimal-list">
+      {streamPosts.map((post) => {
+        const stats = getPostStats(post.body);
+        const readTime = post.data.readingTime ?? stats.readingTime;
+        return (
+          <li class="m3-grouped-item m3-minimal-item">
+            <a href={`/blog/${post.id}`} class="m3-minimal-row">
+              <md-ripple></md-ripple>
+              <div class="m3-minimal-row__left">
+                <div class="m3-minimal-row__meta">
+                  <time datetime={post.data.pubDate.toISOString()} class="m3-minimal-row__date">
+                    {formatDate(post.data.pubDate)}
+                  </time>
+                  {post.data.featured && <span class="m3-minimal-row__pin">精选</span>}
+                  <span class="m3-minimal-row__cat">{post.data.category}</span>
+                  <span class="m3-minimal-row__stat">
+                    <MaterialIcon name="notes" size={14} class="m3-minimal-row__stat-icon" />
+                    <span>{stats.wordCountText}</span>
+                  </span>
+                  <span class="m3-minimal-row__stat">
+                    <MaterialIcon name="schedule" size={14} class="m3-minimal-row__stat-icon" />
+                    <span>{readTime}</span>
+                  </span>
+                </div>
+                <h3 class="m3-minimal-row__title">{post.data.title}</h3>
+                <p class="m3-minimal-row__desc">{post.data.description}</p>
+              </div>
+              <MaterialIcon name="arrow_forward" size={18} class="m3-minimal-row__arrow" />
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+)}
+
+<style>
+  .m3-minimal-stream__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+    padding-inline: 0.25rem;
+  }
+
+  .m3-minimal-stream__kicker {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-minimal-stream__total {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  .m3-minimal-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .m3-minimal-item {
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-low);
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      background-color 160ms ease,
+      border-radius 200ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-minimal-item:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .m3-minimal-item:active {
+    transform: scale(0.988);
+    border-radius: var(--m3-group-radius, var(--md-sys-shape-corner-md));
+  }
+
+  .m3-minimal-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .m3-minimal-row__left {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .m3-minimal-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-minimal-row__date {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-weight: 600;
+    color: var(--md-sys-color-primary);
+    white-space: nowrap;
+  }
+
+  .m3-minimal-row__pin {
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .m3-minimal-row__cat {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .m3-minimal-row__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    white-space: nowrap;
+  }
+
+  .m3-minimal-row__stat :global(.m3-minimal-row__stat-icon) {
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .m3-minimal-row__title {
+    margin: 0;
+    font-family: var(--md-sys-typescale-display-font);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .m3-minimal-item:hover .m3-minimal-row__title {
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-minimal-row__desc {
+    margin: 0;
+    font-size: 0.87rem;
+    color: var(--md-sys-color-on-surface-variant);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .m3-minimal-row__arrow {
+    flex-shrink: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-minimal-item:hover .m3-minimal-row__arrow {
+    transform: translateX(3px);
+    color: var(--md-sys-color-primary);
+  }
+</style>

@@ -1,0 +1,232 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import ExpressiveShape from '@/components/ExpressiveShape.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import { tt } from '@/i18n';
+import { getPublishedPosts, groupPostsByYear, formatMonthDay } from '@/utils/posts';
+
+const posts = await getPublishedPosts();
+const groups = groupPostsByYear(posts);
+const shapes = ['burst', 'scallop', 'clover', 'gem'] as const;
+const tones = ['primary', 'tertiary', 'secondary'] as const;
+---
+
+<BaseLayout title={tt('archive.title')} description={tt('archive.description')}>
+  <div class="m3-container">
+    <PageHeader
+      backHref="/blog"
+      backLabel={tt('archive.title')}
+      kicker={tt('archive.kicker', { years: groups.length, count: posts.length })}
+      title={tt('archive.heading')}
+    />
+
+    <div class="m3-timeline">
+      {groups.map(({ year, posts: yearPosts }, gi) => (
+        <section class="m3-timeline__year" aria-labelledby={`year-${year}`}>
+          <header class="m3-timeline__head">
+            <ExpressiveShape shape={shapes[gi % shapes.length]} tone={tones[gi % tones.length]} size={72}>
+              <MaterialIcon name="history" size={26} />
+            </ExpressiveShape>
+            <h2 id={`year-${year}`} class="m3-timeline__year-num">{year}</h2>
+            <span class="m3-timeline__count">
+              {tt('archive.yearCount', { count: yearPosts.length })}
+            </span>
+          </header>
+
+          <ol class="m3-grouped-list m3-timeline__list">
+            {yearPosts.map((post) => (
+              <li class="m3-grouped-item m3-timeline__item">
+                <a href={`/blog/${post.id}`} class="m3-timeline__link">
+                  <md-elevation></md-elevation>
+                  <md-ripple></md-ripple>
+                  <time class="m3-timeline__date" datetime={post.data.pubDate.toISOString()}>
+                    {formatMonthDay(post.data.pubDate)}
+                  </time>
+                  <span class="m3-timeline__title">{post.data.title}</span>
+                  <span class="m3-timeline__cat">{post.data.category}</span>
+                  <MaterialIcon name="arrow_forward" size={18} class="m3-timeline__arrow" />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .m3-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .m3-timeline__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .m3-timeline__head :global(.m3e-shape__svg) {
+    animation: m3-timeline-spin 24s linear infinite;
+  }
+
+  @keyframes m3-timeline-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-timeline__head :global(.m3e-shape__svg) {
+      animation: none;
+    }
+  }
+
+  .m3-timeline__year-num {
+    margin: 0;
+    font-family: var(--md-sys-typescale-display-font);
+    font-optical-sizing: auto;
+    font-size: clamp(3rem, 7.2vw, 4.75rem);
+    font-weight: 800;
+    font-variation-settings: 'wght' 800, 'opsz' 144;
+    letter-spacing: -0.055em;
+    line-height: 0.92;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m3-timeline__count {
+    align-self: flex-end;
+    margin-bottom: 0.3rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    font-family: var(--md-sys-typescale-display-font);
+    font-size: 0.82rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .m3-timeline__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .m3-timeline__item {
+    position: relative;
+    --md-elevation-level: 0;
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container);
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      border-radius 240ms var(--md-sys-motion-emphasized),
+      background-color 150ms ease;
+  }
+
+  .m3-timeline__item md-elevation {
+    transition-duration: 220ms;
+    transition-timing-function: var(--md-sys-motion-emphasized);
+  }
+
+  .m3-timeline__item:hover {
+    --md-elevation-level: 1;
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .m3-timeline__item:active {
+    transform: scale(0.988);
+    border-radius: var(--m3-group-radius, var(--md-sys-shape-corner-md));
+  }
+
+  .m3-timeline__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.35rem;
+  }
+
+  .m3-timeline__date {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-primary);
+    white-space: nowrap;
+  }
+
+  .m3-timeline__item:hover .m3-timeline__date {
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-timeline__title {
+    font-family: var(--md-sys-typescale-display-font);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-variation-settings: 'opsz' 20, 'GRAD' 0;
+    font-size: 1.02rem;
+    line-height: 1.4;
+    text-wrap: balance;
+    transition:
+      color 150ms ease,
+      font-variation-settings 240ms var(--md-sys-motion-spring-fast);
+  }
+
+  .m3-timeline__item:hover .m3-timeline__title {
+    color: var(--md-sys-color-primary);
+    font-variation-settings: 'opsz' 20, 'GRAD' 75;
+  }
+
+  .m3-timeline__cat {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  .m3-timeline__link :global(.m3-timeline__arrow) {
+    opacity: 0.5;
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      opacity 150ms ease;
+  }
+
+  .m3-timeline__item:hover :global(.m3-timeline__arrow) {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 640px) {
+    .m3-timeline__link {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'date cat'
+        'title title';
+      gap: 0.45rem 0.75rem;
+    }
+    .m3-timeline__date {
+      grid-area: date;
+    }
+    .m3-timeline__cat {
+      grid-area: cat;
+      justify-self: end;
+    }
+    .m3-timeline__title {
+      grid-area: title;
+    }
+    .m3-timeline__link :global(.m3-timeline__arrow) {
+      display: none;
+    }
+  }
+</style>

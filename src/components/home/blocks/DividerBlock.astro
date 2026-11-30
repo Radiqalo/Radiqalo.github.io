@@ -1,0 +1,18 @@
+---
+import WavyDivider from '@/components/WavyDivider.astro';
+import type { DividerBlockConfig } from '../types';
+
+interface Props extends Omit<DividerBlockConfig, 'type'> {}
+
+const { tone = 'outline' } = Astro.props;
+---
+
+<div class="m3-home-divider">
+  <WavyDivider tone={tone} />
+</div>
+
+<style>
+  .m3-home-divider :global(.m3-wavy-divider) {
+    margin-block: 0;
+  }
+</style>

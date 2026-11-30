@@ -1,0 +1,159 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  src?: string | ImageMetadata;
+  alt?: string;
+  caption?: string;
+  credit?: string;
+  ratio?: 'auto' | '16/9' | '4/3' | '21/9' | '1/1';
+  tone?: 'surface' | 'primary' | 'secondary' | 'tertiary';
+  zoomable?: boolean;
+  sizes?: string;
+}
+
+const {
+  src,
+  alt = '',
+  caption,
+  credit,
+  ratio = 'auto',
+  tone = 'surface',
+  zoomable = true,
+  sizes = '(max-width: 768px) 100vw, 760px',
+} = Astro.props;
+
+const isAssetImage = src !== undefined && typeof src !== 'string';
+const resolvedSrc = src ? (typeof src === 'string' ? src : src.src) : undefined;
+const canZoom = Boolean(resolvedSrc && zoomable);
+---
+
+<figure class:list={['m3-figure', `m3-figure--${tone}`]}>
+  <div
+    class:list={['m3-figure__media', { 'has-ratio': ratio !== 'auto' }]}
+    style={ratio !== 'auto' ? `aspect-ratio: ${ratio};` : undefined}
+  >
+    {canZoom && resolvedSrc ? (
+      <button
+        type="button"
+        class="m3-figure__zoom"
+        data-lightbox-src={resolvedSrc}
+        data-lightbox-alt={alt}
+        data-lightbox-caption={caption ?? alt}
+        aria-label={`放大查看图片${alt ? `：${alt}` : ''}`}
+      >
+        {isAssetImage ? (
+          <Image src={src as ImageMetadata} alt={alt} sizes={sizes} loading="lazy" decoding="async" />
+        ) : (
+          <img src={resolvedSrc} alt={alt} loading="lazy" decoding="async" />
+        )}
+        <span class="m3-figure__zoom-pill m3-zoom-pill" aria-hidden="true">
+          <MaterialIcon name="zoom_in" size={18} />
+        </span>
+      </button>
+    ) : src ? (
+      isAssetImage ? (
+        <Image src={src as ImageMetadata} alt={alt} sizes={sizes} loading="lazy" decoding="async" data-no-lightbox />
+      ) : (
+        <img src={resolvedSrc} alt={alt} loading="lazy" decoding="async" data-no-lightbox />
+      )
+    ) : (
+      <slot />
+    )}
+  </div>
+  {(caption || credit) && (
+    <figcaption class="m3-figure__caption">
+      {caption && <span class="m3-figure__text">{caption}</span>}
+      {credit && <span class="m3-figure__credit">{credit}</span>}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .m3-figure {
+    --_fig-pad: 0.75rem;
+    --_fig-radius: var(--md-sys-shape-group-outer);
+    margin: 1.75rem 0;
+    padding: var(--_fig-pad);
+    border-radius: var(--_fig-radius);
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-figure--primary {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary-container) 50%, var(--md-sys-color-surface-container));
+  }
+
+  .m3-figure--secondary {
+    background-color: color-mix(in srgb, var(--md-sys-color-secondary-container) 55%, var(--md-sys-color-surface-container));
+  }
+
+  .m3-figure--tertiary {
+    background-color: color-mix(in srgb, var(--md-sys-color-tertiary-container) 50%, var(--md-sys-color-surface-container));
+  }
+
+  .m3-figure__media {
+    position: relative;
+    border-radius: calc(var(--_fig-radius) - var(--_fig-pad));
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-lowest);
+  }
+
+  .m3-figure__zoom {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    cursor: zoom-in;
+    border-radius: inherit;
+  }
+
+  .m3-figure__zoom:focus-visible {
+    outline: 2.5px solid var(--md-sys-color-primary);
+    outline-offset: -3px;
+  }
+
+  .m3-figure__media :global(img),
+  .m3-figure__media :global(video) {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized);
+  }
+
+  .m3-figure__zoom:hover :global(img) {
+    transform: scale(1.018);
+  }
+
+  .m3-figure__media.has-ratio :global(img),
+  .m3-figure__media.has-ratio :global(video) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .m3-figure__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    padding: 0.75rem 0.55rem 0.2rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-figure__credit {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.15rem 0.6rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+</style>

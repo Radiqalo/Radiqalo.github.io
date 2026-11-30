@@ -1,0 +1,148 @@
+---
+export interface FilterChipOption {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  ariaLabel: string;
+  allLabel: string;
+  allValue?: string;
+  options: FilterChipOption[];
+  class?: string;
+}
+
+const { ariaLabel, allLabel, allValue = 'all', options, class: className } = Astro.props;
+---
+
+<md-chip-set class:list={['m3-filter-chips', className]} aria-label={ariaLabel}>
+  <md-filter-chip
+    label={allLabel}
+    elevated
+    selected
+    data-filter-value={allValue}
+  ></md-filter-chip>
+  {options.map((opt) => (
+    <md-filter-chip
+      label={opt.label}
+      elevated
+      data-filter-value={opt.value}
+    ></md-filter-chip>
+  ))}
+</md-chip-set>
+
+<style>
+  .m3-filter-chips {
+    --_chip-outer: var(--md-sys-shape-corner-pill-md);
+    --_chip-inner: var(--md-sys-shape-corner-sm);
+    --_chip-hover: var(--md-sys-shape-corner-md);
+    --_chip-active: var(--md-sys-shape-corner-xs);
+    --_chip-pad: 14px;
+    --_chip-pad-icon: 8px;
+    --_chip-nudge: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+    column-gap: var(--md-sys-shape-group-gap, 2px);
+  }
+
+  .m3-filter-chips > md-filter-chip {
+    --_chip-ss: var(--_chip-inner);
+    --_chip-se: var(--_chip-inner);
+    --_chip-ee: var(--_chip-inner);
+    --_chip-es: var(--_chip-inner);
+    --md-filter-chip-container-shape-start-start: var(--_chip-ss);
+    --md-filter-chip-container-shape-start-end: var(--_chip-se);
+    --md-filter-chip-container-shape-end-end: var(--_chip-ee);
+    --md-filter-chip-container-shape-end-start: var(--_chip-es);
+    --md-filter-chip-leading-space: var(--_chip-pad);
+    --md-filter-chip-trailing-space: var(--_chip-pad);
+    --md-filter-chip-with-leading-icon-leading-space: var(--_chip-pad-icon);
+  }
+
+  @media (hover: hover) {
+    .m3-filter-chips > md-filter-chip:where(:not([selected], [disabled], [aria-disabled='true'])):hover {
+      --_chip-ss: var(--_chip-hover);
+      --_chip-se: var(--_chip-hover);
+      --_chip-ee: var(--_chip-hover);
+      --_chip-es: var(--_chip-hover);
+    }
+
+    .m3-filter-chips > md-filter-chip:not(:first-child):not(:last-child):hover {
+      --md-filter-chip-leading-space: calc(var(--_chip-pad) + var(--_chip-nudge));
+      --md-filter-chip-trailing-space: calc(var(--_chip-pad) + var(--_chip-nudge));
+      --md-filter-chip-with-leading-icon-leading-space: calc(var(--_chip-pad-icon) + var(--_chip-nudge));
+    }
+
+    .m3-filter-chips > md-filter-chip:is(:first-child:not(:last-child), :last-child:not(:first-child)):hover {
+      --md-filter-chip-leading-space: calc(var(--_chip-pad) + var(--_chip-nudge) * 0.5);
+      --md-filter-chip-trailing-space: calc(var(--_chip-pad) + var(--_chip-nudge) * 0.5);
+      --md-filter-chip-with-leading-icon-leading-space: calc(var(--_chip-pad-icon) + var(--_chip-nudge) * 0.5);
+    }
+
+    .m3-filter-chips > md-filter-chip:has(+ md-filter-chip:hover) {
+      --md-filter-chip-trailing-space: calc(var(--_chip-pad) - var(--_chip-nudge));
+    }
+
+    .m3-filter-chips > md-filter-chip:hover + md-filter-chip {
+      --md-filter-chip-leading-space: calc(var(--_chip-pad) - var(--_chip-nudge));
+      --md-filter-chip-with-leading-icon-leading-space: calc(var(--_chip-pad-icon) - var(--_chip-nudge));
+    }
+  }
+
+  .m3-filter-chips > md-filter-chip:active {
+    transform: scale(0.96);
+  }
+
+  .m3-filter-chips > md-filter-chip:where(:not([selected], [disabled], [aria-disabled='true'])):active {
+    --_chip-ss: var(--_chip-active);
+    --_chip-se: var(--_chip-active);
+    --_chip-ee: var(--_chip-active);
+    --_chip-es: var(--_chip-active);
+  }
+
+  .m3-filter-chips > md-filter-chip:not(:first-child):not(:last-child):active {
+    --md-filter-chip-leading-space: calc(var(--_chip-pad) + var(--_chip-nudge));
+    --md-filter-chip-trailing-space: calc(var(--_chip-pad) + var(--_chip-nudge));
+    --md-filter-chip-with-leading-icon-leading-space: calc(var(--_chip-pad-icon) + var(--_chip-nudge));
+  }
+
+  .m3-filter-chips > md-filter-chip:is(:first-child:not(:last-child), :last-child:not(:first-child)):active {
+    --md-filter-chip-leading-space: calc(var(--_chip-pad) + var(--_chip-nudge) * 0.5);
+    --md-filter-chip-trailing-space: calc(var(--_chip-pad) + var(--_chip-nudge) * 0.5);
+    --md-filter-chip-with-leading-icon-leading-space: calc(var(--_chip-pad-icon) + var(--_chip-nudge) * 0.5);
+  }
+
+  .m3-filter-chips > md-filter-chip:has(+ md-filter-chip:active) {
+    --md-filter-chip-trailing-space: calc(var(--_chip-pad) - var(--_chip-nudge));
+  }
+
+  .m3-filter-chips > md-filter-chip:active + md-filter-chip {
+    --md-filter-chip-leading-space: calc(var(--_chip-pad) - var(--_chip-nudge));
+    --md-filter-chip-with-leading-icon-leading-space: calc(var(--_chip-pad-icon) - var(--_chip-nudge));
+  }
+
+  .m3-filter-chips > md-filter-chip[selected] {
+    --_chip-ss: var(--_chip-outer);
+    --_chip-se: var(--_chip-outer);
+    --_chip-ee: var(--_chip-outer);
+    --_chip-es: var(--_chip-outer);
+  }
+
+  /* Lock outer pill corners on first and last filter chips across hover/active */
+  .m3-filter-chips > md-filter-chip:first-child {
+    --_chip-ss: var(--_chip-outer);
+    --_chip-es: var(--_chip-outer);
+  }
+
+  .m3-filter-chips > md-filter-chip:last-child {
+    --_chip-se: var(--_chip-outer);
+    --_chip-ee: var(--_chip-outer);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-filter-chips {
+      --_chip-nudge: 0px;
+    }
+  }
+</style>

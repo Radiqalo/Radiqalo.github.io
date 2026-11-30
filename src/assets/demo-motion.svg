@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" fill="none">
+  <rect width="800" height="500" fill="#F7F2FA" />
+  <line x1="90" y1="250" x2="710" y2="250" stroke="#CAC4D0" stroke-width="2" stroke-dasharray="6 8" />
+  <path
+    d="M90 250 C145 100 185 100 240 250 C295 400 335 400 390 250 C438 145 480 155 525 250 C570 335 612 315 655 250 C678 220 694 232 710 250"
+    stroke="#6750A4"
+    stroke-width="10"
+    stroke-linecap="round"
+  />
+  <circle cx="90" cy="250" r="14" fill="#6750A4" />
+  <circle cx="390" cy="250" r="16" fill="#7D5260" />
+  <circle cx="710" cy="250" r="14" fill="#B3261E" />
+  <rect x="96" y="74" width="224" height="52" rx="26" fill="#FFFFFF" stroke="#CAC4D0" stroke-width="1.5" />
+  <text x="122" y="106" fill="#1D1B20" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Spring Spatial Physics</text>
+</svg>

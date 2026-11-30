@@ -1,0 +1,446 @@
+---
+import { SITE, getDefaultBrandMark } from '@/data/site';
+import { tt } from '@/i18n';
+import { resolveAssetSrc } from '@/utils/assets';
+import { isNavPathActive } from '@/utils/nav';
+import ExpressiveShape from '@/components/ExpressiveShape.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+
+interface Props {
+  pathname: string;
+}
+
+const { pathname } = Astro.props;
+const primaryItems = SITE.nav.filter((item) => !item.children?.length && item.href);
+const groupItems = SITE.nav.filter((item) => item.children && item.children.length > 0);
+const brandLogoSrc = resolveAssetSrc(SITE.brand.logoSrc);
+const brandMark = SITE.brand.mark ?? getDefaultBrandMark(SITE.title);
+---
+
+<div
+  class="m3-drawer-root"
+  id="m3-mobile-drawer"
+  hidden
+  aria-hidden="true"
+>
+  <div class="m3-drawer-scrim" data-drawer-scrim></div>
+
+  <aside
+    class="m3-drawer-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label={tt('nav.mobileAria')}
+    tabindex="-1"
+  >
+    <header class="m3-drawer__header">
+      <a href="/" class="m3-drawer__brand">
+        {brandLogoSrc ? (
+          <img src={brandLogoSrc} alt="" width="32" height="32" class="m3-drawer__logo" decoding="async" />
+        ) : (
+          <ExpressiveShape shape={SITE.brand.shape} tone="primary" size={32}>
+            <span class="m3-drawer__glyph">{brandMark}</span>
+          </ExpressiveShape>
+        )}
+        <span class="m3-drawer__title">{SITE.title}</span>
+      </a>
+    </header>
+
+    <md-divider></md-divider>
+
+    <nav class="m3-drawer__nav" aria-label={tt('nav.mobileAria')}>
+      <ul class="m3-drawer__list m3-list-reset">
+        {primaryItems.map((item) => {
+          const href = item.href!;
+          const active = isNavPathActive(pathname, href);
+          const icon = item.icon === 'keyboard_arrow_down' ? 'home' : item.icon;
+          return (
+            <li>
+              <a
+                href={href}
+                class:list={['m3-drawer__link', { 'is-active': active }]}
+                aria-current={active ? 'page' : undefined}
+              >
+                <md-ripple></md-ripple>
+                <MaterialIcon name={icon} size={20} />
+                <span>{tt(item.i18nKey)}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+
+      {groupItems.map((group) => (
+        <section class="m3-drawer__section" aria-label={tt(group.i18nKey)}>
+          <p class="m3-drawer__section-label">{tt(group.i18nKey)}</p>
+          <ul class="m3-drawer__list m3-list-reset">
+            {group.children!.map((child) => {
+              const active = isNavPathActive(pathname, child.href);
+              return (
+                <li>
+                  <a
+                    href={child.href}
+                    class:list={['m3-drawer__link', { 'is-active': active }]}
+                    aria-current={active ? 'page' : undefined}
+                  >
+                    <md-ripple></md-ripple>
+                    <MaterialIcon name={child.icon} size={20} />
+                    <span>{tt(child.i18nKey)}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </nav>
+  </aside>
+</div>
+
+<style>
+  .m3-drawer-root {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .m3-drawer-root {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .m3-drawer-root[hidden] {
+      display: none;
+    }
+
+    .m3-drawer-scrim {
+      position: absolute;
+      inset: 0;
+      touch-action: none;
+      background-color: rgb(0 0 0 / 0.36);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      animation: m3-scrim-in 220ms ease forwards;
+    }
+
+    .m3-drawer-root.is-closing .m3-drawer-scrim {
+      animation: m3-scrim-out 180ms ease forwards;
+    }
+
+    .m3-drawer-panel {
+      position: relative;
+      z-index: 1;
+      width: min(82vw, 312px);
+      height: 100dvh;
+      padding: calc(0.95rem + env(safe-area-inset-top)) 0.85rem calc(1.1rem + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-radius: 0 var(--md-sys-shape-corner-xl) var(--md-sys-shape-corner-xl) 0;
+      background-color: color-mix(in srgb, var(--md-sys-color-surface-container-low) 92%, transparent);
+      backdrop-filter: blur(28px) saturate(1.2);
+      -webkit-backdrop-filter: blur(28px) saturate(1.2);
+      border-right: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, rgb(255 255 255 / 0.35));
+      box-shadow: 12px 0 36px -8px rgb(0 0 0 / 0.22);
+      animation: m3-side-drawer-in 300ms var(--md-sys-motion-emphasized-decel) forwards;
+    }
+
+    :global(html[data-mode='dark']) .m3-drawer-panel {
+      background-color: color-mix(in srgb, var(--md-sys-color-surface-container) 92%, transparent);
+      border-right-color: rgb(255 255 255 / 0.08);
+      box-shadow: 14px 0 40px -6px rgb(0 0 0 / 0.5);
+    }
+
+    .m3-drawer-root.is-closing .m3-drawer-panel {
+      pointer-events: none;
+      animation: m3-side-drawer-out 200ms var(--md-sys-motion-emphasized-accel) forwards;
+    }
+
+    .m3-drawer__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.1rem 0.25rem 0.1rem 0.45rem;
+    }
+
+    .m3-drawer__brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--md-sys-typescale-display-font);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--md-sys-color-on-surface);
+      text-decoration: none;
+    }
+
+    .m3-drawer__glyph {
+      font-size: 0.9rem;
+    }
+
+    .m3-drawer__logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 0;
+      object-fit: contain;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .m3-drawer__nav {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      padding-block: 0.25rem;
+    }
+
+    .m3-drawer__section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .m3-drawer__section-label {
+      margin: 0;
+      padding-inline: 0.95rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .m3-drawer__list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+
+    .m3-drawer__link {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-height: 48px;
+      padding: 0.65rem 1rem;
+      border-radius: var(--md-sys-shape-corner-full);
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--md-sys-color-on-surface-variant);
+      text-decoration: none;
+      transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        border-radius 220ms var(--md-sys-motion-emphasized),
+        transform 200ms var(--md-sys-motion-spring-spatial);
+    }
+
+    .m3-drawer__link:hover {
+      background-color: var(--md-sys-color-surface-container-highest);
+      color: var(--md-sys-color-on-surface);
+      border-radius: var(--md-sys-shape-corner-md);
+    }
+
+    .m3-drawer__link:active {
+      transform: scale(0.98);
+    }
+
+    .m3-drawer__link.is-active {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      font-weight: 700;
+    }
+  }
+
+  @keyframes m3-scrim-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes m3-scrim-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes m3-side-drawer-in {
+    from {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes m3-side-drawer-out {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+  }
+</style>
+
+<script>
+  let drawerAbort: AbortController | null = null;
+
+  function initSideDrawer() {
+    drawerAbort?.abort();
+    drawerAbort = new AbortController();
+    const { signal } = drawerAbort;
+
+    const btn = document.getElementById('m3-mobile-menu-btn') as HTMLButtonElement | null;
+    const root = document.getElementById('m3-mobile-drawer');
+    if (!btn || !root) return;
+
+    const panel = root.querySelector<HTMLElement>('.m3-drawer-panel');
+    const scrim = root.querySelector<HTMLElement>('[data-drawer-scrim]');
+    let closeTimer: number | null = null;
+
+    const clearCloseTimer = () => {
+      if (closeTimer !== null) {
+        window.clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      root.classList.remove('is-closing');
+    };
+
+    const finishClose = () => {
+      clearCloseTimer();
+      root.setAttribute('hidden', '');
+      root.setAttribute('aria-hidden', 'true');
+    };
+
+    const closeDrawer = (restoreFocus = false, immediate = false) => {
+      if (root.hasAttribute('hidden')) return;
+      if (!immediate && root.classList.contains('is-closing')) return;
+      btn.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) btn.focus({ preventScroll: true });
+      if (immediate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finishClose();
+        return;
+      }
+      clearCloseTimer();
+      root.classList.add('is-closing');
+      closeTimer = window.setTimeout(finishClose, 230);
+    };
+
+    const openDrawer = (focusFirst = false) => {
+      clearCloseTimer();
+      root.removeAttribute('hidden');
+      root.setAttribute('aria-hidden', 'false');
+      btn.setAttribute('aria-expanded', 'true');
+      const target = focusFirst
+        ? root.querySelector<HTMLAnchorElement>('a.is-active') ??
+          root.querySelector<HTMLAnchorElement>('a') ??
+          panel
+        : panel;
+      requestAnimationFrame(() => target?.focus({ preventScroll: true }));
+    };
+
+    panel?.addEventListener(
+      'animationend',
+      (e: AnimationEvent) => {
+        if (e.target !== panel || !root.classList.contains('is-closing')) return;
+        finishClose();
+      },
+      { signal }
+    );
+
+    btn.addEventListener(
+      'click',
+      (e) => {
+        e.stopPropagation();
+        if (root.hasAttribute('hidden') || root.classList.contains('is-closing')) {
+          openDrawer(e.detail === 0);
+        } else {
+          closeDrawer(false);
+        }
+      },
+      { signal }
+    );
+
+    scrim?.addEventListener('click', () => closeDrawer(false), { signal });
+    scrim?.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false, signal });
+    scrim?.addEventListener('wheel', (e) => e.preventDefault(), { passive: false, signal });
+    root.addEventListener(
+      'click',
+      (e) => {
+        if (panel && !panel.contains(e.target as Node)) {
+          closeDrawer(false);
+        }
+      },
+      { signal }
+    );
+
+    root.querySelectorAll<HTMLAnchorElement>('a').forEach((link) => {
+      link.addEventListener('click', () => closeDrawer(false, true), { signal });
+    });
+
+    root.addEventListener(
+      'keydown',
+      (e) => {
+        const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('a'));
+        if (links.length === 0) return;
+        const idx = links.indexOf(document.activeElement as HTMLAnchorElement);
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          links[(idx + 1) % links.length]?.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          links[(idx - 1 + links.length) % links.length]?.focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          links[0]?.focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          links[links.length - 1]?.focus();
+        }
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && !root.hasAttribute('hidden')) {
+          e.preventDefault();
+          closeDrawer(true);
+        }
+      },
+      { signal }
+    );
+
+    const mobileMq = window.matchMedia('(min-width: 769px)');
+    mobileMq.addEventListener(
+      'change',
+      (e) => {
+        if (e.matches) closeDrawer(false, true);
+      },
+      { signal }
+    );
+
+    signal.addEventListener(
+      'abort',
+      () => {
+        clearCloseTimer();
+      },
+      { once: true }
+    );
+
+    document.addEventListener('astro:before-swap', () => closeDrawer(false, true), { signal });
+  }
+
+  document.addEventListener('astro:page-load', initSideDrawer);
+</script>

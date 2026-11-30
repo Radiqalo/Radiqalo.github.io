@@ -1,0 +1,262 @@
+---
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+import Avatar from './Avatar.astro';
+import MaterialIcon from './MaterialIcon.astro';
+import SocialIcon from './SocialIcon.astro';
+
+interface Props {
+  variant?: 'bento' | 'article' | 'hero';
+}
+
+const { variant = 'article' } = Astro.props;
+const avatarSize = variant === 'hero' ? 136 : variant === 'bento' ? 56 : 64;
+const iconSize = variant === 'hero' ? 52 : variant === 'bento' ? 24 : 26;
+const shapeTone = variant === 'article' ? 'primary' : 'tertiary';
+const avatarAlt = SITE.author.avatarAlt || SITE.author.name;
+---
+
+{variant === 'bento' && (
+  <aside class="m3-author-bento" aria-label={SITE.author.name}>
+    <div class="m3-author-bento__row">
+      <Avatar
+        src={SITE.author.avatarSrc}
+        alt={avatarAlt}
+        size={avatarSize}
+        shape={SITE.author.avatarShape}
+        tone={shapeTone}
+        iconSize={iconSize}
+      />
+      <div>
+        {SITE.author.role && (
+          <div class="m3-author-bento__kicker">
+            {tt('home.authorKicker', { role: SITE.author.role })}
+          </div>
+        )}
+        <div class="m3-title-lg">{SITE.author.name}</div>
+      </div>
+    </div>
+    {SITE.author.bio && <p class="m3-author-bento__bio">{SITE.author.bio}</p>}
+  </aside>
+)}
+
+{variant === 'article' && (
+  <section class="m3-author-article" aria-label={tt('post.aboutAuthorAria')}>
+    <Avatar
+      src={SITE.author.avatarSrc}
+      alt={avatarAlt}
+      size={avatarSize}
+      shape={SITE.author.avatarShape}
+      tone={shapeTone}
+      iconSize={iconSize}
+    />
+    <div class="m3-author-article__info">
+      <div class="m3-author-article__name">{SITE.author.name}</div>
+      {SITE.author.role && <div class="m3-author-article__role">{SITE.author.role}</div>}
+      {SITE.author.bio && <p class="m3-author-article__bio">{SITE.author.bio}</p>}
+    </div>
+    <md-filled-tonal-button href="/about">
+      <span>{tt('home.authorMore')}</span>
+    </md-filled-tonal-button>
+  </section>
+)}
+
+{variant === 'hero' && (
+  <article class="m3-author-hero" aria-label={SITE.author.name}>
+    <Avatar
+      src={SITE.author.avatarSrc}
+      alt={avatarAlt}
+      size={avatarSize}
+      shape={SITE.author.avatarShape}
+      tone={shapeTone}
+      iconSize={iconSize}
+      eager
+    />
+    <div class="m3-author-hero__body">
+      {(SITE.author.role || SITE.author.location) && (
+        <div class="m3-author-hero__badges">
+          {SITE.author.role && (
+            <span class="m3-label-pill m3-author-hero__role">{SITE.author.role}</span>
+          )}
+          {SITE.author.location && (
+            <span class="m3-label-pill m3-author-hero__loc">
+              <MaterialIcon name="location_on" size={14} />
+              <span>{SITE.author.location}</span>
+            </span>
+          )}
+        </div>
+      )}
+      <h2 class="m3-headline-lg m3-author-hero__name">{SITE.author.name}</h2>
+      {SITE.author.bio && <p class="m3-author-hero__bio">{SITE.author.bio}</p>}
+      <ul class="m3-author-hero__socials m3-list-reset">
+        {SITE.socials.map((s) => (
+          <li>
+            <a
+              href={s.href}
+              class="m3-author-hero__social"
+              target={s.href.startsWith('http') ? '_blank' : undefined}
+              rel={s.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+            >
+              <md-ripple></md-ripple>
+              <SocialIcon name={s.icon} size={16} />
+              <span>{s.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </article>
+)}
+
+<style>
+  /* Bento side variant */
+  .m3-author-bento {
+    flex: 1;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    border-radius: var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-author-bento__row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .m3-author-bento__kicker {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.78;
+  }
+
+  .m3-author-bento__bio {
+    margin: 0;
+    font-size: 0.92rem;
+    opacity: 0.9;
+  }
+
+  /* Article footer variant */
+  .m3-author-article {
+    margin-top: clamp(2.25rem, 4.5vw, 3rem);
+    padding: clamp(1.35rem, 3vw, 1.75rem);
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .m3-author-article__info {
+    flex: 1;
+    min-width: min(220px, 100%);
+  }
+
+  .m3-author-article__name {
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 800;
+    font-size: 1.15rem;
+  }
+
+  .m3-author-article__role {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--md-sys-color-primary);
+    margin-bottom: 0.35rem;
+  }
+
+  .m3-author-article__bio {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  /* About page hero variant */
+  .m3-author-hero {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem;
+    padding: clamp(2rem, 4vw, 3rem);
+    border-radius: var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-author-hero__body {
+    flex: 1;
+    min-width: min(240px, 100%);
+  }
+
+  .m3-author-hero__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .m3-author-hero__role {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+
+  .m3-author-hero__loc {
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-author-hero__name {
+    margin: 0.7rem 0 0.5rem;
+  }
+
+  .m3-author-hero__bio {
+    margin: 0;
+    max-width: 58ch;
+    font-size: 1.05rem;
+    opacity: 0.92;
+  }
+
+  .m3-author-hero__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .m3-author-hero__socials > li {
+    display: flex;
+  }
+
+  .m3-author-hero__social {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.9rem;
+    border-radius: var(--md-sys-shape-corner-pill-sm);
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      border-radius 240ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-author-hero__social:hover {
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-author-hero__social:active {
+    transform: scale(0.96);
+  }
+</style>

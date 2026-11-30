@@ -1,0 +1,593 @@
+---
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+import { DEFAULT_CUSTOM_HUE } from '@/utils/hct';
+import MaterialIcon from './MaterialIcon.astro';
+---
+
+<div class="m3-theme-controls">
+  <div
+    class="m3-theme-controls__group m3-connected-group"
+    role="group"
+    aria-label={tt('controls.paletteAria')}
+  >
+    <button
+      type="button"
+      id="m3-palette-toggle"
+      class="m3-icon-btn m3-cg-item m3-cg-item--icon"
+      aria-label={tt('controls.paletteAria')}
+      aria-expanded="false"
+      title={tt('controls.paletteTitle')}
+    >
+      <md-ripple></md-ripple>
+      <MaterialIcon name="palette" size={20} />
+    </button>
+
+    <button
+      type="button"
+      id="m3-mode-toggle"
+      class="m3-icon-btn m3-cg-item m3-cg-item--icon"
+      aria-label={tt('controls.modeAria')}
+      title={tt('controls.modeAria')}
+    >
+      <md-ripple></md-ripple>
+      <span class="m3-mode-glyphs" aria-hidden="true">
+        <MaterialIcon name="light_mode" size={20} class="m3-icon-sun" />
+        <MaterialIcon name="dark_mode" size={20} class="m3-icon-moon" />
+      </span>
+    </button>
+  </div>
+
+  <div class="m3-palette-popover m3-popover-surface" id="m3-palette-popover" role="menu" hidden>
+    <div class="m3-custom-theme-section" id="m3-custom-theme-section">
+      <div class="m3-custom-theme-row">
+        <button
+          type="button"
+          class="m3-swatch-btn m3-swatch-btn--custom"
+          id="m3-custom-theme-pick"
+          role="menuitemradio"
+          aria-checked="false"
+        >
+          <md-ripple></md-ripple>
+          <span class="m3-swatch-dot m3-swatch-dot--custom" id="m3-custom-swatch-dot"></span>
+          <span class="m3-swatch-copy">
+            <span class="m3-swatch-label">{tt('controls.customTheme')}</span>
+            <span
+              class="m3-swatch-sub"
+              id="m3-custom-hex-label"
+              data-hint={tt('controls.customThemeHint')}
+            >
+              {tt('controls.customThemeHint')} · H {DEFAULT_CUSTOM_HUE}°
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <div class="m3-hue-slider-wrap">
+        <input
+          type="range"
+          id="m3-custom-hue-slider"
+          class="m3-hue-slider"
+          min="0"
+          max="360"
+          step="1"
+          value={String(DEFAULT_CUSTOM_HUE)}
+          aria-label={tt('controls.customHueAria')}
+        />
+      </div>
+      <md-divider class="m3-popover-divider"></md-divider>
+    </div>
+
+    <div class="m3-palette-popover__title">{tt('controls.paletteHeading')}</div>
+    <div class="m3-grouped-list m3-grouped-list--compact m3-palette-swatches">
+      {SITE.themes.map((t) => (
+        <button
+          type="button"
+          class="m3-grouped-item m3-swatch-btn"
+          data-theme-pick={t.id}
+          role="menuitemradio"
+          aria-checked="false"
+        >
+          <md-ripple></md-ripple>
+          <span class="m3-swatch-dot" style={`background:${t.swatch}`} />
+          <span class="m3-swatch-label">{t.label}</span>
+        </button>
+      ))}
+    </div>
+    <md-divider class="m3-popover-divider"></md-divider>
+    <label class="m3-mode-switch-row">
+      <span>{tt('controls.darkMode')}</span>
+      <md-switch id="m3-mode-switch" icons aria-label={tt('controls.darkMode')}>
+        <MaterialIcon name="dark_mode" size={14} slot="on-icon" />
+        <MaterialIcon name="light_mode" size={14} slot="off-icon" />
+      </md-switch>
+    </label>
+  </div>
+</div>
+
+<style>
+  .m3-theme-controls {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .m3-theme-controls__group {
+    --_cg-outer: var(--md-sys-shape-corner-pill-md);
+    --_cg-inner: var(--md-sys-shape-corner-xs);
+    --_cg-w: 38px;
+    --_cg-nudge: 3px;
+  }
+
+  .m3-theme-controls__group > .m3-icon-btn {
+    height: 38px;
+  }
+
+  @media (pointer: coarse) {
+    .m3-theme-controls__group {
+      --_cg-w: 40px;
+    }
+
+    .m3-theme-controls__group > .m3-icon-btn {
+      height: 40px;
+    }
+  }
+
+  .m3-palette-popover {
+    position: absolute;
+    --_pop-pad: 0.6rem;
+    top: calc(100% + 0.65rem);
+    right: 0;
+    width: 248px;
+    padding: var(--_pop-pad);
+    border-radius: calc(var(--md-sys-shape-corner-lg) + var(--_pop-pad) + 1px);
+    z-index: 60;
+    transform-origin: top right;
+    animation: m3-pop-in 240ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-palette-popover.is-closing {
+    pointer-events: none;
+    animation: m3-pop-out 180ms var(--md-sys-motion-emphasized-accel) forwards;
+  }
+
+  .m3-palette-popover[hidden] {
+    display: none;
+  }
+
+  @keyframes m3-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9) translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes m3-pop-out {
+    from {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.9) translateY(-6px);
+    }
+  }
+
+  .m3-palette-popover__title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--md-sys-color-on-surface-variant);
+    padding: 0.25rem 0.5rem 0.5rem;
+  }
+
+  .m3-swatch-btn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 70%, transparent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    transition:
+      background-color 150ms ease,
+      border-radius 240ms var(--md-sys-motion-emphasized),
+      transform 150ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-swatch-btn:hover {
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  .m3-swatch-btn[aria-checked='true'] {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    border-radius: var(--md-sys-shape-corner-lg);
+  }
+
+  .m3-custom-theme-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .m3-swatch-btn--custom {
+    flex: 1;
+    min-width: 0;
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-swatch-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .m3-swatch-sub {
+    font-size: 0.72rem;
+    font-weight: 500;
+    opacity: 0.78;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m3-hue-slider-wrap {
+    padding: 0.5rem 0.25rem 0.1rem;
+  }
+
+  .m3-hue-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 10px;
+    margin: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background: linear-gradient(
+      to right,
+      #994061 0%,
+      #9e412f 8.33%,
+      #8e4e02 16.67%,
+      #725c19 25%,
+      #596326 33.33%,
+      #37693e 41.67%,
+      #096b5b 50%,
+      #006874 58.33%,
+      #006590 66.67%,
+      #2e5ab7 75%,
+      #694dac 83.33%,
+      #86458a 91.67%,
+      #994061 100%
+    );
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-on-surface) 14%, transparent);
+    cursor: pointer;
+  }
+
+  .m3-hue-slider:focus-visible {
+    outline: 2.5px solid var(--md-sys-color-primary);
+    outline-offset: 3px;
+  }
+
+  .m3-hue-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--_hue-thumb, #6750a4);
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.1);
+    transition: transform 150ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-hue-slider::-webkit-slider-thumb:hover,
+  .m3-hue-slider:active::-webkit-slider-thumb {
+    transform: scale(1.14);
+  }
+
+  .m3-hue-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--_hue-thumb, #6750a4);
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.28), 0 0 0 1px rgb(0 0 0 / 0.1);
+    transition: transform 150ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-hue-slider::-moz-range-thumb:hover,
+  .m3-hue-slider:active::-moz-range-thumb {
+    transform: scale(1.14);
+  }
+
+  .m3-swatch-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: var(--md-sys-shape-corner-full);
+    flex-shrink: 0;
+    border: 2px solid color-mix(in srgb, var(--md-sys-color-on-surface) 18%, transparent);
+  }
+
+  .m3-popover-divider {
+    margin-block: 0.65rem;
+  }
+
+  #m3-palette-toggle[aria-expanded='true'] {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    border-radius: var(--_cg-outer);
+  }
+
+  @media (hover: hover) {
+    #m3-palette-toggle:not([aria-expanded='true'], :disabled):hover {
+      border-start-start-radius: var(--_cg-outer);
+      border-end-start-radius: var(--_cg-outer);
+      border-start-end-radius: var(--md-sys-shape-corner-md);
+      border-end-end-radius: var(--md-sys-shape-corner-md);
+    }
+
+    #m3-mode-toggle:not(:disabled):hover {
+      border-start-start-radius: var(--md-sys-shape-corner-md);
+      border-end-start-radius: var(--md-sys-shape-corner-md);
+      border-start-end-radius: var(--_cg-outer);
+      border-end-end-radius: var(--_cg-outer);
+    }
+  }
+
+  #m3-palette-toggle:not([aria-expanded='true'], :disabled):active {
+    border-start-start-radius: var(--_cg-outer);
+    border-end-start-radius: var(--_cg-outer);
+    border-start-end-radius: var(--_cg-inner);
+    border-end-end-radius: var(--_cg-inner);
+  }
+
+  #m3-mode-toggle:not(:disabled):active {
+    border-start-start-radius: var(--_cg-inner);
+    border-end-start-radius: var(--_cg-inner);
+    border-start-end-radius: var(--_cg-outer);
+    border-end-end-radius: var(--_cg-outer);
+  }
+
+  .m3-mode-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .m3-mode-glyphs {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+  }
+
+  .m3-theme-controls :global(.m3-icon-sun),
+  .m3-theme-controls :global(.m3-icon-moon) {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      opacity 180ms ease,
+      transform 340ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-theme-controls :global(.m3-icon-sun) {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.55);
+  }
+
+  .m3-theme-controls :global(.m3-icon-moon) {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  :global(html[data-mode='dark']) .m3-theme-controls :global(.m3-icon-sun) {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+
+  :global(html[data-mode='dark']) .m3-theme-controls :global(.m3-icon-moon) {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.55);
+  }
+</style>
+
+<script>
+  import { tt } from '@/i18n';
+  import { setupMenuPopover } from '@/utils/menuPopover';
+  import {
+    getTheme,
+    setTheme,
+    getMode,
+    setModeWithFeedback,
+    onThemeChange,
+    getCustomHue,
+    getCustomSwatch,
+    isCustomThemeActive,
+    setCustomHue,
+    refreshCustomThemeFromHue,
+  } from '@/utils/theme';
+
+  let themeAbort: AbortController | null = null;
+
+  function initThemeControls() {
+    themeAbort?.abort();
+    themeAbort = new AbortController();
+    const { signal } = themeAbort;
+    refreshCustomThemeFromHue();
+
+    const modeBtn = document.getElementById('m3-mode-toggle');
+    const modeSwitch = document.getElementById('m3-mode-switch') as (HTMLElement & { selected: boolean }) | null;
+    const swatchBtns = document.querySelectorAll<HTMLButtonElement>('[data-theme-pick]');
+    const customBtn = document.getElementById('m3-custom-theme-pick') as HTMLButtonElement | null;
+    const customDot = document.getElementById('m3-custom-swatch-dot');
+    const customHexLabel = document.getElementById('m3-custom-hex-label');
+    const hueSlider = document.getElementById('m3-custom-hue-slider') as HTMLInputElement | null;
+    let isSlidingHue = false;
+
+    function syncUI() {
+      const customActive = isCustomThemeActive();
+      const customHue = getCustomHue();
+      const customSwatch = getCustomSwatch();
+      const currentTheme = getTheme();
+      const isDark = getMode() === 'dark';
+
+      if (customBtn) {
+        customBtn.setAttribute('aria-checked', String(customActive));
+      }
+      if (customDot) {
+        customDot.style.background = customSwatch;
+      }
+      if (customHexLabel) {
+        const hint = customHexLabel.dataset.hint || tt('controls.customThemeHint');
+        customHexLabel.textContent = `${hint} · H ${customHue}°`;
+      }
+      if (hueSlider) {
+        hueSlider.style.setProperty('--_hue-thumb', customSwatch);
+        if (!isSlidingHue) {
+          hueSlider.value = String(customHue);
+        }
+      }
+
+      swatchBtns.forEach((btn) => {
+        btn.setAttribute('aria-checked', String(!customActive && btn.dataset.themePick === currentTheme));
+      });
+      if (modeSwitch) {
+        modeSwitch.selected = isDark;
+      }
+    }
+
+    const closePopover = setupMenuPopover(
+      '.m3-theme-controls',
+      '#m3-palette-toggle',
+      '#m3-palette-popover',
+      {
+        itemSelector: '[role="menuitemradio"]',
+        closeAnimMs: 200,
+        signal,
+      }
+    );
+
+    syncUI();
+    onThemeChange(syncUI, signal);
+
+    modeBtn?.addEventListener(
+      'click',
+      (e) => {
+        closePopover(false, true);
+        setModeWithFeedback(getMode() !== 'dark', e);
+      },
+      { signal }
+    );
+
+    modeSwitch?.addEventListener(
+      'change',
+      (e) => {
+        setModeWithFeedback(Boolean(modeSwitch.selected), e);
+      },
+      { signal }
+    );
+
+    customBtn?.addEventListener(
+      'click',
+      (e) => {
+        setCustomHue(getCustomHue(), {
+          ripple: true,
+          origin: e,
+          showFeedback: !isCustomThemeActive(),
+          onAfterApply: () => closePopover(false),
+        });
+      },
+      { signal }
+    );
+
+    hueSlider?.addEventListener(
+      'pointerdown',
+      () => {
+        isSlidingHue = true;
+      },
+      { signal }
+    );
+
+    window.addEventListener(
+      'pointerup',
+      () => {
+        isSlidingHue = false;
+      },
+      { signal }
+    );
+
+    window.addEventListener(
+      'pointercancel',
+      () => {
+        isSlidingHue = false;
+      },
+      { signal }
+    );
+
+    hueSlider?.addEventListener(
+      'keydown',
+      (e) => {
+        if (
+          e.key === 'ArrowLeft' ||
+          e.key === 'ArrowRight' ||
+          e.key === 'Home' ||
+          e.key === 'End'
+        ) {
+          e.stopPropagation();
+        }
+      },
+      { signal }
+    );
+
+    hueSlider?.addEventListener(
+      'input',
+      () => {
+        isSlidingHue = true;
+        setCustomHue(Number(hueSlider.value), { ripple: false });
+      },
+      { signal }
+    );
+
+    hueSlider?.addEventListener(
+      'change',
+      () => {
+        isSlidingHue = false;
+      },
+      { signal }
+    );
+
+    swatchBtns.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        (e) => {
+          const theme = btn.dataset.themePick;
+          if (!theme) return;
+          setTheme(theme, e, () => closePopover(false));
+        },
+        { signal }
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initThemeControls);
+</script>

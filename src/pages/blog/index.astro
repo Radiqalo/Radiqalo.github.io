@@ -1,0 +1,471 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import FilterChipBar from '@/components/FilterChipBar.astro';
+import PostList from '@/components/PostList.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+import { getPublishedPosts, getAllCategories } from '@/utils/posts';
+
+const posts = await getPublishedPosts();
+const categories = getAllCategories(posts);
+const filterOptions = categories.map(({ category, count }) => ({
+  value: category,
+  label: `${category} (${count})`,
+}));
+const pageSize = Math.max(0, Math.floor(SITE.blog.pageSize));
+---
+
+<BaseLayout title={tt('blog.title')} description={tt('blog.description')}>
+  <div class="m3-container" id="m3-blog-list-root">
+    <PageHeader
+      kicker={tt('blog.kicker', { count: posts.length })}
+      title={tt('blog.heading')}
+    >
+      <div class="m3-archive-toolbar">
+        <FilterChipBar
+          ariaLabel={tt('blog.filterAria')}
+          allLabel={tt('blog.filterAll', { count: posts.length })}
+          options={filterOptions}
+        />
+        <md-filled-tonal-button href="/archive" class="m3-timeline-btn">
+          <MaterialIcon name="history" size={18} slot="icon" />
+          <span>{tt('blog.timelineBtn')}</span>
+        </md-filled-tonal-button>
+      </div>
+    </PageHeader>
+
+    <PostList posts={posts} id="m3-archive-grid" />
+
+    <nav
+      id="m3-blog-pagination"
+      class="m3-pagination"
+      aria-label={tt('blog.paginationAria')}
+      data-page-size={pageSize}
+      data-page-info-tpl={tt('blog.pageInfo')}
+      data-page-label-tpl={tt('blog.pageLabel')}
+      hidden
+    >
+      <div class="m3-pagination__controls m3-connected-group" data-pagination-controls>
+        <button
+          type="button"
+          class="m3-pagination__btn m3-pagination__nav m3-cg-item"
+          data-page-prev
+          aria-label={tt('blog.prevPage')}
+        >
+          <md-ripple></md-ripple>
+          <MaterialIcon name="chevron_left" size={18} />
+          <span class="m3-pagination__nav-text">{tt('blog.prevPage')}</span>
+        </button>
+
+        <button
+          type="button"
+          class="m3-pagination__btn m3-pagination__nav m3-cg-item"
+          data-page-next
+          aria-label={tt('blog.nextPage')}
+        >
+          <md-ripple></md-ripple>
+          <span class="m3-pagination__nav-text">{tt('blog.nextPage')}</span>
+          <MaterialIcon name="chevron_right" size={18} />
+        </button>
+      </div>
+
+      <span class="m3-pagination__meta" data-pagination-info aria-live="polite"></span>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .m3-archive-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .m3-timeline-btn {
+    flex-shrink: 0;
+  }
+
+  .m3-pagination {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1.25rem;
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  }
+
+  .m3-pagination[hidden] {
+    display: none;
+  }
+
+  .m3-pagination__controls {
+    --_cg-outer: var(--md-sys-shape-corner-pill-md);
+    --_cg-px: 12px;
+    --_cg-w: 2.35rem;
+    --_cg-nudge: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.4rem;
+  }
+
+  .m3-pagination :global(.m3-pagination__btn) {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    height: 2.35rem;
+    background-color: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.86rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .m3-pagination :global(.m3-pagination__btn:not(:disabled):hover) {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-pagination :global(.m3-pagination__btn[aria-current='page']) {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    --md-ripple-hover-color: var(--md-sys-color-on-primary);
+    --md-ripple-pressed-color: var(--md-sys-color-on-primary);
+  }
+
+  .m3-pagination :global(.m3-pagination__btn:disabled) {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .m3-pagination :global(.m3-pagination__ellipsis) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    height: 2.35rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface-variant);
+    user-select: none;
+  }
+
+  .m3-pagination__meta {
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .m3-pagination {
+      justify-content: center;
+      padding: 0.8rem;
+      gap: 0.65rem;
+    }
+
+    .m3-pagination__controls {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .m3-pagination__nav-text {
+      display: none;
+    }
+
+    .m3-pagination :global(.m3-pagination__nav) {
+      --_cg-px: 0px;
+      padding-inline: 0 !important;
+      width: var(--_cg-w);
+    }
+  }
+</style>
+
+<script>
+  import { initFilterChips } from '@/utils/filterChips';
+  import { applyGroupedRadii } from '@/utils/groupedList';
+  import {
+    prefersReducedMotion,
+    runSharedAxisXTransition,
+    type SharedAxisDirection,
+  } from '@/utils/motion';
+  import { animateFilteredItems } from '@/utils/reveal';
+
+  let listAbort: AbortController | null = null;
+
+  function buildPageTokens(current: number, total: number): Array<number | 'ellipsis'> {
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, idx) => idx + 1);
+    }
+
+    const pages = new Set<number>([1, total, current - 1, current, current + 1]);
+    if (current <= 3) {
+      pages.add(2);
+      pages.add(3);
+      pages.add(4);
+    } else if (current >= total - 2) {
+      pages.add(total - 1);
+      pages.add(total - 2);
+      pages.add(total - 3);
+    }
+
+    const sorted = Array.from(pages)
+      .filter((p) => p >= 1 && p <= total)
+      .sort((a, b) => a - b);
+
+    const tokens: Array<number | 'ellipsis'> = [];
+    for (let i = 0; i < sorted.length; i++) {
+      const p = sorted[i];
+      if (i > 0 && p - sorted[i - 1] > 1) {
+        if (p - sorted[i - 1] === 2) {
+          tokens.push(sorted[i - 1] + 1);
+        } else {
+          tokens.push('ellipsis');
+        }
+      }
+      tokens.push(p);
+    }
+    return tokens;
+  }
+
+  function formatTemplate(tpl: string, vars: Record<string, string | number>): string {
+    return Object.entries(vars).reduce(
+      (acc, [k, v]) => acc.replaceAll(`{${k}}`, String(v)),
+      tpl
+    );
+  }
+
+  function readPageFromUrl(): number {
+    const raw = Number(new URLSearchParams(window.location.search).get('page'));
+    return Number.isInteger(raw) && raw >= 1 ? raw : 1;
+  }
+
+  function writePageToUrl(page: number, mode: 'push' | 'replace'): void {
+    const url = new URL(window.location.href);
+    if (page <= 1) {
+      url.searchParams.delete('page');
+    } else {
+      url.searchParams.set('page', String(page));
+    }
+    if (url.toString() === window.location.href) return;
+    if (mode === 'push') {
+      window.history.pushState(window.history.state, '', url);
+    } else {
+      window.history.replaceState(window.history.state, '', url);
+    }
+  }
+
+  function initBlogList() {
+    listAbort?.abort();
+    listAbort = new AbortController();
+    const { signal } = listAbort;
+
+    const root = document.getElementById('m3-blog-list-root');
+    const grid = document.getElementById('m3-archive-grid');
+    const nav = document.getElementById('m3-blog-pagination');
+    if (!root || !grid || !nav) return;
+
+    const allItems = Array.from(grid.children).filter(
+      (el): el is HTMLElement => el instanceof HTMLElement
+    );
+    const prevBtn = nav.querySelector<HTMLButtonElement>('[data-page-prev]');
+    const nextBtn = nav.querySelector<HTMLButtonElement>('[data-page-next]');
+    const controlsEl = nav.querySelector<HTMLElement>('[data-pagination-controls]');
+    const infoEl = nav.querySelector<HTMLElement>('[data-pagination-info]');
+
+    const pageSize = Math.max(0, Number(nav.dataset.pageSize ?? 0) || 0);
+    const infoTpl = nav.dataset.pageInfoTpl ?? '第 {page} / {total} 页';
+    const labelTpl = nav.dataset.pageLabelTpl ?? '第 {page} 页';
+
+    let matchedItems = allItems;
+    let currentPage = readPageFromUrl();
+
+    const applyPage = (
+      nextPage: number,
+      opts: {
+        animate?: boolean;
+        urlMode?: 'push' | 'replace' | 'none';
+        scroll?: boolean;
+        transitionDirection?: SharedAxisDirection;
+      } = {}
+    ) => {
+      const totalPages =
+        pageSize > 0 && matchedItems.length > 0
+          ? Math.ceil(matchedItems.length / pageSize)
+          : 1;
+      const prevPage = currentPage;
+      const resolvedPage = Math.min(Math.max(1, nextPage), totalPages);
+      currentPage = resolvedPage;
+
+      const start = pageSize > 0 ? (currentPage - 1) * pageSize : 0;
+      const end = pageSize > 0 ? start + pageSize : matchedItems.length;
+      const visibleSlice = matchedItems.slice(start, end);
+      const visibleSet = new Set(visibleSlice);
+
+      const commitDomUpdate = () => {
+        allItems.forEach((item) => {
+          item.style.display = visibleSet.has(item) ? '' : 'none';
+        });
+
+        applyGroupedRadii(visibleSlice);
+
+        if (opts.urlMode && opts.urlMode !== 'none') {
+          writePageToUrl(currentPage, opts.urlMode);
+        } else if (nextPage !== currentPage) {
+          writePageToUrl(currentPage, 'replace');
+        }
+
+        const showPagination = pageSize > 0 && totalPages > 1;
+        nav.hidden = !showPagination;
+
+        if (showPagination && controlsEl && nextBtn) {
+          controlsEl
+            .querySelectorAll('.m3-pagination__num, .m3-pagination__ellipsis')
+            .forEach((el) => el.remove());
+
+          const fragment = document.createDocumentFragment();
+          buildPageTokens(currentPage, totalPages).forEach((token) => {
+            if (token === 'ellipsis') {
+              const span = document.createElement('span');
+              span.className = 'm3-pagination__ellipsis';
+              span.textContent = '…';
+              span.setAttribute('aria-hidden', 'true');
+              fragment.appendChild(span);
+              return;
+            }
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'm3-pagination__btn m3-pagination__num m3-cg-item m3-cg-item--icon';
+            btn.textContent = String(token);
+            btn.setAttribute('aria-label', formatTemplate(labelTpl, { page: token }));
+            if (token === currentPage) {
+              btn.setAttribute('aria-current', 'page');
+            }
+            btn.appendChild(document.createElement('md-ripple'));
+            btn.addEventListener(
+              'click',
+              () => {
+                if (token === currentPage) return;
+                applyPage(token, {
+                  urlMode: 'push',
+                  scroll: true,
+                  transitionDirection: token > currentPage ? 'forward' : 'backward',
+                });
+              },
+              { signal }
+            );
+            fragment.appendChild(btn);
+          });
+          nextBtn.before(fragment);
+        }
+
+        if (prevBtn) prevBtn.disabled = currentPage <= 1;
+        if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+        if (infoEl) {
+          infoEl.textContent = formatTemplate(infoTpl, { page: currentPage, total: totalPages });
+        }
+      };
+
+      const scrollToListTop = (behavior: ScrollBehavior) => {
+        if (!opts.scroll) return;
+        root.scrollIntoView({ block: 'start', behavior });
+      };
+
+      const direction = opts.transitionDirection;
+      if (direction && resolvedPage !== prevPage) {
+        runSharedAxisXTransition(
+          direction,
+          () => {
+            commitDomUpdate();
+            scrollToListTop('auto');
+          },
+          () => {
+            animateFilteredItems(visibleSlice, direction);
+            scrollToListTop('smooth');
+          }
+        );
+        return;
+      }
+
+      commitDomUpdate();
+      if (opts.animate) {
+        animateFilteredItems(visibleSlice);
+      }
+      scrollToListTop(prefersReducedMotion() ? 'auto' : 'smooth');
+    };
+
+    prevBtn?.addEventListener(
+      'click',
+      () => {
+        if (currentPage > 1) {
+          applyPage(currentPage - 1, {
+            urlMode: 'push',
+            scroll: true,
+            transitionDirection: 'backward',
+          });
+        }
+      },
+      { signal }
+    );
+
+    nextBtn?.addEventListener(
+      'click',
+      () => {
+        applyPage(currentPage + 1, {
+          urlMode: 'push',
+          scroll: true,
+          transitionDirection: 'forward',
+        });
+      },
+      { signal }
+    );
+
+    const hasInitialCategory = Boolean(new URLSearchParams(window.location.search).get('category'));
+    const filterController = initFilterChips({
+      chipSelector: '[data-filter-value]',
+      chipDatasetKey: 'filterValue',
+      itemSelector: '#m3-archive-grid > article',
+      itemDatasetKey: 'category',
+      urlParam: 'category',
+      groupedRadii: true,
+      onFilterChange: (visible, _activeValue, interactive) => {
+        matchedItems = visible;
+        const targetPage = interactive ? 1 : readPageFromUrl();
+        applyPage(targetPage, {
+          animate: interactive,
+          urlMode: interactive ? 'replace' : 'none',
+        });
+      },
+      signal,
+    });
+
+    if (!hasInitialCategory) {
+      applyPage(currentPage, { animate: false, urlMode: 'none' });
+    }
+
+    window.addEventListener(
+      'popstate',
+      () => {
+        const params = new URLSearchParams(window.location.search);
+        const category = params.get('category') ?? 'all';
+        filterController.applyFilter(category, false);
+      },
+      { signal }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initBlogList);
+</script>

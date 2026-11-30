@@ -1,0 +1,50 @@
+---
+import MaterialIcon from './MaterialIcon.astro';
+import { tt } from '@/i18n';
+
+interface Props {
+  title: string;
+  moreHref?: string;
+  moreLabel?: string;
+}
+
+const {
+  title,
+  moreHref,
+  moreLabel = tt('home.viewAll'),
+} = Astro.props;
+---
+
+<div class="m3-section-header">
+  <h2 class="m3-headline-lg m3-section-header__title">{title}</h2>
+  {moreHref && (
+    <md-text-button href={moreHref} trailing-icon>
+      <span>{moreLabel}</span>
+      <MaterialIcon name="arrow_outward" size={18} slot="icon" />
+    </md-text-button>
+  )}
+</div>
+
+<style>
+  .m3-section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .m3-section-header__title {
+    margin: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .m3-section-header :global(md-text-button) {
+    flex-shrink: 0;
+    white-space: nowrap;
+    --md-text-button-label-text-color: var(--md-sys-color-primary);
+    --md-text-button-icon-color: var(--md-sys-color-primary);
+  }
+</style>

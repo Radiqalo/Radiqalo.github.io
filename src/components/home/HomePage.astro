@@ -1,0 +1,227 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import HomeBlockRenderer from './HomeBlockRenderer.astro';
+import { HOME_PRESET_BLOCKS } from './presets';
+import type { HomeLayoutId } from './types';
+import GiscusComments from '@/components/GiscusComments.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+import { getPublishedPosts, getAllCategories, getAllTags } from '@/utils/posts';
+
+interface Props {
+  preview?: HomeLayoutId;
+}
+
+const { preview } = Astro.props;
+const posts = await getPublishedPosts();
+const featuredPost = posts.find((post) => post.data.featured) ?? posts[0];
+const templateProps = {
+  posts,
+  featuredPost,
+  categories: getAllCategories(posts),
+  allTags: getAllTags(posts),
+};
+const activeLayout = preview ?? SITE.defaultHomeLayout;
+const preset = SITE.homeLayouts.find((layout) => layout.id === activeLayout);
+const isCustom = SITE.homeMode === 'custom';
+const showSwitcher = !isCustom && SITE.showHomeLayoutSwitcher;
+---
+
+<BaseLayout title={preview && preset ? tt(preset.labelKey) : undefined} noindex={Boolean(preview)}>
+  <div class="m3-container m3-home">
+    {showSwitcher && (
+      <nav class="m3-home-switcher" aria-label={tt('home.switcherAria')}>
+        <div class="m3-home-switcher__meta">
+          <MaterialIcon name="dashboard_customize" size={18} class="m3-home-switcher__icon" />
+          <span class="m3-home-switcher__label">{tt('home.switcherLabel')}</span>
+          {preset && <span class="m3-home-switcher__desc">{tt(preset.descKey)}</span>}
+        </div>
+
+        <div class="m3-home-switcher__pills m3-connected-group">
+          {SITE.homeLayouts.map((layout) => (
+            <a
+              href={layout.id === SITE.defaultHomeLayout ? '/' : `/layouts/${layout.id}/`}
+              class="m3-layout-pill m3-cg-item"
+              aria-current={layout.id === activeLayout ? 'page' : undefined}
+              data-layout-pick={layout.id}
+              title={tt(layout.descKey)}
+            >
+              <md-ripple></md-ripple>
+              <MaterialIcon name={layout.icon} size={16} />
+              <span>{tt(layout.labelKey)}</span>
+            </a>
+          ))}
+        </div>
+      </nav>
+    )}
+
+    <HomeBlockRenderer
+      {...templateProps}
+      blocks={isCustom ? SITE.homeBlocks : HOME_PRESET_BLOCKS[activeLayout]}
+      stackId={isCustom ? 'custom' : activeLayout}
+      narrow={isCustom ? SITE.homeNarrow : activeLayout === 'minimal'}
+      enableTransition
+    />
+
+    {!preview && <GiscusComments title={tt('comments.homeTitle')} />}
+  </div>
+</BaseLayout>
+
+<style>
+  .m3-home-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 0.55rem 0.65rem 0.55rem 1rem;
+    margin-bottom: 1.35rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .m3-home-switcher__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .m3-home-switcher :global(.m3-home-switcher__icon) {
+    color: var(--md-sys-color-primary);
+    flex-shrink: 0;
+  }
+
+  .m3-home-switcher__label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+    white-space: nowrap;
+  }
+
+  .m3-home-switcher__desc {
+    font-size: 0.8rem;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .m3-home-switcher__pills {
+    position: relative;
+    --_cg-outer: var(--md-sys-shape-corner-pill-sm);
+    --_cg-px: 13px;
+    --_cg-nudge: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.35rem;
+    column-gap: var(--md-sys-shape-group-gap, 2px);
+  }
+
+  .m3-layout-pill {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-block: 0.42rem;
+    font-family: var(--md-sys-typescale-display-font);
+    font-optical-sizing: auto;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-variation-settings: 'opsz' 18, 'GRAD' 0;
+    color: var(--md-sys-color-on-surface-variant);
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 5%, transparent);
+    white-space: nowrap;
+  }
+
+  .m3-layout-pill:not([aria-current='page']):hover {
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+    color: var(--md-sys-color-on-surface);
+    font-variation-settings: 'opsz' 18, 'GRAD' 55;
+  }
+
+  .m3-layout-pill[aria-current='page'] {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    border-radius: var(--md-sys-shape-corner-pill-sm);
+    font-variation-settings: 'opsz' 18, 'GRAD' 85;
+  }
+
+  .m3-layout-pill:active {
+    font-variation-settings: 'opsz' 18, 'GRAD' 100;
+  }
+
+  @media (max-width: 1120px) {
+    .m3-home-switcher__desc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .m3-home-switcher {
+      border-radius: var(--md-sys-shape-group-outer);
+      padding: 0.7rem 0.85rem;
+    }
+
+    .m3-home-switcher__pills {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { getTheme, onThemeChange, setTheme } from '@/utils/theme';
+
+  let homeAbort: AbortController | null = null;
+
+  function initHomeInteractions() {
+    homeAbort?.abort();
+    homeAbort = new AbortController();
+    const { signal } = homeAbort;
+
+    const themeBtns = document.querySelectorAll<HTMLButtonElement>('[data-quick-theme]');
+    if (themeBtns.length > 0) {
+      const syncThemes = () => {
+        const current = getTheme();
+        themeBtns.forEach((btn) => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.quickTheme === current));
+        });
+      };
+      syncThemes();
+
+      themeBtns.forEach((btn) => {
+        btn.addEventListener(
+          'click',
+          (e) => {
+            const theme = btn.dataset.quickTheme;
+            if (theme) setTheme(theme, e);
+          },
+          { signal }
+        );
+      });
+
+      onThemeChange(syncThemes, signal);
+    }
+
+    // Legacy shared links used /?layout=<id>.
+    if (window.location.pathname === '/') {
+      const url = new URL(window.location.href);
+      const layout = url.searchParams.get('layout');
+      const preview = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-layout-pick]'))
+        .find((link) => link.dataset.layoutPick === layout);
+      if (preview && preview.pathname !== '/') {
+        url.searchParams.delete('layout');
+        url.pathname = preview.pathname;
+        void navigate(url.href, { history: 'replace' });
+      }
+    }
+  }
+
+  document.addEventListener('astro:page-load', initHomeInteractions);
+</script>

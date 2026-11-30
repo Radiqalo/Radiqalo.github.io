@@ -1,0 +1,158 @@
+---
+const initialWaveParts = ['M -24 4 Q -18 7.5, -12 4'];
+for (let x = 0; x <= 2400; x += 12) {
+  initialWaveParts.push(`T ${x} 4`);
+}
+const initialWavePath = initialWaveParts.join(' ');
+---
+
+<div class="m3-reading-progress is-empty" id="m3-reading-progress-root" aria-hidden="true">
+  <div class="m3-reading-progress__fill" id="m3-reading-progress">
+    <svg class="m3-progress-svg" height="8" aria-hidden="true">
+      <path
+        id="m3-progress-wave-path"
+        class="m3-progress-wave-path"
+        d={initialWavePath}
+        fill="none"
+        stroke="var(--md-sys-color-primary)"
+        stroke-width="3"
+        stroke-linecap="round"
+      />
+    </svg>
+  </div>
+  <div class="m3-reading-progress__track" aria-hidden="true">
+    <span class="m3-reading-progress__stop" />
+  </div>
+</div>
+
+<style>
+  .m3-reading-progress {
+    view-transition-name: m3-reading-progress;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-right: 2px;
+    box-sizing: border-box;
+    background: transparent;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .m3-reading-progress.is-empty,
+  .m3-reading-progress.is-complete {
+    gap: 0;
+  }
+
+  .m3-reading-progress.is-complete {
+    padding-right: 0;
+  }
+
+  .m3-reading-progress__fill {
+    height: 100%;
+    width: 0%;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: width 100ms linear;
+  }
+
+  .m3-reading-progress:not(.is-complete) .m3-reading-progress__fill {
+    max-width: calc(100% - 8px);
+  }
+
+  .m3-reading-progress.is-empty .m3-reading-progress__fill {
+    display: none;
+  }
+
+  .m3-reading-progress__track {
+    flex: 1;
+    min-width: 0;
+    height: 3px;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 72%, transparent);
+    position: relative;
+  }
+
+  .m3-reading-progress.is-complete .m3-reading-progress__track {
+    display: none;
+  }
+
+  .m3-reading-progress__stop {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background-color: var(--md-sys-color-primary);
+  }
+
+  .m3-progress-svg {
+    display: block;
+    width: 100vw;
+    max-width: none;
+    height: 8px;
+  }
+
+  .m3-progress-wave-path {
+    animation: m3-wave-flow 1.4s linear infinite;
+  }
+
+  .m3-reading-progress__fill.is-complete .m3-progress-wave-path {
+    animation-play-state: paused;
+  }
+
+  @keyframes m3-wave-flow {
+    from {
+      transform: translateX(0px);
+    }
+    to {
+      transform: translateX(24px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-progress-wave-path {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  let readingProgressObserver: MutationObserver | null = null;
+
+  function cleanupReadingProgressSync() {
+    readingProgressObserver?.disconnect();
+    readingProgressObserver = null;
+  }
+
+  function initReadingProgressSync() {
+    cleanupReadingProgressSync();
+
+    const root = document.getElementById('m3-reading-progress-root');
+    const fill = document.getElementById('m3-reading-progress');
+    if (!root || !fill) return;
+
+    const syncState = () => {
+      const pct = Number.parseFloat(fill.style.width) || 0;
+      root.classList.toggle('is-empty', pct <= 0.5);
+      root.classList.toggle('is-complete', pct >= 99.5);
+    };
+
+    syncState();
+    readingProgressObserver = new MutationObserver(syncState);
+    readingProgressObserver.observe(fill, {
+      attributes: true,
+      attributeFilter: ['style', 'class'],
+    });
+  }
+
+  document.addEventListener('astro:before-swap', cleanupReadingProgressSync);
+  document.addEventListener('astro:page-load', initReadingProgressSync);
+</script>

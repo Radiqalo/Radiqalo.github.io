@@ -1,0 +1,221 @@
+---
+import PersonalHomeBlock from './blocks/PersonalHomeBlock.astro';
+import HeroBloomBlock from './blocks/HeroBloomBlock.astro';
+import HeroBentoBlock from './blocks/HeroBentoBlock.astro';
+import IdentityBannerBlock from './blocks/IdentityBannerBlock.astro';
+import MinimalHeaderBlock from './blocks/MinimalHeaderBlock.astro';
+import EditorialMastheadBlock from './blocks/EditorialMastheadBlock.astro';
+import HeroCarouselBlock from './blocks/HeroCarouselBlock.astro';
+import GalleryCarouselBlock from './blocks/GalleryCarouselBlock.astro';
+import FeaturedPostBlock from './blocks/FeaturedPostBlock.astro';
+import PostListBlock from './blocks/PostListBlock.astro';
+import PostGridBlock from './blocks/PostGridBlock.astro';
+import EditorialSplitBlock from './blocks/EditorialSplitBlock.astro';
+import MinimalStreamBlock from './blocks/MinimalStreamBlock.astro';
+import CategoryMatrixBlock from './blocks/CategoryMatrixBlock.astro';
+import TopicsCardBlock from './blocks/TopicsCardBlock.astro';
+import TagStripBlock from './blocks/TagStripBlock.astro';
+import MinimalFooterBlock from './blocks/MinimalFooterBlock.astro';
+import DividerBlock from './blocks/DividerBlock.astro';
+import { HOME_H1_BLOCK_TYPES, type HomeBlockConfig, type HomeTemplateProps } from './types';
+import { SITE } from '@/data/site';
+
+interface Props extends HomeTemplateProps {
+  blocks: HomeBlockConfig[];
+  stackId?: string;
+  narrow?: boolean;
+}
+
+const {
+  blocks,
+  posts,
+  featuredPost,
+  categories,
+  allTags,
+  enableTransition = false,
+  stackId = 'home',
+  narrow = false,
+} = Astro.props;
+
+const hasHeadingBlock = blocks.some((b) => HOME_H1_BLOCK_TYPES.has(b.type));
+---
+
+<div class:list={['m3-home-stack', { 'm3-home-stack--narrow': narrow }]}>
+  {!hasHeadingBlock && (
+    <h1 class="sr-only">{SITE.title} — {SITE.subtitle}</h1>
+  )}
+
+  {blocks.map((block, index) => {
+    const fallbackPrefix = `${stackId}-${index}`;
+    switch (block.type) {
+      case 'hero-bento':
+        return (
+          <HeroBentoBlock
+            posts={posts}
+            categories={categories}
+            allTags={allTags}
+            badge={block.badge}
+            showAuthorCard={block.showAuthorCard}
+            showStatsCard={block.showStatsCard}
+          />
+        );
+      case 'personal-home':
+        return <PersonalHomeBlock {...Astro.props} />;
+      case 'hero-bloom':
+        return <HeroBloomBlock posts={posts} categories={categories} allTags={allTags} badge={block.badge} showAuthorCard={block.showAuthorCard} showStatsCard={block.showStatsCard} />;
+      case 'identity-banner':
+        return (
+          <IdentityBannerBlock
+            posts={posts}
+            showPalette={block.showPalette}
+            showStat={block.showStat}
+            ctaHref={block.ctaHref}
+            ctaLabel={block.ctaLabel}
+          />
+        );
+      case 'minimal-header':
+        return (
+          <MinimalHeaderBlock
+            posts={posts}
+            showQuickLinks={block.showQuickLinks}
+          />
+        );
+      case 'editorial-masthead':
+        return (
+          <EditorialMastheadBlock
+            posts={posts}
+            categories={categories}
+            showCategories={block.showCategories}
+          />
+        );
+      case 'hero-carousel':
+        return (
+          <HeroCarouselBlock
+            posts={posts}
+            showSidebar={block.showSidebar}
+          />
+        );
+      case 'gallery-carousel':
+        return <GalleryCarouselBlock />;
+      case 'featured-post':
+        return (
+          <FeaturedPostBlock
+            featuredPost={featuredPost}
+            title={block.title}
+            moreHref={block.moreHref}
+            moreLabel={block.moreLabel}
+            idPrefix={block.idPrefix ?? fallbackPrefix}
+            enableTransition={enableTransition}
+          />
+        );
+      case 'post-list':
+        return (
+          <PostListBlock
+            posts={posts}
+            featuredPost={featuredPost}
+            title={block.title}
+            moreHref={block.moreHref}
+            moreLabel={block.moreLabel}
+            limit={block.limit}
+            excludeFeatured={block.excludeFeatured}
+            category={block.category}
+            idPrefix={block.idPrefix ?? fallbackPrefix}
+            enableTransition={enableTransition}
+          />
+        );
+      case 'post-grid':
+        return (
+          <PostGridBlock
+            posts={posts}
+            featuredPost={featuredPost}
+            title={block.title}
+            moreHref={block.moreHref}
+            moreLabel={block.moreLabel}
+            limit={block.limit}
+            includeFeatured={block.includeFeatured}
+            category={block.category}
+            idPrefix={block.idPrefix ?? fallbackPrefix}
+            enableTransition={enableTransition}
+          />
+        );
+      case 'editorial-split':
+        return (
+          <EditorialSplitBlock
+            posts={posts}
+            featuredPost={featuredPost}
+            picksTitle={block.picksTitle}
+            moreHref={block.moreHref}
+            moreLabel={block.moreLabel}
+            limit={block.limit}
+            excludeFeatured={block.excludeFeatured}
+            idPrefix={block.idPrefix ?? fallbackPrefix}
+          />
+        );
+      case 'minimal-stream':
+        return (
+          <MinimalStreamBlock
+            posts={posts}
+            title={block.title}
+            limit={block.limit}
+            category={block.category}
+            showTotalCount={block.showTotalCount}
+          />
+        );
+      case 'category-matrix':
+        return (
+          <CategoryMatrixBlock
+            categories={categories}
+            title={block.title}
+            moreHref={block.moreHref}
+            moreLabel={block.moreLabel}
+            limit={block.limit}
+          />
+        );
+      case 'topics-card':
+        return (
+          <TopicsCardBlock
+            allTags={allTags}
+            title={block.title}
+            subtitle={block.subtitle}
+            limit={block.limit}
+            variant={block.variant}
+            showAllButton={block.showAllButton}
+          />
+        );
+      case 'tag-strip':
+        return (
+          <TagStripBlock
+            allTags={allTags}
+            limit={block.limit}
+            elevated={block.elevated}
+            ariaLabel={block.ariaLabel}
+          />
+        );
+      case 'minimal-footer':
+        return (
+          <MinimalFooterBlock
+            allTags={allTags}
+            tagLimit={block.tagLimit}
+            moreHref={block.moreHref}
+            moreLabel={block.moreLabel}
+          />
+        );
+      case 'wavy-divider':
+        return <DividerBlock tone={block.tone} />;
+    }
+  })}
+</div>
+
+<style>
+  .m3-home-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.85rem, 4.2vw, 2.85rem);
+  }
+
+  .m3-home-stack--narrow {
+    max-width: 780px;
+    margin-inline: auto;
+    gap: clamp(1.75rem, 4vw, 2.5rem);
+  }
+</style>

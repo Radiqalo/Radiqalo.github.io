@@ -1,0 +1,1514 @@
+---
+import MaterialIcon from './MaterialIcon.astro';
+import ShapeLoader from './ShapeLoader.astro';
+import { tt } from '@/i18n';
+---
+
+<dialog
+  id="m3-lightbox"
+  class="m3-lightbox"
+  aria-label={tt('lightbox.dialogAria')}
+  aria-modal="true"
+>
+  <div class="m3-lightbox__shell">
+    <header class="m3-lightbox__topbar">
+      <div class="m3-lightbox__meta">
+        <span class="m3-lightbox__badge m3-lightbox__count" id="m3-lightbox-count" hidden></span>
+        <span class="m3-lightbox__badge m3-lightbox__dims" id="m3-lightbox-dims" hidden></span>
+      </div>
+
+      <div class="m3-lightbox__toolbar" role="toolbar" aria-label={tt('lightbox.dialogAria')}>
+        <div class="m3-lightbox__group m3-connected-group">
+          <button
+            type="button"
+            class="m3-lightbox__btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+            id="m3-lightbox-zoom-out"
+            aria-label={tt('lightbox.zoomOut')}
+            title={tt('lightbox.zoomOut')}
+          >
+            <md-ripple></md-ripple>
+            <MaterialIcon name="zoom_out" size={18} />
+          </button>
+          <button
+            type="button"
+            class="m3-lightbox__zoom-pill m3-cg-item"
+            id="m3-lightbox-zoom-level"
+            aria-label={tt('lightbox.zoomReset')}
+            title={tt('lightbox.zoomReset')}
+          >
+            <md-ripple></md-ripple>
+            <span>100%</span>
+          </button>
+          <button
+            type="button"
+            class="m3-lightbox__btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+            id="m3-lightbox-zoom-in"
+            aria-label={tt('lightbox.zoomIn')}
+            title={tt('lightbox.zoomIn')}
+          >
+            <md-ripple></md-ripple>
+            <MaterialIcon name="zoom_in" size={18} />
+          </button>
+        </div>
+
+        <div class="m3-lightbox__group m3-lightbox__group--transform m3-connected-group">
+          <button
+            type="button"
+            class="m3-lightbox__btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+            id="m3-lightbox-rotate-ccw"
+            aria-label={tt('lightbox.rotateLeft')}
+            title={tt('lightbox.rotateLeft')}
+          >
+            <md-ripple></md-ripple>
+            <MaterialIcon name="rotate_left" size={18} />
+          </button>
+          <button
+            type="button"
+            class="m3-lightbox__btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+            id="m3-lightbox-rotate-cw"
+            aria-label={tt('lightbox.rotateRight')}
+            title={tt('lightbox.rotateRight')}
+          >
+            <md-ripple></md-ripple>
+            <MaterialIcon name="rotate_right" size={18} />
+          </button>
+          <button
+            type="button"
+            class="m3-lightbox__btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+            id="m3-lightbox-flip-h"
+            aria-label={tt('lightbox.flipH')}
+            title={tt('lightbox.flipH')}
+          >
+            <md-ripple></md-ripple>
+            <MaterialIcon name="flip" size={18} />
+          </button>
+          <button
+            type="button"
+            class="m3-lightbox__btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+            id="m3-lightbox-reset"
+            aria-label={tt('lightbox.zoomReset')}
+            title={tt('lightbox.zoomReset')}
+          >
+            <md-ripple></md-ripple>
+            <MaterialIcon name="restart_alt" size={18} />
+          </button>
+        </div>
+
+        <div class="m3-lightbox__group m3-connected-group">
+          <button
+            type="button"
+            class="m3-lightbox__btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+            id="m3-lightbox-original"
+            aria-label={tt('lightbox.openOriginal')}
+            title={tt('lightbox.openOriginal')}
+          >
+            <md-ripple></md-ripple>
+            <MaterialIcon name="open_in_new" size={18} />
+          </button>
+          <button
+            type="button"
+            class="m3-lightbox__btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+            id="m3-lightbox-download"
+            aria-label={tt('lightbox.download')}
+            title={tt('lightbox.download')}
+          >
+            <md-ripple></md-ripple>
+            <MaterialIcon name="download" size={18} />
+          </button>
+          <button
+            type="button"
+            class="m3-lightbox__btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+            id="m3-lightbox-fullscreen"
+            aria-label={tt('lightbox.fullscreen')}
+            title={tt('lightbox.fullscreen')}
+          >
+            <md-ripple></md-ripple>
+            <span class="m3-lightbox__fs-enter"><MaterialIcon name="fullscreen" size={18} /></span>
+            <span class="m3-lightbox__fs-exit"><MaterialIcon name="fullscreen_exit" size={18} /></span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="m3-lightbox__close m3-icon-btn"
+          id="m3-lightbox-close"
+          aria-label={tt('lightbox.close')}
+          title={tt('lightbox.close')}
+        >
+          <md-ripple></md-ripple>
+          <MaterialIcon name="close" size={20} />
+        </button>
+      </div>
+    </header>
+
+    <div class="m3-lightbox__viewport" id="m3-lightbox-viewport">
+      <button
+        type="button"
+        class="m3-lightbox__nav m3-lightbox__nav--prev m3-icon-btn"
+        id="m3-lightbox-prev"
+        aria-label={tt('lightbox.prev')}
+        title={tt('lightbox.prev')}
+        hidden
+      >
+        <md-ripple></md-ripple>
+        <MaterialIcon name="chevron_left" size={24} />
+      </button>
+
+      <div class="m3-lightbox__loader-wrap" id="m3-lightbox-loader" hidden>
+        <ShapeLoader size={40} tone="primary" contained label={tt('lightbox.loading')} />
+      </div>
+
+      <div class="m3-lightbox__error" id="m3-lightbox-error" hidden>
+        <MaterialIcon name="warning" size={22} />
+        <span>{tt('lightbox.loadError')}</span>
+      </div>
+
+      <div class="m3-lightbox__canvas" id="m3-lightbox-canvas">
+        <img id="m3-lightbox-img" class="m3-lightbox__img" src="" alt="" draggable="false" />
+      </div>
+
+      <button
+        type="button"
+        class="m3-lightbox__nav m3-lightbox__nav--next m3-icon-btn"
+        id="m3-lightbox-next"
+        aria-label={tt('lightbox.next')}
+        title={tt('lightbox.next')}
+        hidden
+      >
+        <md-ripple></md-ripple>
+        <MaterialIcon name="chevron_right" size={24} />
+      </button>
+    </div>
+
+    <footer class="m3-lightbox__bottom" id="m3-lightbox-bottom">
+      <div class="m3-lightbox__caption" id="m3-lightbox-caption" hidden></div>
+      <div
+        class="m3-lightbox__thumbs"
+        id="m3-lightbox-thumbs"
+        role="listbox"
+        aria-label={tt('lightbox.thumbsAria')}
+        hidden
+      ></div>
+    </footer>
+  </div>
+</dialog>
+
+<style>
+  .m3-lightbox {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-lightbox:not([open]) {
+    display: none;
+  }
+
+  .m3-lightbox::backdrop {
+    background-color: color-mix(in srgb, var(--md-sys-color-scrim) 82%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .m3-lightbox[open] .m3-lightbox__shell {
+    animation: m3-lightbox-in 240ms var(--md-sys-motion-emphasized-decel);
+  }
+
+  .m3-lightbox__shell {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: 100%;
+    height: 100%;
+    padding: clamp(0.65rem, 2vw, 1.15rem);
+    gap: 0.65rem;
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+
+  .m3-lightbox__topbar {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .m3-lightbox__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    pointer-events: auto;
+  }
+
+  .m3-lightbox__badge {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 0 0.85rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--md-sys-elevation-1);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .m3-lightbox__dims {
+    color: var(--md-sys-color-on-surface-variant);
+    font-weight: 600;
+  }
+
+  .m3-lightbox__toolbar {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+    padding: 0.25rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--md-sys-elevation-2);
+  }
+
+  .m3-lightbox__toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m3-lightbox__group {
+    --_cg-w: 34px;
+    --_cg-px: 10px;
+    --_cg-outer: var(--md-sys-shape-corner-pill-sm);
+    --_cg-inner: var(--md-sys-shape-corner-xs);
+    --_cg-gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .m3-lightbox__btn {
+    width: var(--_cg-w, 34px);
+    height: 34px;
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-lightbox__btn[data-active='true'],
+  .m3-lightbox__zoom-pill[data-active='true'] {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-lightbox__zoom-pill {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 54px;
+    height: 34px;
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .m3-lightbox__zoom-pill:hover {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-lightbox__close {
+    width: 34px;
+    height: 34px;
+    margin-left: 0.15rem;
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-lightbox__close:not(:disabled):hover {
+    background-color: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+  }
+
+  .m3-lightbox__fs-enter,
+  .m3-lightbox__fs-exit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .m3-lightbox__fs-exit {
+    display: none;
+  }
+
+  #m3-lightbox-fullscreen[data-active='true'] .m3-lightbox__fs-enter {
+    display: none;
+  }
+
+  #m3-lightbox-fullscreen[data-active='true'] .m3-lightbox__fs-exit {
+    display: inline-flex;
+  }
+
+  .m3-lightbox__viewport {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    touch-action: none;
+    pointer-events: auto;
+    user-select: none;
+  }
+
+  .m3-lightbox__canvas {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  .m3-lightbox__canvas.is-animated {
+    transition: transform 240ms var(--md-sys-motion-emphasized-decel);
+  }
+
+  .m3-lightbox__img {
+    display: block;
+    max-width: min(88vw, 1280px);
+    max-height: 76dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: var(--md-sys-shape-corner-lg);
+    box-shadow: var(--md-sys-elevation-3);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container) 35%, transparent);
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: opacity 160ms ease;
+  }
+
+  .m3-lightbox.is-fullscreen .m3-lightbox__img {
+    max-width: 96vw;
+    max-height: 86dvh;
+  }
+
+  .m3-lightbox__img.is-loading {
+    opacity: 0;
+  }
+
+  .m3-lightbox__viewport.is-zoomed .m3-lightbox__img {
+    cursor: grab;
+  }
+
+  .m3-lightbox__viewport.is-panning .m3-lightbox__img {
+    cursor: grabbing;
+  }
+
+  .m3-lightbox__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 86%, transparent);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--md-sys-elevation-2);
+  }
+
+  .m3-lightbox__nav:not(:disabled, .m3-cg-item):active {
+    transform: translateY(-50%) scale(0.92);
+  }
+
+  .m3-lightbox__nav--prev {
+    left: clamp(0.25rem, 1.5vw, 0.75rem);
+  }
+
+  .m3-lightbox__nav--next {
+    right: clamp(0.25rem, 1.5vw, 0.75rem);
+  }
+
+  .m3-lightbox__loader-wrap,
+  .m3-lightbox__error {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .m3-lightbox__error {
+    width: fit-content;
+    height: fit-content;
+    gap: 0.5rem;
+    padding: 0.75rem 1.15rem;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: var(--md-sys-elevation-2);
+  }
+
+  .m3-lightbox__bottom {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    pointer-events: none;
+  }
+
+  .m3-lightbox__bottom:empty {
+    display: none;
+  }
+
+  .m3-lightbox__caption {
+    pointer-events: auto;
+    max-width: min(72ch, 92vw);
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 88%, transparent);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--md-sys-elevation-1);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.85rem;
+    line-height: 1.45;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .m3-lightbox__thumbs {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: min(92vw, 760px);
+    padding: 0.35rem 0.45rem;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 86%, transparent);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--md-sys-elevation-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .m3-lightbox__thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m3-lightbox__thumbs :global(.m3-lightbox__thumb) {
+    position: relative;
+    flex-shrink: 0;
+    width: 52px;
+    height: 38px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--md-sys-shape-corner-sm);
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-highest);
+    opacity: 0.62;
+    cursor: pointer;
+    transition:
+      opacity 160ms ease,
+      border-color 160ms ease,
+      border-radius 220ms var(--md-sys-motion-spring-fast),
+      transform 220ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-lightbox__thumbs :global(.m3-lightbox__thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  .m3-lightbox__thumbs :global(.m3-lightbox__thumb:hover) {
+    opacity: 0.92;
+    transform: translateY(-1px);
+  }
+
+  .m3-lightbox__thumbs :global(.m3-lightbox__thumb[aria-selected='true']) {
+    opacity: 1;
+    border-color: var(--md-sys-color-primary);
+    border-radius: var(--md-sys-shape-corner-md);
+    transform: scale(1.06);
+  }
+
+  .m3-lightbox__nav[hidden],
+  .m3-lightbox__badge[hidden],
+  .m3-lightbox__caption[hidden],
+  .m3-lightbox__thumbs[hidden],
+  .m3-lightbox__loader-wrap[hidden],
+  .m3-lightbox__error[hidden] {
+    display: none;
+  }
+
+  @keyframes m3-lightbox-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .m3-lightbox__dims {
+      display: none;
+    }
+
+    .m3-lightbox__toolbar {
+      gap: 0.35rem;
+    }
+
+    .m3-lightbox__group {
+      --_cg-w: 32px;
+      --_cg-px: 8px;
+    }
+
+    .m3-lightbox__btn,
+    .m3-lightbox__zoom-pill,
+    .m3-lightbox__close,
+    .m3-lightbox__badge {
+      height: 32px;
+    }
+
+    .m3-lightbox__img {
+      max-width: 94vw;
+      max-height: 70dvh;
+      border-radius: var(--md-sys-shape-corner-md);
+    }
+
+    .m3-lightbox__nav {
+      width: 36px;
+      height: 36px;
+    }
+
+    .m3-lightbox__thumbs :global(.m3-lightbox__thumb) {
+      width: 44px;
+      height: 34px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-lightbox[open] .m3-lightbox__shell,
+    .m3-lightbox__canvas.is-animated,
+    .m3-lightbox__img,
+    .m3-lightbox__thumbs :global(.m3-lightbox__thumb) {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { tt } from '@/i18n';
+
+  interface LightboxItem {
+    src: string;
+    thumbSrc?: string;
+    alt: string;
+    caption: string;
+  }
+
+  const MIN_SCALE = 0.5;
+  const MAX_SCALE = 5;
+  const ZOOM_STEP = 1.28;
+  const DOUBLE_CLICK_SCALE = 2.25;
+
+  let lightboxAbort: AbortController | null = null;
+
+  function initImageLightbox() {
+    lightboxAbort?.abort();
+    lightboxAbort = new AbortController();
+    const { signal } = lightboxAbort;
+
+    const dialog = document.getElementById('m3-lightbox') as HTMLDialogElement | null;
+    const viewport = document.getElementById('m3-lightbox-viewport');
+    const canvas = document.getElementById('m3-lightbox-canvas');
+    const imgEl = document.getElementById('m3-lightbox-img') as HTMLImageElement | null;
+    const captionEl = document.getElementById('m3-lightbox-caption');
+    const countEl = document.getElementById('m3-lightbox-count');
+    const dimsEl = document.getElementById('m3-lightbox-dims');
+    const loaderEl = document.getElementById('m3-lightbox-loader');
+    const errorEl = document.getElementById('m3-lightbox-error');
+    const thumbsEl = document.getElementById('m3-lightbox-thumbs');
+    const prevBtn = document.getElementById('m3-lightbox-prev') as HTMLButtonElement | null;
+    const nextBtn = document.getElementById('m3-lightbox-next') as HTMLButtonElement | null;
+    const closeBtn = document.getElementById('m3-lightbox-close') as HTMLButtonElement | null;
+    const zoomOutBtn = document.getElementById('m3-lightbox-zoom-out') as HTMLButtonElement | null;
+    const zoomLevelBtn = document.getElementById('m3-lightbox-zoom-level') as HTMLButtonElement | null;
+    const zoomInBtn = document.getElementById('m3-lightbox-zoom-in') as HTMLButtonElement | null;
+    const rotateCcwBtn = document.getElementById('m3-lightbox-rotate-ccw') as HTMLButtonElement | null;
+    const rotateCwBtn = document.getElementById('m3-lightbox-rotate-cw') as HTMLButtonElement | null;
+    const flipHBtn = document.getElementById('m3-lightbox-flip-h') as HTMLButtonElement | null;
+    const resetBtn = document.getElementById('m3-lightbox-reset') as HTMLButtonElement | null;
+    const originalBtn = document.getElementById('m3-lightbox-original') as HTMLButtonElement | null;
+    const downloadBtn = document.getElementById('m3-lightbox-download') as HTMLButtonElement | null;
+    const fullscreenBtn = document.getElementById('m3-lightbox-fullscreen') as HTMLButtonElement | null;
+
+    if (!dialog || !viewport || !canvas || !imgEl) return;
+
+    let items: LightboxItem[] = [];
+    let currentIdx = 0;
+    let lastTriggerEl: HTMLElement | null = null;
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let rotation = 0;
+    let flipX = false;
+    let isPseudoFullscreen = false;
+    let loadToken = 0;
+    const createdBlobUrls: string[] = [];
+
+    const revokeCreatedBlobs = () => {
+      while (createdBlobUrls.length > 0) {
+        const url = createdBlobUrls.pop();
+        if (url) URL.revokeObjectURL(url);
+      }
+    };
+
+    const clampScale = (value: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
+
+    const clampPan = (nextX: number, nextY: number, targetScale = scale): [number, number] => {
+      if (targetScale <= 1) return [0, 0];
+      const baseW = imgEl.offsetWidth || imgEl.naturalWidth || 0;
+      const baseH = imgEl.offsetHeight || imgEl.naturalHeight || 0;
+      if (!baseW || !baseH) return [0, 0];
+
+      const isQuarterTurn = Math.abs(rotation) % 180 === 90;
+      const scaledW = (isQuarterTurn ? baseH : baseW) * targetScale;
+      const scaledH = (isQuarterTurn ? baseW : baseH) * targetScale;
+      const maxX = Math.max(0, (scaledW - Math.max(160, viewport.clientWidth - 48)) / 2);
+      const maxY = Math.max(0, (scaledH - Math.max(160, viewport.clientHeight - 48)) / 2);
+
+      return [
+        Math.max(-maxX, Math.min(maxX, nextX)),
+        Math.max(-maxY, Math.min(maxY, nextY)),
+      ];
+    };
+
+    const syncToolbarState = () => {
+      const pct = `${Math.round(scale * 100)}%`;
+      const zoomLabelSpan = zoomLevelBtn?.querySelector('span');
+      if (zoomLabelSpan) zoomLabelSpan.textContent = pct;
+      if (zoomOutBtn) zoomOutBtn.disabled = scale <= MIN_SCALE + 0.01;
+      if (zoomInBtn) zoomInBtn.disabled = scale >= MAX_SCALE - 0.01;
+      const isModified =
+        Math.abs(scale - 1) > 0.01 ||
+        Math.abs(panX) > 0.5 ||
+        Math.abs(panY) > 0.5 ||
+        rotation % 360 !== 0 ||
+        flipX;
+      if (resetBtn) resetBtn.disabled = !isModified;
+      if (zoomLevelBtn) {
+        if (Math.abs(scale - 1) > 0.01) zoomLevelBtn.dataset.active = 'true';
+        else zoomLevelBtn.removeAttribute('data-active');
+      }
+      if (flipHBtn) {
+        if (flipX) flipHBtn.dataset.active = 'true';
+        else flipHBtn.removeAttribute('data-active');
+      }
+      viewport.classList.toggle('is-zoomed', scale > 1.01);
+    };
+
+    const applyTransform = (animate = false, extraSwipeOffsetX = 0) => {
+      canvas.classList.toggle('is-animated', animate);
+      const [clampedX, clampedY] = clampPan(panX, panY, scale);
+      panX = clampedX;
+      panY = clampedY;
+      const tx = panX + extraSwipeOffsetX;
+      canvas.style.transform = `translate3d(${tx}px, ${panY}px, 0) scale(${scale}) rotate(${rotation}deg) scaleX(${flipX ? -1 : 1})`;
+      syncToolbarState();
+    };
+
+    const resetTransform = (animate = false) => {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      rotation = 0;
+      flipX = false;
+      applyTransform(animate);
+    };
+
+    const zoomAtPoint = (nextScaleValue: number, clientX?: number, clientY?: number, animate = false) => {
+      const prevScale = scale;
+      const targetScale = clampScale(nextScaleValue);
+      if (Math.abs(targetScale - prevScale) < 0.001) return;
+
+      if (targetScale <= 1) {
+        scale = targetScale;
+        panX = 0;
+        panY = 0;
+        applyTransform(animate);
+        return;
+      }
+
+      if (clientX !== undefined && clientY !== undefined) {
+        const rect = viewport.getBoundingClientRect();
+        const mx = clientX - (rect.left + rect.width / 2);
+        const my = clientY - (rect.top + rect.height / 2);
+        const ratio = targetScale / prevScale;
+        panX = mx - ratio * (mx - panX);
+        panY = my - ratio * (my - panY);
+      } else {
+        const ratio = targetScale / prevScale;
+        panX *= ratio;
+        panY *= ratio;
+      }
+
+      scale = targetScale;
+      applyTransform(animate);
+    };
+
+    const updateDimensionsBadge = (src: string) => {
+      if (!dimsEl) return;
+      const isSvg = src.startsWith('data:image/svg+xml') || /\.svg(?:$|[?#])/i.test(src);
+      const w = imgEl.naturalWidth;
+      const h = imgEl.naturalHeight;
+      if (w > 0 && h > 0) {
+        dimsEl.textContent = isSvg ? `${w} × ${h} · SVG` : `${w} × ${h}`;
+        dimsEl.hidden = false;
+      } else if (isSvg) {
+        dimsEl.textContent = 'SVG';
+        dimsEl.hidden = false;
+      } else {
+        dimsEl.hidden = true;
+      }
+    };
+
+    const preloadNeighbors = (idx: number) => {
+      if (items.length <= 1) return;
+      for (const delta of [-1, 1]) {
+        const neighbor = items[(idx + delta + items.length) % items.length];
+        if (!neighbor?.src || neighbor.src.startsWith('data:')) continue;
+        const pre = new Image();
+        pre.src = neighbor.src;
+      }
+    };
+
+    const syncActiveThumbnail = () => {
+      if (!thumbsEl) return;
+      const buttons = thumbsEl.querySelectorAll<HTMLButtonElement>('.m3-lightbox__thumb');
+      buttons.forEach((btn, idx) => {
+        const active = idx === currentIdx;
+        btn.setAttribute('aria-selected', String(active));
+        if (active) {
+          btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+        }
+      });
+    };
+
+    const renderThumbnails = () => {
+      if (!thumbsEl) return;
+      thumbsEl.innerHTML = '';
+      if (items.length <= 1) {
+        thumbsEl.hidden = true;
+        return;
+      }
+      thumbsEl.hidden = false;
+      const fragment = document.createDocumentFragment();
+      items.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'm3-lightbox__thumb';
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', String(idx === currentIdx));
+        btn.setAttribute(
+          'aria-label',
+          item.caption || item.alt || tt('lightbox.thumbItemAria', { index: idx + 1 })
+        );
+        const thumbImg = document.createElement('img');
+        thumbImg.src = item.thumbSrc || item.src;
+        thumbImg.alt = '';
+        thumbImg.loading = 'lazy';
+        thumbImg.decoding = 'async';
+        btn.appendChild(thumbImg);
+        btn.addEventListener('click', () => {
+          if (idx === currentIdx) return;
+          currentIdx = idx;
+          render();
+        });
+        fragment.appendChild(btn);
+      });
+      thumbsEl.appendChild(fragment);
+      syncActiveThumbnail();
+    };
+
+    const render = () => {
+      const item = items[currentIdx];
+      if (!item) return;
+
+      const token = ++loadToken;
+      resetTransform(false);
+
+      if (errorEl) errorEl.hidden = true;
+      if (dimsEl) dimsEl.hidden = true;
+
+      if (captionEl) {
+        const text = item.caption || item.alt;
+        captionEl.textContent = text;
+        captionEl.hidden = !text;
+      }
+      const hasMany = items.length > 1;
+      if (countEl) {
+        countEl.textContent = `${currentIdx + 1} / ${items.length}`;
+        countEl.hidden = !hasMany;
+      }
+      if (prevBtn) prevBtn.hidden = !hasMany;
+      if (nextBtn) nextBtn.hidden = !hasMany;
+
+      syncActiveThumbnail();
+
+      imgEl.onload = null;
+      imgEl.onerror = null;
+      imgEl.alt = item.alt;
+
+      let resolvedSrc = item.src;
+      if (!item.src.startsWith('data:') && !item.src.startsWith('blob:')) {
+        try {
+          resolvedSrc = new URL(item.src, window.location.href).href;
+        } catch {
+          resolvedSrc = item.src;
+        }
+      }
+
+      if (imgEl.getAttribute('src') !== item.src && imgEl.src !== resolvedSrc) {
+        imgEl.classList.add('is-loading');
+        if (loaderEl) loaderEl.hidden = false;
+        imgEl.onload = () => {
+          if (token !== loadToken) return;
+          imgEl.classList.remove('is-loading');
+          if (loaderEl) loaderEl.hidden = true;
+          updateDimensionsBadge(item.src);
+        };
+        imgEl.onerror = () => {
+          if (token !== loadToken) return;
+          imgEl.classList.remove('is-loading');
+          if (loaderEl) loaderEl.hidden = true;
+          if (errorEl) errorEl.hidden = false;
+        };
+        imgEl.src = item.src;
+      }
+
+      if (imgEl.complete) {
+        if (imgEl.naturalWidth > 0) {
+          imgEl.classList.remove('is-loading');
+          if (loaderEl) loaderEl.hidden = true;
+          updateDimensionsBadge(item.src);
+        } else if (imgEl.getAttribute('src')) {
+          imgEl.classList.remove('is-loading');
+          if (loaderEl) loaderEl.hidden = true;
+          if (errorEl) errorEl.hidden = false;
+        }
+      }
+
+      preloadNeighbors(currentIdx);
+    };
+
+    const openItems = (nextItems: LightboxItem[], startIdx = 0, triggerEl: HTMLElement | null = null) => {
+      if (nextItems.length === 0) return;
+      lastTriggerEl =
+        triggerEl ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+      items = nextItems;
+      currentIdx = Math.max(0, Math.min(nextItems.length - 1, startIdx));
+      renderThumbnails();
+      render();
+      if (!dialog.open) dialog.showModal();
+    };
+
+    const step = (delta: number) => {
+      if (items.length <= 1) return;
+      currentIdx = (currentIdx + delta + items.length) % items.length;
+      render();
+    };
+
+    const toOpenableUrl = (src: string): string => {
+      if (!src.startsWith('data:')) return src;
+      try {
+        const commaIdx = src.indexOf(',');
+        if (commaIdx === -1) return src;
+        const header = src.slice(5, commaIdx);
+        const data = src.slice(commaIdx + 1);
+        const mime = header.split(';')[0] || 'application/octet-stream';
+        let bytes: BlobPart;
+        if (header.includes(';base64')) {
+          const bin = atob(data);
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          bytes = arr;
+        } else {
+          bytes = decodeURIComponent(data);
+        }
+        const blobUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+        createdBlobUrls.push(blobUrl);
+        return blobUrl;
+      } catch {
+        return src;
+      }
+    };
+
+    const resolveDownloadName = (item: LightboxItem): string => {
+      if (!item.src.startsWith('data:')) {
+        try {
+          const pathname = new URL(item.src, window.location.href).pathname;
+          const base = pathname.split('/').pop();
+          if (base && /\.[a-z0-9]{2,5}$/i.test(base)) return decodeURIComponent(base);
+        } catch {
+          // fallback below
+        }
+      }
+      const mimeMatch = item.src.match(/^data:image\/([a-z0-9+.-]+)/i);
+      const ext = mimeMatch
+        ? mimeMatch[1].replace('+xml', '').replace('jpeg', 'jpg')
+        : 'png';
+      const label = (item.alt || item.caption || 'image')
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, '-')
+        .slice(0, 48);
+      return `${label || 'image'}.${ext}`;
+    };
+
+    const openOriginal = () => {
+      const item = items[currentIdx];
+      if (!item?.src) return;
+      window.open(toOpenableUrl(item.src), '_blank', 'noopener,noreferrer');
+    };
+
+    const downloadCurrent = async () => {
+      const item = items[currentIdx];
+      if (!item?.src) return;
+      const filename = resolveDownloadName(item);
+      if (item.src.startsWith('data:')) {
+        const a = document.createElement('a');
+        a.href = toOpenableUrl(item.src);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return;
+      }
+      try {
+        const resolved = new URL(item.src, window.location.href);
+        if (resolved.origin === window.location.origin) {
+          const a = document.createElement('a');
+          a.href = resolved.href;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          return;
+        }
+        const res = await fetch(resolved.href);
+        if (!res.ok) throw new Error('fetch failed');
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        createdBlobUrls.push(blobUrl);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch {
+        window.open(item.src, '_blank', 'noopener,noreferrer');
+      }
+    };
+
+    const syncFullscreenBtn = () => {
+      const isFs = Boolean(document.fullscreenElement) || isPseudoFullscreen;
+      dialog.classList.toggle('is-fullscreen', isFs);
+      if (!fullscreenBtn) return;
+      if (isFs) fullscreenBtn.dataset.active = 'true';
+      else fullscreenBtn.removeAttribute('data-active');
+      const label = tt(isFs ? 'lightbox.fullscreenExit' : 'lightbox.fullscreen');
+      fullscreenBtn.setAttribute('aria-label', label);
+      fullscreenBtn.title = label;
+    };
+
+    const toggleFullscreen = async () => {
+      const isCurrentlyFs = Boolean(document.fullscreenElement) || isPseudoFullscreen;
+      if (isCurrentlyFs) {
+        isPseudoFullscreen = false;
+        if (document.fullscreenElement) {
+          try {
+            await document.exitFullscreen();
+          } catch {
+            // ignore
+          }
+        }
+        syncFullscreenBtn();
+        return;
+      }
+
+      if (document.fullscreenEnabled && typeof document.documentElement.requestFullscreen === 'function') {
+        try {
+          await document.documentElement.requestFullscreen();
+          isPseudoFullscreen = false;
+          syncFullscreenBtn();
+          return;
+        } catch {
+          // fallback to expanded stage mode below
+        }
+      }
+
+      isPseudoFullscreen = true;
+      syncFullscreenBtn();
+    };
+
+    closeBtn?.addEventListener('click', () => dialog.close(), { signal });
+    prevBtn?.addEventListener('click', () => step(-1), { signal });
+    nextBtn?.addEventListener('click', () => step(1), { signal });
+    zoomInBtn?.addEventListener('click', () => zoomAtPoint(scale * ZOOM_STEP, undefined, undefined, true), { signal });
+    zoomOutBtn?.addEventListener('click', () => zoomAtPoint(scale / ZOOM_STEP, undefined, undefined, true), { signal });
+    zoomLevelBtn?.addEventListener('click', () => {
+      if (Math.abs(scale - 1) > 0.01) {
+        scale = 1;
+        panX = 0;
+        panY = 0;
+        applyTransform(true);
+      } else {
+        zoomAtPoint(DOUBLE_CLICK_SCALE, undefined, undefined, true);
+      }
+    }, { signal });
+    rotateCcwBtn?.addEventListener('click', () => {
+      rotation -= 90;
+      applyTransform(true);
+    }, { signal });
+    rotateCwBtn?.addEventListener('click', () => {
+      rotation += 90;
+      applyTransform(true);
+    }, { signal });
+    flipHBtn?.addEventListener('click', () => {
+      flipX = !flipX;
+      applyTransform(true);
+    }, { signal });
+    resetBtn?.addEventListener('click', () => resetTransform(true), { signal });
+    originalBtn?.addEventListener('click', openOriginal, { signal });
+    downloadBtn?.addEventListener('click', () => void downloadCurrent(), { signal });
+    fullscreenBtn?.addEventListener('click', () => void toggleFullscreen(), { signal });
+    document.addEventListener('fullscreenchange', syncFullscreenBtn, { signal });
+
+    // Unified viewport pointer gestures: pinch-zoom, drag-to-pan (when zoomed),
+    // horizontal swipe (when 1x), double-click/tap zoom, and backdrop tap-to-close.
+    const activePointers = new Map<number, { x: number; y: number }>();
+    let dragMode: 'none' | 'pan' | 'swipe' | 'pinch' = 'none';
+    let gestureStartX = 0;
+    let gestureStartY = 0;
+    let gestureStartTime = 0;
+    let panOriginX = 0;
+    let panOriginY = 0;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let lastTapAt = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    let lastWheelNavAt = 0;
+
+    const getPinchMetrics = () => {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return null;
+      const dx = pts[1].x - pts[0].x;
+      const dy = pts[1].y - pts[0].y;
+      return {
+        dist: Math.hypot(dx, dy),
+        midX: (pts[0].x + pts[1].x) / 2,
+        midY: (pts[0].y + pts[1].y) / 2,
+      };
+    };
+
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        if (!dialog.open) return;
+        const absX = Math.abs(e.deltaX);
+        const absY = Math.abs(e.deltaY);
+        if (!e.ctrlKey && scale <= 1.02 && items.length > 1 && absX > absY * 1.15 && absX >= 18) {
+          e.preventDefault();
+          const now = performance.now();
+          if (now - lastWheelNavAt < 420) return;
+          lastWheelNavAt = now;
+          step(e.deltaX > 0 ? 1 : -1);
+          return;
+        }
+        e.preventDefault();
+        const intensity = e.ctrlKey ? 0.01 : 0.0022;
+        const factor = Math.exp(-e.deltaY * intensity);
+        zoomAtPoint(scale * factor, e.clientX, e.clientY, false);
+      },
+      { passive: false, signal }
+    );
+
+    viewport.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!dialog.open) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('.m3-lightbox__nav, .m3-lightbox__error')) return;
+
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          const metrics = getPinchMetrics();
+          if (metrics && metrics.dist > 0) {
+            dragMode = 'pinch';
+            pinchStartDist = metrics.dist;
+            pinchStartScale = scale;
+            viewport.classList.remove('is-panning');
+          }
+          return;
+        }
+
+        if (activePointers.size === 1) {
+          dragMode = 'none';
+          gestureStartX = e.clientX;
+          gestureStartY = e.clientY;
+          gestureStartTime = performance.now();
+          panOriginX = panX;
+          panOriginY = panY;
+        }
+      },
+      { signal }
+    );
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!dialog.open || !activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (dragMode === 'pinch' && activePointers.size >= 2) {
+          const metrics = getPinchMetrics();
+          if (metrics && pinchStartDist > 0) {
+            zoomAtPoint(pinchStartScale * (metrics.dist / pinchStartDist), metrics.midX, metrics.midY, false);
+          }
+          return;
+        }
+
+        if (activePointers.size !== 1) return;
+        const dx = e.clientX - gestureStartX;
+        const dy = e.clientY - gestureStartY;
+
+        if (dragMode === 'none') {
+          if (scale > 1.01) {
+            if (Math.hypot(dx, dy) > 4) {
+              dragMode = 'pan';
+              viewport.classList.add('is-panning');
+            }
+          } else if (items.length > 1 && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            dragMode = 'swipe';
+          }
+        }
+
+        if (dragMode === 'pan') {
+          panX = panOriginX + dx;
+          panY = panOriginY + dy;
+          applyTransform(false);
+        } else if (dragMode === 'swipe') {
+          applyTransform(false, dx * 0.42);
+        }
+      },
+      { passive: true, signal }
+    );
+
+    const handlePointerUp = (e: PointerEvent, cancelled: boolean) => {
+      if (!activePointers.has(e.pointerId)) return;
+      const dx = e.clientX - gestureStartX;
+      const dy = e.clientY - gestureStartY;
+      const dt = performance.now() - gestureStartTime;
+      const prevMode = dragMode;
+
+      activePointers.delete(e.pointerId);
+      viewport.classList.remove('is-panning');
+
+      if (activePointers.size === 1 && prevMode === 'pinch') {
+        const remaining = Array.from(activePointers.values())[0];
+        dragMode = 'none';
+        if (remaining) {
+          gestureStartX = remaining.x;
+          gestureStartY = remaining.y;
+          panOriginX = panX;
+          panOriginY = panY;
+        }
+        return;
+      }
+
+      if (activePointers.size > 0) return;
+      dragMode = 'none';
+
+      if (cancelled) {
+        if (prevMode === 'swipe') applyTransform(true, 0);
+        return;
+      }
+
+      if (prevMode === 'swipe') {
+        if (dt < 900 && Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          step(dx < 0 ? 1 : -1);
+        } else {
+          applyTransform(true, 0);
+        }
+        return;
+      }
+
+      if (prevMode === 'none' && Math.hypot(dx, dy) < 8) {
+        const target = e.target as HTMLElement | null;
+        if (target === viewport || target === canvas) {
+          dialog.close();
+          return;
+        }
+        if (target === imgEl && e.pointerType !== 'mouse') {
+          const now = performance.now();
+          if (now - lastTapAt < 280 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 28) {
+            lastTapAt = 0;
+            if (Math.abs(scale - 1) > 0.08) {
+              resetTransform(true);
+            } else {
+              zoomAtPoint(DOUBLE_CLICK_SCALE, e.clientX, e.clientY, true);
+            }
+          } else {
+            lastTapAt = now;
+            lastTapX = e.clientX;
+            lastTapY = e.clientY;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('pointerup', (e) => handlePointerUp(e, false), { signal });
+    window.addEventListener('pointercancel', (e) => handlePointerUp(e, true), { signal });
+
+    imgEl.addEventListener(
+      'dblclick',
+      (e) => {
+        if (!dialog.open) return;
+        e.preventDefault();
+        if (Math.abs(scale - 1) > 0.08) {
+          scale = 1;
+          panX = 0;
+          panY = 0;
+          applyTransform(true);
+        } else {
+          zoomAtPoint(DOUBLE_CLICK_SCALE, e.clientX, e.clientY, true);
+        }
+      },
+      { signal }
+    );
+
+    dialog.addEventListener(
+      'click',
+      (e) => {
+        if (e.target === dialog) dialog.close();
+      },
+      { signal }
+    );
+
+    dialog.addEventListener(
+      'close',
+      () => {
+        activePointers.clear();
+        dragMode = 'none';
+        loadToken++;
+        imgEl.onload = null;
+        imgEl.onerror = null;
+        imgEl.classList.remove('is-loading');
+        imgEl.removeAttribute('src');
+        imgEl.alt = '';
+        if (loaderEl) loaderEl.hidden = true;
+        if (errorEl) errorEl.hidden = true;
+        viewport.classList.remove('is-panning', 'is-zoomed');
+        isPseudoFullscreen = false;
+        if (document.fullscreenElement) {
+          void document.exitFullscreen().catch(() => {});
+        }
+        syncFullscreenBtn();
+        revokeCreatedBlobs();
+        if (lastTriggerEl && lastTriggerEl.isConnected) {
+          lastTriggerEl.focus({ preventScroll: true });
+        }
+        lastTriggerEl = null;
+      },
+      { signal }
+    );
+
+    dialog.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          step(-1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          step(1);
+        } else if (e.key === 'Home' && items.length > 1) {
+          e.preventDefault();
+          currentIdx = 0;
+          render();
+        } else if (e.key === 'End' && items.length > 1) {
+          e.preventDefault();
+          currentIdx = items.length - 1;
+          render();
+        } else if (e.key === '+' || e.key === '=') {
+          e.preventDefault();
+          zoomAtPoint(scale * ZOOM_STEP, undefined, undefined, true);
+        } else if (e.key === '-' || e.key === '_') {
+          e.preventDefault();
+          zoomAtPoint(scale / ZOOM_STEP, undefined, undefined, true);
+        } else if (e.key === '0') {
+          e.preventDefault();
+          resetTransform(true);
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          rotation += e.shiftKey ? -90 : 90;
+          applyTransform(true);
+        } else if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          flipX = !flipX;
+          applyTransform(true);
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          void toggleFullscreen();
+        } else if (e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          void downloadCurrent();
+        }
+      },
+      { signal }
+    );
+
+    // Wrap Markdown / MDX inline images into accessible lightbox trigger buttons
+    document
+      .querySelectorAll<HTMLImageElement>('.m3-prose img:not([data-no-lightbox])')
+      .forEach((image) => {
+        if (image.closest('a, button, [data-mermaid]')) return;
+        const media = image.closest('picture') ?? image;
+        const figCaption = image.closest('figure')?.querySelector('figcaption')?.textContent?.trim();
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'm3-prose-image-zoom';
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.dataset.lightboxSrc = image.currentSrc || image.getAttribute('src') || image.src || '';
+        button.dataset.lightboxAlt = image.alt || '';
+        button.dataset.lightboxCaption = figCaption || image.title || image.alt || '';
+        button.setAttribute(
+          'aria-label',
+          image.alt
+            ? tt('lightbox.zoomImageNamed', { description: image.alt })
+            : tt('lightbox.zoomImage')
+        );
+        media.replaceWith(button);
+        button.appendChild(media);
+      });
+
+    const extractItem = (el: HTMLElement): LightboxItem | null => {
+      const innerImg = el.querySelector<HTMLImageElement>('img');
+      const liveSrc = innerImg ? innerImg.currentSrc || innerImg.src : '';
+      const rawSrc = el.dataset.lightboxSrc || liveSrc;
+      if (!rawSrc) return null;
+      return {
+        src: rawSrc,
+        thumbSrc: liveSrc || rawSrc,
+        alt: el.dataset.lightboxAlt || innerImg?.alt || '',
+        caption: el.dataset.lightboxCaption || '',
+      };
+    };
+
+    document.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as HTMLElement | null;
+        if (!target || dialog.contains(target)) return;
+
+        const trigger = target.closest<HTMLElement>('[data-lightbox-src], .m3-prose-image-zoom');
+        if (!trigger) return;
+
+        const clickedItem = extractItem(trigger);
+        if (!clickedItem) return;
+        e.preventDefault();
+
+        if (trigger.hasAttribute('data-mermaid')) {
+          openItems([clickedItem], 0, trigger);
+          return;
+        }
+
+        const explicitGroup = trigger.closest<HTMLElement>('[data-lightbox-group]');
+        if (explicitGroup) {
+          const groupTriggers = Array.from(
+            explicitGroup.querySelectorAll<HTMLElement>('[data-lightbox-src]:not([data-mermaid])')
+          );
+          const groupItems = groupTriggers
+            .map(extractItem)
+            .filter((item): item is LightboxItem => item !== null);
+          const idx = Math.max(0, groupTriggers.indexOf(trigger));
+          openItems(groupItems, idx, trigger);
+          return;
+        }
+
+        const articleScope = trigger.closest<HTMLElement>('.m3-article, .m3-prose');
+        if (articleScope) {
+          const scopeTriggers = Array.from(
+            articleScope.querySelectorAll<HTMLElement>(
+              '[data-lightbox-src]:not([data-mermaid]), .m3-prose-image-zoom'
+            )
+          ).filter((el) => !el.closest('[data-lightbox-group]'));
+          const scopeItems = scopeTriggers
+            .map(extractItem)
+            .filter((item): item is LightboxItem => item !== null);
+          const idx = Math.max(0, scopeTriggers.indexOf(trigger));
+          openItems(scopeItems, idx, trigger);
+          return;
+        }
+
+        openItems([clickedItem], 0, trigger);
+      },
+      { signal }
+    );
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        if (dialog.open) dialog.close();
+        revokeCreatedBlobs();
+      },
+      { signal }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initImageLightbox);
+</script>

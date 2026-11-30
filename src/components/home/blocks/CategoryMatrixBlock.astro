@@ -1,0 +1,109 @@
+---
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import type { CategoryMatrixBlockConfig } from '../types';
+
+interface Props extends Omit<CategoryMatrixBlockConfig, 'type'> {
+  categories: { category: string; count: number }[];
+}
+
+const {
+  categories,
+  title = '专栏概览',
+  moreHref = '/archive',
+  moreLabel = '时间线',
+  limit,
+} = Astro.props;
+
+const items = typeof limit === 'number' ? categories.slice(0, limit) : categories;
+---
+
+{items.length > 0 && (
+  <section class="m3-grid-cats" aria-label={title}>
+    <SectionHeader title={title} moreHref={moreHref} moreLabel={moreLabel} />
+    <div class="m3-grid-cats__list">
+      {items.map(({ category, count }) => (
+        <a href={`/blog?category=${encodeURIComponent(category)}`} class="m3-grid-cat-card">
+          <md-elevation></md-elevation>
+          <md-ripple></md-ripple>
+          <div class="m3-grid-cat-card__top">
+            <span class="m3-grid-cat-card__count">{count} 篇</span>
+            <MaterialIcon name="arrow_outward" size={18} class="m3-grid-cat-card__arrow" />
+          </div>
+          <div class="m3-title-lg m3-grid-cat-card__name">{category}</div>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .m3-grid-cats__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .m3-grid-cat-card {
+    position: relative;
+    --md-elevation-level: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    transition:
+      background-color 180ms ease,
+      border-radius 240ms var(--md-sys-motion-emphasized),
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-grid-cat-card md-elevation {
+    transition-duration: 220ms;
+    transition-timing-function: var(--md-sys-motion-emphasized);
+  }
+
+  .m3-grid-cat-card:hover {
+    --md-elevation-level: 2;
+    background-color: var(--md-sys-color-surface-container-high);
+    border-radius: var(--md-sys-shape-corner-lg);
+  }
+
+  .m3-grid-cat-card:active {
+    transform: scale(0.988);
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-grid-cat-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-grid-cat-card:hover .m3-grid-cat-card__top {
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-grid-cat-card__count {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m3-grid-cat-card__arrow {
+    transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-grid-cat-card:hover .m3-grid-cat-card__arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .m3-grid-cat-card__name {
+    font-weight: 800;
+  }
+</style>

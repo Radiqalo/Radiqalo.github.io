@@ -1,0 +1,23 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label = '操作步骤' } = Astro.props;
+---
+
+<ol class="m3-steps" aria-label={label}>
+  <slot />
+</ol>
+
+<style>
+  .m3-steps {
+    counter-reset: m3-step;
+    list-style: none;
+    margin: 1.75rem 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+</style>

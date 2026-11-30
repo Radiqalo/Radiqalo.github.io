@@ -1,0 +1,33 @@
+# Build outputs
+dist/
+.output/
+
+# Generated types & Astro cache
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# Local unreferenced high-res source asset (WebP variants are committed)
+src/assets/bloom-meadow.jpg

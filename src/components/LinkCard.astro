@@ -1,0 +1,209 @@
+---
+import ExpressiveShape from './ExpressiveShape.astro';
+import MaterialIcon, { type MaterialIconName } from './MaterialIcon.astro';
+import type { ExpressiveShapeInput } from '@/utils/morph';
+
+interface Props {
+  title: string;
+  href: string;
+  description?: string;
+  badge?: string;
+  shape?: ExpressiveShapeInput;
+  icon?: MaterialIconName;
+  tone?: 'primary' | 'secondary' | 'tertiary';
+}
+
+const {
+  title,
+  href,
+  description,
+  badge,
+  shape = 'gem',
+  icon,
+  tone = 'primary',
+} = Astro.props;
+
+const isExternal = href.startsWith('http://') || href.startsWith('https://');
+let resolvedBadge = badge;
+if (!resolvedBadge && isExternal) {
+  try {
+    resolvedBadge = new URL(href).hostname.replace(/^www\./, '');
+  } catch {
+    resolvedBadge = undefined;
+  }
+}
+const fallbackIcon: MaterialIconName = isExternal ? 'open_in_new' : 'bookmark';
+---
+
+<a
+  href={href}
+  class:list={['m3-link-card', 'm3-grouped-item', `m3-link-card--${tone}`]}
+  target={isExternal ? '_blank' : undefined}
+  rel={isExternal ? 'noopener noreferrer' : undefined}
+  data-morph-trigger
+>
+  <md-elevation></md-elevation>
+  <md-ripple></md-ripple>
+  <div class="m3-link-card__shape">
+    <ExpressiveShape shape={shape} morphTo="auto" tone={tone} size={44}>
+      <MaterialIcon name={icon ?? fallbackIcon} size={18} />
+    </ExpressiveShape>
+  </div>
+  <div class="m3-link-card__body">
+    <div class="m3-link-card__title-row">
+      <span class="m3-link-card__title">{title}</span>
+      {resolvedBadge && <span class="m3-link-card__badge">{resolvedBadge}</span>}
+    </div>
+    {description && <p class="m3-link-card__desc">{description}</p>}
+  </div>
+  <span class="m3-link-card__arrow" aria-hidden="true">
+    <MaterialIcon name={isExternal ? 'open_in_new' : 'arrow_forward'} size={18} />
+  </span>
+</a>
+
+<style>
+  .m3-link-card {
+    position: relative;
+    overflow: hidden;
+    --md-elevation-level: 0;
+    --m3-lc-accent: var(--md-sys-color-primary);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.25rem 0;
+    padding: 1rem 1.2rem;
+    border-radius: var(--m3-group-radius, var(--md-sys-shape-group-outer));
+    background-color: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+    text-decoration: none;
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      border-radius 220ms var(--md-sys-motion-emphasized),
+      background-color 200ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-link-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: var(--md-sys-color-on-surface);
+    opacity: 0;
+    transition: opacity 200ms var(--md-sys-motion-emphasized);
+  }
+
+  :global(.m3-grouped-list) > .m3-link-card {
+    margin: 0;
+  }
+
+  :global(:not(.m3-grouped-list)) > .m3-link-card:has(+ .m3-link-card) {
+    margin-bottom: 0;
+  }
+
+  :global(:not(.m3-grouped-list)) > .m3-link-card + .m3-link-card {
+    margin-top: var(--md-sys-shape-group-gap);
+  }
+
+  .m3-link-card--secondary {
+    --m3-lc-accent: var(--md-sys-color-secondary);
+  }
+
+  .m3-link-card--tertiary {
+    --m3-lc-accent: var(--md-sys-color-tertiary);
+  }
+
+  .m3-link-card md-elevation {
+    transition-duration: 220ms;
+    transition-timing-function: var(--md-sys-motion-emphasized);
+  }
+
+  .m3-link-card:hover {
+    --md-elevation-level: 2;
+    border-radius: var(--m3-group-radius, var(--md-sys-shape-corner-lg));
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .m3-link-card:hover::before {
+    opacity: var(--md-sys-state-hover-opacity, 0.08);
+  }
+
+  .m3-link-card:active {
+    transform: scale(0.988);
+    border-radius: var(--m3-group-radius, var(--md-sys-shape-corner-md));
+  }
+
+  .m3-link-card:hover :global(.m3e-shape__svg) {
+    transform: rotate(16deg) scale(1.08);
+  }
+
+  .m3-link-card__shape {
+    flex-shrink: 0;
+  }
+
+  .m3-link-card__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .m3-link-card__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .m3-link-card__title {
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1.35;
+    transition: color 180ms ease;
+  }
+
+  .m3-link-card:hover .m3-link-card__title {
+    color: var(--m3-lc-accent);
+  }
+
+  .m3-link-card__badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.16rem 0.58rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-link-card__desc {
+    margin: 0;
+    font-size: 0.87rem;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .m3-link-card__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--md-sys-shape-corner-lg);
+    color: var(--md-sys-color-on-surface-variant);
+    flex-shrink: 0;
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      color 180ms ease;
+  }
+
+  .m3-link-card:hover .m3-link-card__arrow {
+    transform: translateX(3px);
+    color: var(--m3-lc-accent);
+  }
+</style>

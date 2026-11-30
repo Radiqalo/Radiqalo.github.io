@@ -1,0 +1,136 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import FilterChipBar from '@/components/FilterChipBar.astro';
+import FriendCard from '@/components/friends/FriendCard.astro';
+import FriendExchangeCard from '@/components/friends/FriendExchangeCard.astro';
+import { FRIEND_LINKS, FRIEND_GROUPS } from '@/data/friends';
+import { getLocale, tt } from '@/i18n';
+
+const isEn = getLocale() === 'en';
+const totalCount = FRIEND_LINKS.length;
+const groupMetaMap = new Map(FRIEND_GROUPS.map((g) => [g.id, g]));
+const filterOptions = FRIEND_GROUPS.map((group) => ({
+  value: group.id,
+  label: `${tt(group.labelKey)} (${FRIEND_LINKS.filter((item) => item.group === group.id).length})`,
+}));
+---
+
+<BaseLayout title={tt('friends.title')} description={tt('friends.description')}>
+  <div class="m3-container">
+    <PageHeader
+      kicker={tt('friends.kicker', { count: totalCount })}
+      title={tt('friends.heading')}
+    >
+      <FilterChipBar
+        ariaLabel={tt('friends.filterAria')}
+        allLabel={tt('friends.filterAll', { count: totalCount })}
+        options={filterOptions}
+      />
+    </PageHeader>
+
+    <section class="m3-friends-section" aria-label={tt('friends.heading')}>
+      <ul
+        class="m3-friends-grid m3-list-reset"
+        id="m3-friends-grid"
+        hidden={totalCount === 0}
+      >
+        {FRIEND_LINKS.map((item) => {
+          const groupMeta = groupMetaMap.get(item.group);
+          const tone = item.tone ?? groupMeta?.tone ?? 'primary';
+          const description = isEn ? (item.descriptionEn ?? item.description) : item.description;
+
+          return (
+            <li class="m3-friends-grid__item" data-group={item.group}>
+              <FriendCard
+                item={item}
+                tone={tone}
+                groupLabel={groupMeta ? tt(groupMeta.labelKey) : undefined}
+                description={description}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      <div
+        class="m3-friends-empty"
+        id="m3-friends-empty"
+        role="status"
+        aria-live="polite"
+        hidden={totalCount > 0}
+      >
+        {tt('friends.empty')}
+      </div>
+    </section>
+
+    <FriendExchangeCard />
+  </div>
+</BaseLayout>
+
+<style>
+  .m3-friends-section {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .m3-friends-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .m3-friends-grid[hidden],
+  .m3-friends-empty[hidden],
+  .m3-friends-grid__item[hidden] {
+    display: none;
+  }
+
+  .m3-friends-empty {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 720px) {
+    .m3-friends-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { initFilterChips } from '@/utils/filterChips';
+
+  let friendsAbort: AbortController | null = null;
+
+  function initFriendsFilter() {
+    friendsAbort?.abort();
+    friendsAbort = new AbortController();
+    const { signal } = friendsAbort;
+
+    const filterController = initFilterChips({
+      chipSelector: '[data-filter-value]',
+      chipDatasetKey: 'filterValue',
+      itemSelector: '#m3-friends-grid > li',
+      itemDatasetKey: 'group',
+      urlParam: 'group',
+      hideMode: 'hidden',
+      emptySelector: '#m3-friends-empty',
+      listSelector: '#m3-friends-grid',
+      signal,
+    });
+
+    window.addEventListener(
+      'popstate',
+      () => {
+        const group = new URLSearchParams(window.location.search).get('group') ?? 'all';
+        filterController.applyFilter(group, false);
+      },
+      { signal }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initFriendsFilter);
+</script>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import PostList from '@/components/PostList.astro';
+import { tt } from '@/i18n';
+import { getPublishedPosts, getAllTags, type BlogPost } from '@/utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const tags = getAllTags(posts);
+  return tags.map(({ tag }) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts.filter((p) => p.data.tags.includes(tag)),
+    },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: BlogPost[];
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<BaseLayout title={`#${tag}`} description={tt('tags.tagDesc', { tag })}>
+  <div class="m3-container">
+    <PageHeader
+      backHref="/tags"
+      backLabel={tt('tags.backAll')}
+      kicker={tt('tags.tagCount', { count: posts.length })}
+      title={`#${tag}`}
+    />
+
+    <PostList posts={posts} />
+  </div>
+</BaseLayout>

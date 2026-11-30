@@ -1,0 +1,149 @@
+---
+import { SITE, getDefaultBrandMark } from '@/data/site';
+import { tt } from '@/i18n';
+import { resolveAssetSrc } from '@/utils/assets';
+import ExpressiveShape from './ExpressiveShape.astro';
+import MaterialIcon from './MaterialIcon.astro';
+
+const brandLogoSrc = resolveAssetSrc(SITE.brand.logoSrc);
+const footerMark = SITE.brand.footerMark ?? SITE.brand.mark ?? getDefaultBrandMark(SITE.title);
+const copyrightText = SITE.footer.copyright ?? `© ${new Date().getFullYear()} ${SITE.author.name}`;
+const poweredByText = SITE.footer.poweredBy === false ? undefined : SITE.footer.poweredBy;
+---
+
+<footer class="m3-footer-wrap" transition:persist="m3-footer">
+  <div class="m3-footer">
+    <div class="m3-footer__identity">
+      <a href="/" class="m3-footer__brand">
+        {brandLogoSrc ? (
+          <img src={brandLogoSrc} alt="" width="28" height="28" class="m3-footer__logo" decoding="async" />
+        ) : (
+          <ExpressiveShape shape={SITE.brand.footerShape} tone="tertiary" size={28}>
+            <span class="m3-footer__mark">{footerMark}</span>
+          </ExpressiveShape>
+        )}
+        <span class="m3-footer__title">{SITE.title}</span>
+      </a>
+      <span class="m3-footer__dot" aria-hidden="true">·</span>
+      <span class="m3-footer__copy">
+        {copyrightText}{poweredByText ? ` · ${poweredByText}` : ''}
+      </span>
+    </div>
+
+    {SITE.footer.showRss && (
+      <a href="/rss.xml" class="m3-footer__rss" data-astro-reload>
+        <MaterialIcon name="rss_feed" size={16} />
+        <span>{tt('footer.rss')}</span>
+      </a>
+    )}
+  </div>
+</footer>
+
+<style>
+  .m3-footer-wrap {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .m3-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding: 0.95rem 1.25rem;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-footer__identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    min-width: 0;
+  }
+
+  .m3-footer__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--md-sys-color-on-surface);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .m3-footer__mark {
+    font-size: 0.66rem;
+    font-weight: 800;
+  }
+
+  .m3-footer__logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 0;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .m3-footer__title {
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+  }
+
+  .m3-footer__dot {
+    opacity: 0.45;
+    user-select: none;
+  }
+
+  .m3-footer__copy {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+
+  .m3-footer__rss {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 150ms ease;
+  }
+
+  .m3-footer__rss:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  @media (max-width: 960px) {
+    .m3-footer-wrap {
+      margin-top: 0.5rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .m3-footer {
+      padding: 0.95rem 1rem;
+    }
+
+    .m3-footer__dot {
+      display: none;
+    }
+
+    .m3-footer__identity {
+      gap: 0.35rem 0.65rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-footer__rss {
+      transition: none;
+    }
+  }
+</style>

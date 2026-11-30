@@ -1,0 +1,215 @@
+---
+import Avatar from '@/components/Avatar.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import type { EditorialMastheadBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { SITE } from '@/data/site';
+
+interface Props extends Omit<EditorialMastheadBlockConfig, 'type'> {
+  posts: BlogPost[];
+  categories: { category: string; count: number }[];
+}
+
+const {
+  posts,
+  categories,
+  showCategories = true,
+} = Astro.props;
+
+const avatarAlt = SITE.author.avatarAlt || SITE.author.name;
+---
+
+<header class="m3-editorial__masthead">
+  <div class="m3-editorial__mast-top">
+    <div class="m3-editorial__issue">
+      <MaterialIcon name="auto_stories" size={16} />
+      <span>{posts.length} 篇文章 / {categories.length} 个专栏</span>
+    </div>
+    <div class="m3-editorial__author-pill">
+      <Avatar
+        src={SITE.author.avatarSrc}
+        alt={avatarAlt}
+        size={26}
+        radius="50%"
+        shape={SITE.author.avatarShape}
+        tone="tertiary"
+        iconSize={14}
+      />
+      <span>{SITE.author.name}</span>
+      {SITE.author.role && <span class="m3-editorial__role">{SITE.author.role}</span>}
+    </div>
+  </div>
+
+  <div class="m3-editorial__mast-main">
+    <div>
+      <h1 class="m3-display-lg m3-editorial__title">
+        设计系统、排版美学与<span class="m3-editorial__accent">前端工程</span>手记
+      </h1>
+      <p class="m3-editorial__lead">{SITE.description}</p>
+    </div>
+    <div class="m3-editorial__mast-actions">
+      <md-filled-button href="/blog">
+        <MaterialIcon name="article" size={18} slot="icon" />
+        全部文章
+      </md-filled-button>
+      <md-outlined-button href="/archive">
+        <MaterialIcon name="history" size={18} slot="icon" />
+        时间线
+      </md-outlined-button>
+    </div>
+  </div>
+
+  {showCategories && categories.length > 0 && (
+    <nav class="m3-editorial__cats" aria-label="按专栏筛选">
+      <a href="/blog" class="m3-editorial__cat is-all">
+        <md-ripple></md-ripple>
+        <span>全部</span>
+        <span class="m3-editorial__cat-count">{posts.length}</span>
+      </a>
+      {categories.map(({ category, count }) => (
+        <a href={`/blog?category=${encodeURIComponent(category)}`} class="m3-editorial__cat">
+          <md-ripple></md-ripple>
+          <span>{category}</span>
+          <span class="m3-editorial__cat-count">{count}</span>
+        </a>
+      ))}
+    </nav>
+  )}
+</header>
+
+<style>
+  .m3-editorial__masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .m3-editorial__mast-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .m3-editorial__issue {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-editorial__author-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    max-width: 100%;
+    padding: 0.28rem 0.75rem 0.28rem 0.35rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .m3-editorial__sep,
+  .m3-editorial__role {
+    color: var(--md-sys-color-on-surface-variant);
+    font-weight: 500;
+  }
+
+  .m3-editorial__mast-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+  }
+
+  .m3-editorial__mast-main > div {
+    min-width: 0;
+  }
+
+  .m3-editorial__title {
+    margin: 0 0 0.65rem;
+    max-width: 18ch;
+  }
+
+  @media (max-width: 640px) {
+    .m3-editorial__title {
+      max-width: none;
+    }
+  }
+
+  .m3-editorial__accent {
+    color: var(--md-sys-color-primary);
+    font-weight: 850;
+    font-variation-settings: 'wght' 850, 'opsz' 96;
+  }
+
+  .m3-editorial__lead {
+    margin: 0;
+    max-width: 56ch;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 1.02rem;
+  }
+
+  .m3-editorial__mast-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .m3-editorial__cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .m3-editorial__cat {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--md-sys-shape-corner-pill-sm);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      border-radius 240ms var(--md-sys-motion-emphasized),
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-editorial__cat.is-all {
+    background-color: var(--md-sys-color-primary-container);
+    border-color: transparent;
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-editorial__cat:hover {
+    border-radius: var(--md-sys-shape-corner-md);
+    background-color: var(--md-sys-color-secondary-container);
+    border-color: transparent;
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-editorial__cat-count {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.74rem;
+    opacity: 0.75;
+  }
+</style>

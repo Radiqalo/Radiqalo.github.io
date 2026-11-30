@@ -1,0 +1,87 @@
+---
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  type?: 'note' | 'tip' | 'warning' | 'expressive';
+  title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+
+const defaults = {
+  note: { label: 'Note', icon: 'info' },
+  tip: { label: 'Tip', icon: 'lightbulb' },
+  warning: { label: 'Caution', icon: 'warning' },
+  expressive: { label: 'M3 Expressive', icon: 'palette' },
+} as const;
+
+const heading = title ?? defaults[type].label;
+---
+
+<aside class:list={['m3-callout', `m3-callout--${type}`]}>
+  <div class="m3-callout__header">
+    <span class="m3-callout__badge" aria-hidden="true">
+      <MaterialIcon name={defaults[type].icon} size={18} />
+    </span>
+    <span class="m3-callout__title">{heading}</span>
+  </div>
+  <div class="m3-callout__body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .m3-callout {
+    margin: 1.75rem 0;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--md-sys-shape-group-outer);
+  }
+
+  .m3-callout--note {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-callout--tip {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-callout--warning {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .m3-callout--expressive {
+    background-color: color-mix(in srgb, var(--md-sys-color-primary-container) 52%, var(--md-sys-color-surface-container));
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-callout--expressive .m3-callout__header {
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-callout__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .m3-callout__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .m3-callout__body :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .m3-callout__body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

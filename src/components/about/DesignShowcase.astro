@@ -1,0 +1,308 @@
+---
+import ExpressiveShape from '@/components/ExpressiveShape.astro';
+
+const shapes = [
+  { name: 'clover', label: 'Clover', tone: 'primary' },
+  { name: 'scallop', label: 'Scallop', tone: 'secondary' },
+  { name: 'arch', label: 'Arch', tone: 'tertiary' },
+  { name: 'burst', label: 'Burst', tone: 'primary' },
+  { name: 'gem', label: 'Gem', tone: 'secondary' },
+  { name: 'pill', label: 'Pill', tone: 'tertiary' },
+] as const;
+
+const tonalRoles = [
+  { label: 'Primary', bg: 'var(--md-sys-color-primary)', fg: 'var(--md-sys-color-on-primary)' },
+  {
+    label: 'Primary Container',
+    bg: 'var(--md-sys-color-primary-container)',
+    fg: 'var(--md-sys-color-on-primary-container)',
+  },
+  {
+    label: 'Secondary Container',
+    bg: 'var(--md-sys-color-secondary-container)',
+    fg: 'var(--md-sys-color-on-secondary-container)',
+  },
+  {
+    label: 'Tertiary Container',
+    bg: 'var(--md-sys-color-tertiary-container)',
+    fg: 'var(--md-sys-color-on-tertiary-container)',
+  },
+  {
+    label: 'Surface Low',
+    bg: 'var(--md-sys-color-surface-container-low)',
+    fg: 'var(--md-sys-color-on-surface)',
+  },
+  {
+    label: 'Surface Highest',
+    bg: 'var(--md-sys-color-surface-container-highest)',
+    fg: 'var(--md-sys-color-on-surface)',
+  },
+];
+---
+
+<article class="m3-about-card m3-about-card--showcase">
+  <header class="m3-showcase__head">
+    <div>
+      <h2 class="m3-title-lg">M3 Expressive 设计语言实时展板</h2>
+      <p class="m3-showcase__sub">
+        点击下方任意几何体触发实时多边形变形（Shape Morphing），或切换右上角调色盘预览主题 Token。
+      </p>
+    </div>
+    <div class="m3-morph-stage" title="点击切换下一个随机形状">
+      <button type="button" class="m3-morph-preview-btn" id="m3-morph-cycle" aria-label="点击随机变形">
+        <ExpressiveShape shape="clover" tone="primary" size={84} pathId="m3-morph-preview-path">
+          <span class="m3-morph-preview-tag" id="m3-morph-label">Clover</span>
+        </ExpressiveShape>
+      </button>
+    </div>
+  </header>
+
+  <div class="m3-showcase__split">
+    <div class="m3-showcase__shapes" role="group" aria-label="有机几何图形变形选择">
+      {shapes.map((item, i) => (
+        <button
+          type="button"
+          class="m3-showcase__shape-item"
+          data-morph-pick={item.name}
+          data-morph-label={item.label}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          <md-ripple></md-ripple>
+          <ExpressiveShape shape={item.name} tone={item.tone} size={52} />
+          <span>{item.label}</span>
+        </button>
+      ))}
+    </div>
+
+    <ul class="m3-showcase__tones m3-list-reset" aria-label="动态色调角色展示">
+      {tonalRoles.map((role) => (
+        <li
+          class="m3-showcase__swatch"
+          style={`background-color:${role.bg};color:${role.fg};`}
+        >
+          <span>{role.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .m3-about-card--showcase {
+    grid-column: 1 / -1;
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    border-radius: var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container-low);
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .m3-about-card--showcase h2 {
+    margin: 0 0 0.85rem;
+  }
+
+  .m3-about-card--showcase p {
+    margin: 0;
+    line-height: 1.75;
+  }
+
+  .m3-showcase__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  .m3-showcase__sub {
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.94rem;
+  }
+
+  .m3-morph-preview-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-morph-preview-btn:hover {
+    transform: scale(1.06) rotate(8deg);
+  }
+
+  .m3-morph-preview-btn:active {
+    transform: scale(0.94);
+  }
+
+  .m3-morph-preview-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .m3-showcase__split {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(1.15rem, 3vw, 1.75rem);
+    align-items: stretch;
+  }
+
+  .m3-showcase__shapes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .m3-showcase__shape-item {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.9rem 0.5rem;
+    border-radius: var(--md-sys-shape-corner-xl);
+    background-color: var(--md-sys-color-surface-container);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface-variant);
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      border-radius 220ms var(--md-sys-motion-spring-fast),
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  @media (hover: hover) {
+    .m3-showcase__shape-item:hover {
+      border-radius: var(--md-sys-shape-corner-pill-md);
+      background-color: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+    }
+  }
+
+  .m3-showcase__shape-item[aria-pressed='true'],
+  .m3-showcase__shape-item[aria-pressed='true']:hover {
+    background-color: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+    border-radius: var(--md-sys-shape-corner-md);
+    --md-ripple-hover-color: var(--md-sys-color-on-primary);
+    --md-ripple-pressed-color: var(--md-sys-color-on-primary);
+  }
+
+  .m3-showcase__shape-item:active,
+  .m3-showcase__shape-item[aria-pressed='true']:active {
+    border-radius: var(--md-sys-shape-corner-sm);
+    transform: scale(0.95);
+  }
+
+  .m3-showcase__shape-item:hover :global(.m3e-shape__svg) {
+    transform: rotate(24deg) scale(1.08);
+  }
+
+  .m3-showcase__tones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-sys-shape-group-gap);
+  }
+
+  .m3-showcase__swatch {
+    display: flex;
+    align-items: flex-end;
+    padding: 0.85rem 1rem;
+    min-height: 68px;
+    border-radius: var(--md-sys-shape-corner-sm);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .m3-showcase__swatch:first-child {
+    border-top-left-radius: var(--md-sys-shape-corner-lg);
+  }
+
+  .m3-showcase__swatch:nth-child(2) {
+    border-top-right-radius: var(--md-sys-shape-corner-lg);
+  }
+
+  .m3-showcase__swatch:nth-last-child(2) {
+    border-bottom-left-radius: var(--md-sys-shape-corner-lg);
+  }
+
+  .m3-showcase__swatch:last-child {
+    border-bottom-right-radius: var(--md-sys-shape-corner-lg);
+  }
+
+  @media (max-width: 840px) {
+    .m3-showcase__split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  import { morphToShape, type ExpressiveShapeInput } from '@/utils/morph';
+
+  let morphPlaygroundAbort: AbortController | null = null;
+
+  function initMorphPlayground() {
+    morphPlaygroundAbort?.abort();
+    morphPlaygroundAbort = new AbortController();
+    const { signal } = morphPlaygroundAbort;
+
+    const pathEl = document.getElementById('m3-morph-preview-path') as SVGPathElement | null;
+    const labelEl = document.getElementById('m3-morph-label');
+    const cycleBtn = document.getElementById('m3-morph-cycle');
+    const pickers = document.querySelectorAll<HTMLButtonElement>('[data-morph-pick]');
+    if (!pathEl || !labelEl) return;
+
+    const extraShapes: { shape: ExpressiveShapeInput; label: string }[] = [
+      { shape: 'Flower', label: 'Flower' },
+      { shape: 'Heart', label: 'Heart' },
+      { shape: 'VerySunny', label: 'Sunny' },
+      { shape: 'Puffy', label: 'Puffy' },
+      { shape: 'Clover8Leaf', label: 'Clover8' },
+      { shape: 'SoftBoom', label: 'Boom' },
+    ];
+    let extraIndex = 0;
+
+    function selectMorph(shape: ExpressiveShapeInput, label: string, activeName?: string) {
+      if (!pathEl || !labelEl) return;
+      morphToShape(pathEl, shape, 480);
+      labelEl.textContent = label;
+      pickers.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.morphPick === activeName));
+      });
+    }
+
+    pickers.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const shape = btn.dataset.morphPick as ExpressiveShapeInput | undefined;
+          const label = btn.dataset.morphLabel || shape || '';
+          if (!shape) return;
+          selectMorph(shape, label, shape);
+        },
+        { signal }
+      );
+    });
+
+    cycleBtn?.addEventListener(
+      'click',
+      () => {
+        const next = extraShapes[extraIndex % extraShapes.length];
+        extraIndex += 1;
+        selectMorph(next.shape, next.label);
+      },
+      { signal }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initMorphPlayground);
+</script>

@@ -1,0 +1,527 @@
+---
+import { SITE, getDefaultBrandMark } from '@/data/site';
+import { tt } from '@/i18n';
+import { resolveAssetSrc } from '@/utils/assets';
+import { isNavItemActive } from '@/utils/nav';
+import ThemeControls from './ThemeControls.astro';
+import ExpressiveShape from './ExpressiveShape.astro';
+import MaterialIcon from './MaterialIcon.astro';
+import NavDropdownMenu from './nav/NavDropdownMenu.astro';
+import MobileSideDrawer from './nav/MobileSideDrawer.astro';
+
+const pathname = Astro.url.pathname;
+const brandLogoSrc = resolveAssetSrc(SITE.brand.logoSrc);
+const brandMark = SITE.brand.mark ?? getDefaultBrandMark(SITE.title);
+---
+
+<header class="m3-navbar-wrap">
+  <nav class="m3-navbar" id="m3-navbar" aria-label={tt('nav.mainAria')}>
+    <div class="m3-navbar__inner">
+      <div class="m3-nav-start">
+        <md-icon-button
+          class="m3-mobile-toggle"
+          id="m3-mobile-menu-btn"
+          aria-label={tt('nav.menuOpen')}
+          aria-controls="m3-mobile-drawer"
+          aria-expanded="false"
+        >
+          <MaterialIcon name="menu" size={20} />
+        </md-icon-button>
+
+        <a href="/" class="m3-brand" data-morph-trigger>
+          {brandLogoSrc ? (
+            <img src={brandLogoSrc} alt="" width="36" height="36" class="m3-brand__logo" decoding="async" />
+          ) : (
+            <ExpressiveShape shape={SITE.brand.shape} morphTo="auto" tone="primary" size={36}>
+              <span class="m3-brand__glyph">{brandMark}</span>
+            </ExpressiveShape>
+          )}
+          <span class="m3-brand__name">{SITE.title}</span>
+        </a>
+      </div>
+
+      <ul class="m3-nav-links m3-list-reset" data-nav-links>
+        <li class="m3-spring-indicator m3-nav-indicator" aria-hidden="true" data-nav-indicator></li>
+        {SITE.nav.map((item) =>
+          item.children && item.children.length > 0 ? (
+            <li class="m3-nav-dropdown-wrap" data-nav-dropdown>
+              <button
+                type="button"
+                class:list={['m3-nav-pill', 'm3-nav-dropdown-btn', { 'is-active': isNavItemActive(pathname, item) }]}
+                data-nav-dropdown-btn
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-label={tt('nav.moreAria')}
+              >
+                <md-ripple></md-ripple>
+                <span>{tt(item.i18nKey)}</span>
+                <MaterialIcon name="keyboard_arrow_down" size={18} class="m3-nav-caret" />
+              </button>
+
+              <NavDropdownMenu items={item.children} pathname={pathname} />
+            </li>
+          ) : (
+            <li>
+              <a
+                href={item.href}
+                class:list={['m3-nav-pill', { 'is-active': isNavItemActive(pathname, item) }]}
+                aria-current={isNavItemActive(pathname, item) ? 'page' : undefined}
+              >
+                <md-ripple></md-ripple>
+                <span>{tt(item.i18nKey)}</span>
+              </a>
+            </li>
+          )
+        )}
+      </ul>
+
+      <div class="m3-nav-actions">
+        <button
+          type="button"
+          class="m3-search-trigger"
+          id="m3-search-open"
+          aria-label={tt('nav.searchAria')}
+        >
+          <md-ripple></md-ripple>
+          <MaterialIcon name="search" size={18} />
+          <span class="m3-search-trigger__text">{tt('nav.search')}</span>
+          <kbd class="m3-kbd">⌘K</kbd>
+        </button>
+
+        <ThemeControls />
+      </div>
+    </div>
+  </nav>
+</header>
+
+<MobileSideDrawer pathname={pathname} />
+
+<style>
+  .m3-navbar-wrap {
+    --_nav-gutter: clamp(1rem, 4vw, 2rem);
+    --_nav-edge-inset: max(var(--_nav-gutter), calc(50% - var(--container-max) / 2 + var(--_nav-gutter)));
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-block: 0.75rem;
+    pointer-events: none;
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized),
+      opacity var(--md-sys-motion-duration-short) ease;
+  }
+
+  :global(html[data-reading-body='true']) .m3-navbar-wrap:not(:focus-within) {
+    transform: translateY(calc(-100% - 1rem));
+    opacity: 0;
+  }
+
+  :global(html[data-reading-body='true']) .m3-navbar-wrap:not(:focus-within) .m3-navbar {
+    pointer-events: none;
+  }
+
+  .m3-navbar {
+    view-transition-name: m3-navbar;
+    pointer-events: auto;
+    margin-inline: var(--_nav-edge-inset);
+    padding-inline: 0;
+    border-radius: var(--md-sys-shape-corner-xl);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-low) 42%, transparent);
+    backdrop-filter: blur(22px) saturate(1.65);
+    -webkit-backdrop-filter: blur(22px) saturate(1.65);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 34%, rgb(255 255 255 / 0.55));
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.65),
+      0 6px 20px -6px rgb(0 0 0 / 0.06),
+      0 2px 6px -2px rgb(0 0 0 / 0.03);
+    transition:
+      margin-inline 280ms var(--md-sys-motion-emphasized),
+      padding-inline 280ms var(--md-sys-motion-emphasized),
+      border-radius 280ms var(--md-sys-motion-emphasized),
+      transform 280ms var(--md-sys-motion-emphasized),
+      background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-effects-default),
+      border-color var(--md-sys-motion-duration-short) ease,
+      box-shadow var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized);
+  }
+
+  .m3-navbar__inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.4rem 0.55rem 0.4rem 0.65rem;
+    transition: padding-inline 280ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-navbar.is-scrolled {
+    margin-inline: 0;
+    padding-inline: var(--_nav-edge-inset);
+    transform: translateY(-0.75rem);
+    border-radius: 0;
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-low) 72%, transparent);
+    border-top-color: transparent;
+    border-left-color: transparent;
+    border-right-color: transparent;
+    border-bottom-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.35),
+      0 8px 24px -8px rgb(0 0 0 / 0.1);
+  }
+
+  .m3-navbar.is-scrolled .m3-navbar__inner {
+    padding-inline: 0;
+  }
+
+  :global(html[data-mode='dark']) .m3-navbar {
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container) 48%, transparent);
+    backdrop-filter: blur(22px) saturate(1.45);
+    -webkit-backdrop-filter: blur(22px) saturate(1.45);
+    border-color: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.08),
+      0 8px 24px -6px rgb(0 0 0 / 0.36),
+      0 2px 8px -2px rgb(0 0 0 / 0.22);
+  }
+
+  :global(html[data-mode='dark']) .m3-navbar.is-scrolled {
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 72%, transparent);
+    border-top-color: transparent;
+    border-left-color: transparent;
+    border-right-color: transparent;
+    border-bottom-color: rgb(255 255 255 / 0.1);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.06),
+      0 8px 24px -8px rgb(0 0 0 / 0.4);
+  }
+
+  .m3-nav-start {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .m3-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+
+  .m3-brand__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .m3-brand:hover :global(.m3e-shape__svg) {
+    transform: rotate(24deg) scale(1.06);
+  }
+
+  .m3-brand__glyph {
+    font-size: 1rem;
+  }
+
+  .m3-brand__logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 0;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: block;
+    transition: transform 280ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-brand:hover .m3-brand__logo {
+    transform: scale(1.06) rotate(-3deg);
+  }
+
+  .m3-brand:active .m3-brand__logo {
+    transform: scale(0.95);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-brand__logo {
+      transition: none;
+    }
+
+    .m3-brand:hover .m3-brand__logo,
+    .m3-brand:active .m3-brand__logo {
+      transform: none;
+    }
+  }
+
+  .m3-nav-links {
+    position: relative;
+    --_indicator-bg: var(--md-sys-color-secondary-container);
+    --_indicator-radius: var(--md-sys-shape-corner-pill-md);
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .m3-nav-pill {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.48rem 1rem;
+    border-radius: var(--md-sys-shape-corner-pill-md);
+    font-family: var(--md-sys-typescale-display-font);
+    font-optical-sizing: auto;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variation-settings: 'opsz' 18, 'GRAD' 0;
+    color: var(--md-sys-color-on-surface-variant);
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      font-variation-settings 220ms var(--md-sys-motion-spring-fast),
+      border-radius 240ms var(--md-sys-motion-spring-fast),
+      transform 240ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-nav-pill:not(.is-active):hover {
+    border-radius: var(--md-sys-shape-corner-md);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    font-variation-settings: 'opsz' 18, 'GRAD' 55;
+  }
+
+  .m3-nav-pill.is-active {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-variation-settings: 'opsz' 18, 'GRAD' 85;
+  }
+
+  .m3-nav-pill:active,
+  .m3-search-trigger:active {
+    border-radius: var(--md-sys-shape-corner-md);
+    transform: scale(0.95);
+  }
+
+  .m3-nav-pill:active {
+    font-variation-settings: 'opsz' 18, 'GRAD' 100;
+  }
+
+  .m3-nav-links[data-spring-ready] .m3-nav-pill.is-active,
+  .m3-nav-links[data-spring-ready] .m3-nav-pill.is-active:hover {
+    background-color: transparent;
+  }
+
+  .m3-nav-dropdown-btn[aria-expanded='true'] {
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-nav-dropdown-btn[aria-expanded='true']:not(.is-active) {
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-nav-dropdown-wrap {
+    position: relative;
+  }
+
+  .m3-nav-dropdown-btn {
+    gap: 0.25rem;
+    padding-right: 0.72rem;
+  }
+
+  .m3-nav-caret {
+    transition: transform 200ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-nav-dropdown-btn[aria-expanded='true'] .m3-nav-caret {
+    transform: rotate(180deg);
+  }
+
+  .m3-nav-actions {
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .m3-search-trigger {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+    padding: 0.42rem 0.72rem 0.42rem 0.85rem;
+    border-radius: var(--md-sys-shape-corner-pill-md);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 54%, transparent);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 35%, transparent);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      border-radius 240ms var(--md-sys-motion-spring-fast),
+      transform 240ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-search-trigger:hover {
+    border-radius: var(--md-sys-shape-corner-md);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-kbd {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.7rem;
+    padding: 0.1rem 0.38rem;
+    border-radius: var(--md-sys-shape-corner-xs);
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface-variant);
+    border: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .m3-mobile-toggle {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .m3-navbar__inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.35rem;
+    }
+    .m3-navbar.is-scrolled {
+      padding-inline: clamp(0.4rem, 2.5vw, 0.85rem);
+    }
+    .m3-nav-links,
+    .m3-search-trigger__text,
+    .m3-kbd {
+      display: none;
+    }
+    .m3-search-trigger {
+      padding: 0.55rem;
+    }
+    .m3-mobile-toggle {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .m3-brand {
+      gap: 0.45rem;
+      font-size: 0.96rem;
+    }
+    .m3-brand__name {
+      max-width: 10.5rem;
+    }
+    .m3-nav-actions {
+      gap: 0.15rem;
+    }
+  }
+</style>
+
+<script>
+  import { setupMenuPopover } from '@/utils/menuPopover';
+  import {
+    createSlidingIndicator,
+    type IndicatorLiveState,
+    type SlidingIndicator,
+  } from '@/utils/springIndicator';
+
+  let navAbort: AbortController | null = null;
+  let activeNavIndicator: SlidingIndicator | null = null;
+  let pendingNavState: IndicatorLiveState | null = null;
+  let initializedNavEl: HTMLElement | null = null;
+
+  function captureNavIndicatorRect() {
+    pendingNavState = activeNavIndicator?.getLiveState() ?? null;
+  }
+
+  function initNavbar() {
+    const navbar = document.getElementById('m3-navbar');
+    if (navbar && navbar === initializedNavEl) {
+      const activePill = navbar.querySelector<HTMLElement>('[data-nav-links] .m3-nav-pill.is-active');
+      activeNavIndicator?.moveTo(activePill, true);
+      return;
+    }
+    initializedNavEl = navbar;
+
+    navAbort?.abort();
+    navAbort = new AbortController();
+    const { signal } = navAbort;
+
+    setupMenuPopover('[data-nav-dropdown]', '[data-nav-dropdown-btn]', '[data-nav-dropdown-menu]', {
+      openOnHover: true,
+      signal,
+    });
+
+    const navLinks = navbar?.querySelector<HTMLElement>('[data-nav-links]');
+    const indicatorEl = navbar?.querySelector<HTMLElement>('[data-nav-indicator]');
+    const activePill = navLinks?.querySelector<HTMLElement>('.m3-nav-pill.is-active') ?? null;
+
+    if (navLinks && indicatorEl) {
+      const fromState = pendingNavState;
+      pendingNavState = null;
+      const indicator = createSlidingIndicator({
+        container: navLinks,
+        indicatorEl,
+        initialRect: fromState?.rect ?? null,
+        initialVelocity: fromState ?? null,
+        signal,
+      });
+      activeNavIndicator = indicator;
+
+      navLinks.querySelectorAll<HTMLElement>('.m3-nav-pill').forEach((pill) => {
+        pill.addEventListener(
+          'click',
+          () => {
+            if (!pill.classList.contains('m3-nav-dropdown-btn')) {
+              indicator.moveTo(pill, true);
+            }
+          },
+          { signal }
+        );
+      });
+
+      indicator.moveTo(activePill, Boolean(fromState));
+    } else {
+      activeNavIndicator = null;
+      pendingNavState = null;
+    }
+
+    if (navbar) {
+      let scrollTicking = false;
+      const syncScroll = () => {
+        if (document.documentElement.hasAttribute('data-nav-transition')) {
+          scrollTicking = false;
+          return;
+        }
+        navbar.classList.toggle('is-scrolled', window.scrollY > 16);
+        scrollTicking = false;
+      };
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(syncScroll);
+          }
+        },
+        { passive: true, signal }
+      );
+      document.addEventListener('m3:nav-settle', syncScroll, { signal });
+      syncScroll();
+    }
+  }
+
+  document.addEventListener('astro:before-swap', captureNavIndicatorRect);
+  document.addEventListener('astro:after-swap', initNavbar);
+  document.addEventListener('astro:page-load', initNavbar);
+</script>

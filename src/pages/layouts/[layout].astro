@@ -1,0 +1,20 @@
+---
+import HomePage from '@/components/home/HomePage.astro';
+import type { HomeLayoutId } from '@/components/home/types';
+import { SITE } from '@/data/site';
+
+export function getStaticPaths() {
+  if (SITE.homeMode !== 'presets' || !SITE.showHomeLayoutSwitcher) return [];
+  return SITE.homeLayouts
+    .filter(({ id }) => id !== SITE.defaultHomeLayout)
+    .map(({ id }) => ({ params: { layout: id }, props: { preview: id } }));
+}
+
+interface Props {
+  preview: HomeLayoutId;
+}
+
+const { preview } = Astro.props;
+---
+
+<HomePage preview={preview} />

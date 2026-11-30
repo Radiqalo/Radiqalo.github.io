@@ -1,0 +1,526 @@
+---
+import ExpressiveShape from './ExpressiveShape.astro';
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  src: string;
+  title: string;
+  artist?: string;
+  cover?: string;
+  caption?: string;
+  tone?: 'primary' | 'secondary' | 'tertiary';
+  preload?: 'none' | 'metadata' | 'auto';
+}
+
+const {
+  src,
+  title,
+  artist,
+  cover,
+  caption,
+  tone = 'primary',
+  preload = 'metadata',
+} = Astro.props;
+---
+
+<figure class:list={['m3-audio', `m3-audio--${tone}`]} data-m3-audio>
+  <div class="m3-audio__card" data-morph-trigger>
+    <div class="m3-audio__art" aria-hidden="true">
+      {cover ? (
+        <img src={cover} alt="" class="m3-audio__cover" loading="lazy" />
+      ) : (
+        <ExpressiveShape shape="Flower" morphTo="auto" tone={tone} size={48} class="m3-audio__shape">
+          <MaterialIcon name="music_note" size={22} />
+        </ExpressiveShape>
+      )}
+    </div>
+
+    <div class="m3-audio__main">
+      <div class="m3-audio__meta">
+        <span class="m3-audio__title">{title}</span>
+        {artist && <span class="m3-audio__artist">{artist}</span>}
+      </div>
+
+      <div class="m3-audio__controls">
+        <input
+          type="range"
+          min="0"
+          max="1000"
+          value="0"
+          step="1"
+          class="m3-audio__slider"
+          data-audio-seek
+          aria-label={`调节《${title}》播放进度`}
+          style="--m3-audio-progress: 0%;"
+        />
+        <span class="m3-audio__time" data-audio-time>00:00 / 00:00</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="m3-audio__play"
+      data-audio-toggle
+      aria-label={`播放 ${title}`}
+      aria-pressed="false"
+    >
+      <md-ripple></md-ripple>
+      <span class="m3-audio__play-icon m3-audio__play-icon--play" aria-hidden="true">
+        <MaterialIcon name="play_arrow" size={22} />
+      </span>
+      <span class="m3-audio__play-icon m3-audio__play-icon--pause" aria-hidden="true">
+        <MaterialIcon name="pause" size={22} />
+      </span>
+    </button>
+
+    <audio src={src} preload={preload} data-audio-el></audio>
+  </div>
+  {caption && <figcaption class="m3-audio__caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .m3-audio {
+    margin: 1.75rem 0;
+  }
+
+  .m3-audio--primary {
+    --m3-audio-accent: var(--md-sys-color-primary);
+    --m3-audio-on-accent: var(--md-sys-color-on-primary);
+    --m3-audio-accent-container: var(--md-sys-color-primary-container);
+    --m3-audio-on-accent-container: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-audio--secondary {
+    --m3-audio-accent: var(--md-sys-color-secondary);
+    --m3-audio-on-accent: var(--md-sys-color-on-secondary);
+    --m3-audio-accent-container: var(--md-sys-color-secondary-container);
+    --m3-audio-on-accent-container: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-audio--tertiary {
+    --m3-audio-accent: var(--md-sys-color-tertiary);
+    --m3-audio-on-accent: var(--md-sys-color-on-tertiary);
+    --m3-audio-accent-container: var(--md-sys-color-tertiary-container);
+    --m3-audio-on-accent-container: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .m3-audio__card {
+    --_audio-card-bg: var(--md-sys-color-surface-container);
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--_audio-card-bg);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 60%, transparent);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .m3-audio.is-playing .m3-audio__card {
+    --_audio-card-bg: color-mix(
+      in srgb,
+      var(--m3-audio-accent-container) 28%,
+      var(--md-sys-color-surface-container)
+    );
+    border-color: color-mix(in srgb, var(--m3-audio-accent) 45%, transparent);
+  }
+
+  .m3-audio__art {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .m3-audio__cover {
+    width: 48px;
+    height: 48px;
+    margin: 0 !important;
+    border-radius: var(--md-sys-shape-corner-md) !important;
+    object-fit: cover;
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent);
+  }
+
+  .m3-audio.is-playing :global(.m3-audio__shape .m3e-shape__svg) {
+    animation: m3-audio-spin 12s linear infinite;
+  }
+
+  @keyframes m3-audio-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .m3-audio__main {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+
+  .m3-audio__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.55rem;
+    min-width: 0;
+  }
+
+  .m3-audio__title {
+    font-family: var(--md-sys-typescale-display-font);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  .m3-audio__artist {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface-variant);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .m3-audio__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .m3-audio__slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 8px;
+    margin-block: 7px;
+    border-radius: 999px;
+    overflow: visible;
+    background-color: var(--md-sys-color-surface-container-highest);
+    background-image:
+      radial-gradient(circle, var(--m3-audio-accent) 1.5px, transparent 2px),
+      linear-gradient(
+        to right,
+        var(--m3-audio-accent) 0%,
+        var(--m3-audio-accent) var(--m3-audio-progress, 0%),
+        var(--md-sys-color-surface-container-highest) var(--m3-audio-progress, 0%),
+        var(--md-sys-color-surface-container-highest) 100%
+      );
+    background-position:
+      calc(100% - 4px) 50%,
+      0 0;
+    background-size:
+      4px 4px,
+      100% 100%;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .m3-audio__slider:focus-visible {
+    outline: 2px solid var(--m3-audio-accent);
+    outline-offset: 8px;
+  }
+
+  .m3-audio__slider:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .m3-audio__slider::-moz-range-track {
+    height: 8px;
+    border-radius: 999px;
+    background: transparent;
+    border: none;
+  }
+
+  .m3-audio__slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 4px;
+    height: 22px;
+    border-radius: 999px;
+    background-color: var(--m3-audio-accent);
+    border: none;
+    box-shadow: 0 0 0 3px var(--_audio-card-bg, var(--md-sys-color-surface-container-low));
+    transition:
+      transform 160ms var(--md-sys-motion-spring-spatial),
+      box-shadow 180ms ease;
+  }
+
+  .m3-audio__slider::-moz-range-thumb {
+    width: 4px;
+    height: 22px;
+    border-radius: 999px;
+    background-color: var(--m3-audio-accent);
+    border: none;
+    box-shadow: 0 0 0 3px var(--_audio-card-bg, var(--md-sys-color-surface-container-low));
+    transition:
+      transform 160ms var(--md-sys-motion-spring-spatial),
+      box-shadow 180ms ease;
+  }
+
+  .m3-audio__slider:not(:disabled):hover::-webkit-slider-thumb,
+  .m3-audio__slider:not(:disabled):active::-webkit-slider-thumb {
+    transform: scaleX(0.75) scaleY(1.1);
+  }
+
+  .m3-audio__slider:not(:disabled):hover::-moz-range-thumb,
+  .m3-audio__slider:not(:disabled):active::-moz-range-thumb {
+    transform: scaleX(0.75) scaleY(1.1);
+  }
+
+  .m3-audio__time {
+    flex-shrink: 0;
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.74rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  .m3-audio__play {
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--md-sys-shape-corner-pill-lg);
+    background-color: var(--m3-audio-accent-container);
+    color: var(--m3-audio-on-accent-container);
+    --md-ripple-hover-color: currentColor;
+    --md-ripple-pressed-color: currentColor;
+    transition:
+      border-radius 240ms var(--md-sys-motion-spring-fast),
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 240ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-audio.is-playing .m3-audio__play {
+    border-radius: var(--md-sys-shape-corner-md);
+    background-color: var(--m3-audio-accent);
+    color: var(--m3-audio-on-accent);
+  }
+
+  .m3-audio__play:active,
+  .m3-audio.is-playing .m3-audio__play:active {
+    border-radius: var(--md-sys-shape-corner-sm);
+    transform: scale(0.92);
+  }
+
+  .m3-audio__play-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .m3-audio:not(.is-playing) .m3-audio__play-icon--pause,
+  .m3-audio.is-playing .m3-audio__play-icon--play {
+    display: none;
+  }
+
+  .m3-audio__caption {
+    margin-top: 0.55rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  @media (max-width: 520px) {
+    .m3-audio__card {
+      gap: 0.7rem;
+      padding: 0.8rem 0.85rem;
+    }
+
+    .m3-audio__controls {
+      gap: 0.45rem;
+    }
+
+    .m3-audio__time {
+      font-size: 0.7rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-audio.is-playing :global(.m3-audio__shape .m3e-shape__svg) {
+      animation: none;
+    }
+
+    .m3-audio__slider::-webkit-slider-thumb {
+      transition: none;
+    }
+
+    .m3-audio__slider::-moz-range-thumb {
+      transition: none;
+    }
+
+    .m3-audio__slider:not(:disabled):hover::-webkit-slider-thumb,
+    .m3-audio__slider:not(:disabled):active::-webkit-slider-thumb {
+      transform: none;
+    }
+
+    .m3-audio__slider:not(:disabled):hover::-moz-range-thumb,
+    .m3-audio__slider:not(:disabled):active::-moz-range-thumb {
+      transform: none;
+    }
+
+    .m3-audio__play {
+      transition: none;
+    }
+
+    .m3-audio__play:active,
+    .m3-audio.is-playing .m3-audio__play:active {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  let audioAbort: AbortController | null = null;
+
+  function formatAudioTime(seconds: number): string {
+    if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
+    const whole = Math.floor(seconds);
+    const mins = Math.floor(whole / 60);
+    const secs = whole % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function initAudioCards() {
+    audioAbort?.abort();
+    audioAbort = new AbortController();
+    const { signal } = audioAbort;
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-m3-audio]'));
+    if (cards.length === 0) return;
+
+    cards.forEach((root) => {
+      const audio = root.querySelector<HTMLAudioElement>('[data-audio-el]');
+      const toggleBtn = root.querySelector<HTMLButtonElement>('[data-audio-toggle]');
+      const seekInput = root.querySelector<HTMLInputElement>('[data-audio-seek]');
+      const timeEl = root.querySelector<HTMLElement>('[data-audio-time]');
+      if (!audio || !toggleBtn || !seekInput || !timeEl) return;
+
+      const title = root.querySelector('.m3-audio__title')?.textContent ?? '音频';
+      let isSeeking = false;
+
+      const syncProgress = () => {
+        const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+        const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+        const ratio = duration > 0 ? Math.min(1, Math.max(0, current / duration)) : 0;
+        if (!isSeeking) {
+          seekInput.value = String(Math.round(ratio * 1000));
+        }
+        seekInput.style.setProperty('--m3-audio-progress', `${(ratio * 100).toFixed(2)}%`);
+        timeEl.textContent = `${formatAudioTime(current)} / ${formatAudioTime(duration)}`;
+      };
+
+      const syncPlayState = () => {
+        const playing = !audio.paused && !audio.ended;
+        root.classList.toggle('is-playing', playing);
+        toggleBtn.setAttribute('aria-pressed', String(playing));
+        toggleBtn.setAttribute('aria-label', playing ? `暂停 ${title}` : `播放 ${title}`);
+      };
+
+      toggleBtn.addEventListener(
+        'click',
+        async () => {
+          if (audio.paused) {
+            cards.forEach((other) => {
+              if (other === root) return;
+              const otherAudio = other.querySelector<HTMLAudioElement>('[data-audio-el]');
+              if (otherAudio && !otherAudio.paused) otherAudio.pause();
+            });
+            try {
+              await audio.play();
+            } catch {
+              timeEl.textContent = '无法播放';
+            }
+          } else {
+            audio.pause();
+          }
+        },
+        { signal }
+      );
+
+      seekInput.addEventListener(
+        'input',
+        () => {
+          isSeeking = true;
+          const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+          const ratio = Number(seekInput.value) / 1000;
+          seekInput.style.setProperty('--m3-audio-progress', `${(ratio * 100).toFixed(2)}%`);
+          if (duration > 0) {
+            timeEl.textContent = `${formatAudioTime(ratio * duration)} / ${formatAudioTime(duration)}`;
+          }
+        },
+        { signal }
+      );
+
+      seekInput.addEventListener(
+        'change',
+        () => {
+          isSeeking = false;
+          const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+          if (duration > 0) {
+            audio.currentTime = (Number(seekInput.value) / 1000) * duration;
+          }
+          syncProgress();
+        },
+        { signal }
+      );
+
+      audio.addEventListener('loadedmetadata', syncProgress, { signal });
+      audio.addEventListener('timeupdate', syncProgress, { signal });
+      audio.addEventListener('play', syncPlayState, { signal });
+      audio.addEventListener('pause', syncPlayState, { signal });
+      audio.addEventListener(
+        'ended',
+        () => {
+          syncPlayState();
+          syncProgress();
+        },
+        { signal }
+      );
+      audio.addEventListener(
+        'error',
+        () => {
+          root.classList.remove('is-playing');
+          toggleBtn.disabled = true;
+          seekInput.disabled = true;
+          timeEl.textContent = '音频加载失败';
+        },
+        { signal }
+      );
+
+      syncProgress();
+      syncPlayState();
+    });
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        cards.forEach((root) => {
+          const el = root.querySelector<HTMLAudioElement>('[data-audio-el]');
+          if (el && !el.paused) el.pause();
+        });
+      },
+      { once: true, signal }
+    );
+  }
+
+  document.addEventListener('astro:page-load', initAudioCards);
+</script>

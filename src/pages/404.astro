@@ -1,0 +1,70 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ExpressiveShape from '@/components/ExpressiveShape.astro';
+import { tt } from '@/i18n';
+---
+
+<BaseLayout title={`404 — ${tt('notfound.heading')}`} noindex>
+  <div class="m3-container m3-not-found m3-enter" data-morph-trigger>
+    <div class="m3-not-found__shape">
+      <ExpressiveShape shape="burst" morphTo="SoftBoom" tone="tertiary" size={140}>
+        <span style="font-size: 2.5rem;">404</span>
+      </ExpressiveShape>
+    </div>
+    <h1 class="m3-display-lg">{tt('notfound.heading')}</h1>
+    <p>{tt('notfound.desc')}</p>
+    <div class="m3-not-found__actions">
+      <md-filled-button href="/"><span>{tt('notfound.home')}</span></md-filled-button>
+      <md-filled-tonal-button href="/blog"><span>{tt('notfound.browse')}</span></md-filled-tonal-button>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .m3-not-found {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1rem;
+    padding-block: 4rem;
+  }
+
+  .m3-not-found__shape {
+    animation: m3-float 5.5s ease-in-out infinite;
+  }
+
+  @keyframes m3-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(6deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .m3-not-found__shape {
+      animation: none;
+    }
+  }
+
+  .m3-not-found h1 {
+    margin: 0.5rem 0 0;
+  }
+
+  .m3-not-found p {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    max-width: 42ch;
+  }
+
+  .m3-not-found__actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+</style>

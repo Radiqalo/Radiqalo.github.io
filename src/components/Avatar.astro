@@ -1,0 +1,136 @@
+---
+import type { ImageMetadata } from 'astro';
+import type { ExpressiveShapeInput } from '@/utils/morph';
+import { resolveAssetSrc } from '@/utils/assets';
+import ExpressiveShape from './ExpressiveShape.astro';
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  src?: ImageMetadata | string;
+  alt: string;
+  size?: number;
+  radius?: string;
+  tone?: 'primary' | 'secondary' | 'tertiary';
+  shape?: ExpressiveShapeInput;
+  icon?: 'person' | 'group';
+  iconSize?: number;
+  monogram?: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  size = 48,
+  radius = '50%',
+  tone = 'primary',
+  shape = 'clover',
+  icon = 'person',
+  iconSize,
+  monogram,
+  eager = false,
+  class: className = '',
+} = Astro.props;
+
+const resolvedSrc = resolveAssetSrc(src);
+const resolvedIconSize = iconSize ?? Math.max(14, Math.round(size * 0.42));
+const fallbackMode = monogram ? 'mono' : 'shape';
+---
+
+<span
+  class:list={[
+    'm3-avatar',
+    `m3-avatar--${tone}`,
+    !resolvedSrc && 'is-fallback',
+    className,
+  ]}
+  data-fallback={fallbackMode}
+  style={`--m3-avatar-size: ${size}px; --m3-avatar-radius: ${radius};`}
+>
+  {resolvedSrc && (
+    <img
+      src={resolvedSrc}
+      alt={alt}
+      width={size}
+      height={size}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding={eager ? 'sync' : 'async'}
+      class="m3-avatar__img"
+      onerror="const host=this.closest('.m3-avatar');this.remove();if(host){host.classList.add('is-fallback');host.querySelector('.m3-avatar__fallback')?.removeAttribute('hidden');}"
+    />
+  )}
+  <span class="m3-avatar__fallback" hidden={Boolean(resolvedSrc)}>
+    {monogram ? (
+      <span class="m3-avatar__mono">{monogram}</span>
+    ) : (
+      <ExpressiveShape shape={shape} tone={tone} size={size}>
+        <MaterialIcon name={icon} size={resolvedIconSize} />
+      </ExpressiveShape>
+    )}
+  </span>
+</span>
+
+<style>
+  .m3-avatar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--m3-avatar-size, 48px);
+    height: var(--m3-avatar-size, 48px);
+    border-radius: var(--m3-avatar-radius, 50%);
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: transparent;
+    box-sizing: border-box;
+  }
+
+  .m3-avatar__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+
+  .m3-avatar__fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .m3-avatar__fallback[hidden] {
+    display: none;
+  }
+
+  .m3-avatar.is-fallback[data-fallback='shape'] {
+    background-color: transparent;
+    overflow: visible;
+  }
+
+  .m3-avatar.is-fallback[data-fallback='mono'].m3-avatar--primary {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-avatar.is-fallback[data-fallback='mono'].m3-avatar--secondary {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-avatar.is-fallback[data-fallback='mono'].m3-avatar--tertiary {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .m3-avatar__mono {
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 800;
+    font-size: calc(var(--m3-avatar-size, 48px) * 0.34);
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+</style>

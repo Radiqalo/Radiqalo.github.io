@@ -1,0 +1,772 @@
+---
+import { Image } from 'astro:assets';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import type { GalleryCarouselBlockConfig } from '../types';
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<GalleryCarouselBlockConfig, 'type'> {}
+
+const slides = SITE.gallerySlides;
+
+const getInitialWeight = (idx: number) => {
+  if (idx === 0) return 5.2;
+  if (idx === 1) return 2.2;
+  if (idx === 2) return 1.05;
+  return 0.58;
+};
+---
+
+{slides.length > 0 && (
+  <section
+    class="m3-m3ec"
+    data-m3ec-carousel
+    role="region"
+    aria-roledescription="轮播"
+    aria-label="Material 3 Expressive 纯图展示轮播"
+  >
+    <div class="m3-m3ec__track" data-lightbox-group>
+      {slides.map((slide, idx) => {
+        const isAsset = typeof slide.src !== 'string';
+        const resolvedSrc = typeof slide.src === 'string' ? slide.src : slide.src.src;
+        const altText = slide.alt ?? slide.caption ?? `展示图片 ${idx + 1}`;
+        const captionText = slide.caption ?? slide.alt ?? '';
+        const isFirst = idx === 0;
+        const isFar = idx >= 3;
+        const hasOptionalMeta = Boolean(slide.tag || slide.caption);
+
+        return (
+          <div
+            class:list={['m3-m3ec__item', { 'is-active': isFirst, 'is-far': isFar }]}
+            style={`--m3ec-weight: ${getInitialWeight(idx)}`}
+            data-m3ec-item={idx}
+          >
+            <button
+              type="button"
+              class="m3-m3ec__card-btn"
+              data-m3ec-select={idx}
+              aria-pressed={isFirst ? 'true' : 'false'}
+              aria-label={isFirst ? `当前展示：${altText}，点击放大或左右拖拽切换` : `展开查看：${altText}`}
+            >
+              {isAsset && typeof slide.src !== 'string' ? (
+                <Image
+                  src={slide.src}
+                  alt={altText}
+                  sizes="(max-width: 760px) 75vw, 720px"
+                  loading="eager"
+                  decoding="async"
+                  draggable="false"
+                />
+              ) : (
+                <img
+                  src={resolvedSrc}
+                  alt={altText}
+                  loading="eager"
+                  decoding="async"
+                  draggable="false"
+                />
+              )}
+            </button>
+
+            <button
+              type="button"
+              class="m3-m3ec__zoom-btn m3-zoom-pill"
+              data-m3ec-zoom={idx}
+              data-lightbox-src={resolvedSrc}
+              data-lightbox-alt={altText}
+              data-lightbox-caption={captionText}
+              aria-label={`在灯箱中放大查看：${altText}`}
+              title={tt('home.galleryZoom')}
+              tabindex={isFirst ? 0 : -1}
+            >
+              <md-ripple></md-ripple>
+              <MaterialIcon name="zoom_in" size={18} />
+            </button>
+
+            {hasOptionalMeta && (
+              <div class="m3-m3ec__overlay-pill" aria-hidden={isFirst ? 'false' : 'true'}>
+                {slide.tag && <span class="m3-m3ec__tag">{slide.tag}</span>}
+                {slide.caption && <span class="m3-m3ec__cap">{slide.caption}</span>}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+
+    {slides.length > 1 && (
+      <div class="m3-m3ec__foot">
+        <div class="m3-m3ec__dots" role="tablist" aria-label="图片轮播切换">
+          {slides.map((slide, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class:list={['m3-m3ec__dot', { 'is-active': idx === 0 }]}
+              data-m3ec-dot={idx}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              aria-label={`展开第 ${idx + 1} 张图片${slide.alt ? `：${slide.alt}` : ''}`}
+            />
+          ))}
+        </div>
+
+        <div class="m3-m3ec__controls">
+          <span class="m3-m3ec__counter" data-m3ec-counter aria-live="polite">
+            1 / {slides.length}
+          </span>
+          <div class="m3-m3ec__nav-group m3-connected-group m3-connected-group--icons">
+            <button
+              type="button"
+              class="m3-m3ec__nav-btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+              data-m3ec-prev
+              aria-label={tt('home.galleryPrev')}
+            >
+              <md-ripple></md-ripple>
+              <MaterialIcon name="chevron_left" size={20} />
+            </button>
+            <button
+              type="button"
+              class="m3-m3ec__nav-btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+              data-m3ec-next
+              aria-label={tt('home.galleryNext')}
+            >
+              <md-ripple></md-ripple>
+              <MaterialIcon name="chevron_right" size={20} />
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .m3-m3ec {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow-x: clip;
+  }
+
+  .m3-m3ec__track {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    height: clamp(260px, 37vw, 410px);
+    width: 100%;
+    border-radius: var(--md-sys-shape-corner-xl);
+    overflow: hidden;
+    touch-action: pan-y;
+    overscroll-behavior-x: contain;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .m3-m3ec__track.is-composited {
+    display: block;
+    position: relative;
+    gap: 0;
+    contain: layout paint;
+  }
+
+  .m3-m3ec__track.is-dragging {
+    cursor: grabbing;
+  }
+
+  .m3-m3ec__track.is-dragging .m3-m3ec__card-btn {
+    cursor: grabbing;
+  }
+
+  .m3-m3ec__item {
+    position: relative;
+    flex: var(--m3ec-weight, 1) 1 0%;
+    min-width: 38px;
+    border-radius: var(--md-sys-shape-corner-xl);
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-highest);
+    touch-action: pan-y;
+    transition: border-radius 260ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-m3ec__track.is-composited .m3-m3ec__item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    flex: none;
+    width: var(--m3ec-box-w, 100%);
+    min-width: 0;
+    height: 100%;
+    margin-inline: 0;
+    border-radius: 0;
+    overflow: visible;
+    transition: none;
+    contain: layout style paint;
+    will-change: transform, clip-path;
+  }
+
+  .m3-m3ec__track.is-composited .m3-m3ec__item.is-hidden {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .m3-m3ec__card-btn {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  .m3-m3ec__card-btn:focus-visible {
+    outline: none;
+  }
+
+  .m3-m3ec__item.is-active .m3-m3ec__card-btn {
+    cursor: zoom-in;
+  }
+
+  .m3-m3ec__card-btn :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  @media (hover: hover) {
+    .m3-m3ec__card-btn :global(img) {
+      transition: transform 420ms var(--md-sys-motion-emphasized);
+    }
+
+    .m3-m3ec__item:not(.is-active):hover .m3-m3ec__card-btn :global(img) {
+      transform: scale(1.04);
+    }
+  }
+
+  .m3-m3ec__item:has(.m3-m3ec__card-btn:focus-visible) {
+    outline: 2.5px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+  }
+
+  .m3-m3ec__track.is-composited .m3-m3ec__item:has(.m3-m3ec__card-btn:focus-visible) {
+    outline: none;
+  }
+
+  .m3-m3ec__track.is-composited .m3-m3ec__item:has(.m3-m3ec__card-btn:focus-visible)::after {
+    content: '';
+    position: absolute;
+    inset: 2px calc(2px + var(--m3ec-inset, 0px));
+    border: 2.5px solid var(--md-sys-color-primary);
+    border-radius: calc(var(--md-sys-shape-corner-xl) - 2px);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .m3-m3ec__zoom-btn {
+    pointer-events: none;
+  }
+
+  .m3-m3ec__track.is-composited .m3-m3ec__zoom-btn {
+    right: calc(0.75rem + var(--m3ec-inset, 0px));
+  }
+
+  .m3-m3ec__item.is-active .m3-m3ec__zoom-btn {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .m3-m3ec__overlay-pill {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    right: 12px;
+    z-index: 2;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.78rem 0.42rem 0.5rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 92%, transparent);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    box-shadow: var(--md-sys-elevation-1);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 220ms ease,
+      transform 280ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-m3ec__track.is-composited .m3-m3ec__overlay-pill {
+    left: calc(12px + var(--m3ec-inset, 0px));
+    right: auto;
+    max-width: calc(100% - 24px - 2 * var(--m3ec-inset, 0px));
+  }
+
+  .m3-m3ec__item.is-active .m3-m3ec__overlay-pill {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 80ms;
+  }
+
+  .m3-m3ec__tag {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.16rem 0.55rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    white-space: nowrap;
+  }
+
+  .m3-m3ec__cap {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .m3-m3ec__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-inline: 0.25rem;
+  }
+
+  .m3-m3ec__dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .m3-m3ec__dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-outline-variant);
+    transition:
+      width 260ms var(--md-sys-motion-spring-spatial),
+      background-color 180ms ease;
+  }
+
+  .m3-m3ec__dot::after {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
+  }
+
+  .m3-m3ec__dot.is-active {
+    width: 24px;
+    background-color: var(--md-sys-color-primary);
+  }
+
+  .m3-m3ec__controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .m3-m3ec__counter {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-m3ec__nav-group {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  @media (pointer: coarse) {
+    .m3-m3ec__zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--md-sys-shape-corner-pill-md);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .m3-m3ec__track {
+      gap: 0;
+      width: 100%;
+      border-radius: var(--md-sys-shape-corner-pill-lg);
+      height: clamp(220px, 56vw, 290px);
+    }
+
+    .m3-m3ec__item {
+      min-width: 24px;
+      margin-inline: 3px;
+      border-radius: var(--md-sys-shape-corner-pill-lg);
+    }
+
+    .m3-m3ec__item.is-far {
+      flex: 0.0001 1 0%;
+      min-width: 0;
+      margin-inline: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .m3-m3ec__nav-btn,
+    .m3-m3ec__zoom-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--md-sys-shape-corner-pill-md);
+    }
+
+    .m3-m3ec__overlay-pill {
+      border-radius: var(--md-sys-shape-corner-lg);
+      padding: 0.45rem 0.7rem;
+    }
+
+  @media (max-width: 760px) {
+    .m3-m3ec__cap {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+    }
+  }
+</style>
+
+<script>
+  import { createSpringDriver } from '@/utils/motion';
+  import { attachContinuousScrub } from '@/utils/swipe';
+
+  let m3ecAbort: AbortController | null = null;
+
+  function initM3ECarousel() {
+    m3ecAbort?.abort();
+    m3ecAbort = new AbortController();
+    const { signal } = m3ecAbort;
+
+    document.querySelectorAll<HTMLElement>('[data-m3ec-carousel]').forEach((root) => {
+      const track = root.querySelector<HTMLElement>('.m3-m3ec__track');
+      const items = Array.from(root.querySelectorAll<HTMLElement>('[data-m3ec-item]'));
+      const selects = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-m3ec-select]'));
+      const zooms = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-m3ec-zoom]'));
+      const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-m3ec-dot]'));
+      const overlays = Array.from(root.querySelectorAll<HTMLElement>('.m3-m3ec__overlay-pill'));
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-m3ec-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-m3ec-next]');
+      const counterEl = root.querySelector<HTMLElement>('[data-m3ec-counter]');
+      const total = items.length;
+      if (!track || total === 0) return;
+
+      const mobileQuery = window.matchMedia('(max-width: 760px)');
+
+      let pos = 0;
+      let targetIndex = 0;
+      let dragStartPos = 0;
+      let wheelSnapTimer = 0;
+
+      let cachedTrackW = 0;
+      let boxW = 0;
+      let isMobileCached = mobileQuery.matches;
+      let gapCached = isMobileCached ? 6 : 8;
+      let radiusCached = isMobileCached ? 24 : 28;
+      let lastDotIdx = -1;
+      let lastSettledActive = -2;
+      let lastActiveInset = -1;
+
+      const rawWeights = new Float64Array(total);
+      const visibilities = new Float64Array(total);
+      const hiddenState = new Uint8Array(total);
+
+      const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+      const smoothstep = (t: number) => {
+        const c = clamp(t, 0, 1);
+        return c * c * (3 - 2 * c);
+      };
+      const lerp = (a: number, b: number, t: number) => a + (b - a) * smoothstep(t);
+
+      const weightForDistance = (d: number, isMobile: boolean) => {
+        if (isMobile) {
+          if (d < 1) return lerp(6.0, 2.1, d);
+          if (d < 2) return lerp(2.1, 0.78, d - 1);
+          if (d < 3) return lerp(0.78, 0, d - 2);
+          return 0;
+        }
+        if (d < 1) return lerp(5.2, 2.2, d);
+        if (d < 2) return lerp(2.2, 1.05, d - 1);
+        if (d < 3) return lerp(1.05, 0.58, d - 2);
+        return 0.58;
+      };
+
+      const visForDistance = (d: number, isMobile: boolean) =>
+        isMobile ? clamp(1 - Math.max(0, d - 2.0) / 0.85, 0, 1) : 1;
+
+      const computeMaxHeroW = (trackW: number, isMobile: boolean, gap: number) => {
+        if (total <= 1) return trackW;
+        let sumW = 0;
+        let sumGap = 0;
+        let prevV = visForDistance(0, isMobile);
+        const w0 = weightForDistance(0, isMobile);
+        sumW += w0;
+        for (let i = 1; i < total; i++) {
+          const v = visForDistance(i, isMobile);
+          sumW += weightForDistance(i, isMobile);
+          sumGap += gap * Math.min(prevV, v);
+          prevV = v;
+        }
+        const avail = Math.max(0, trackW - sumGap);
+        return Math.ceil((w0 / Math.max(sumW, 0.0001)) * avail) + 2;
+      };
+
+      const render = () => {
+        if (cachedTrackW <= 0) return;
+
+        const isMobile = isMobileCached;
+        const gap = gapCached;
+        const radius = radiusCached;
+        const clampedIndex = clamp(Math.round(pos), 0, total - 1);
+        const settledActive = Math.abs(pos - clampedIndex) < 0.2 ? clampedIndex : -1;
+
+        let totalW = 0;
+        let totalGap = 0;
+        for (let i = 0; i < total; i++) {
+          const d = Math.abs(i - pos);
+          const w = weightForDistance(d, isMobile);
+          const v = visForDistance(d, isMobile);
+          rawWeights[i] = w;
+          visibilities[i] = v;
+          totalW += w;
+          if (i > 0) {
+            totalGap += gap * Math.min(visibilities[i - 1], v);
+          }
+        }
+
+        const availW = Math.max(0, cachedTrackW - totalGap);
+        let cursorX = 0;
+
+        for (let i = 0; i < total; i++) {
+          const item = items[i];
+          const v = visibilities[i];
+          const w = totalW > 0 ? (rawWeights[i] / totalW) * availW : 0;
+
+          if (w < 0.75 || v < 0.02) {
+            if (!hiddenState[i]) {
+              hiddenState[i] = 1;
+              item.classList.add('is-hidden');
+              item.style.opacity = '0';
+              const selBtn = selects[i];
+              if (selBtn) selBtn.tabIndex = -1;
+            }
+            if (i < total - 1) {
+              cursorX += w + gap * Math.min(v, visibilities[i + 1]);
+            }
+            continue;
+          }
+
+          if (hiddenState[i]) {
+            hiddenState[i] = 0;
+            item.classList.remove('is-hidden');
+            const selBtn = selects[i];
+            if (selBtn) selBtn.tabIndex = 0;
+          }
+
+          const crop = Math.max(0, (boxW - w) * 0.5);
+          const tx = cursorX - crop;
+          item.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
+          item.style.clipPath =
+            crop < 0.25
+              ? `inset(0px round ${radius}px)`
+              : `inset(0px ${crop.toFixed(1)}px 0px ${crop.toFixed(1)}px round ${radius}px)`;
+
+          if (v < 0.999) {
+            item.style.opacity = v.toFixed(3);
+          } else if (item.style.opacity !== '') {
+            item.style.opacity = '';
+          }
+
+          if (i === settledActive && Math.abs(crop - lastActiveInset) > 0.4) {
+            lastActiveInset = crop;
+            item.style.setProperty('--m3ec-inset', `${crop.toFixed(1)}px`);
+          }
+
+          if (i < total - 1) {
+            cursorX += w + gap * Math.min(v, visibilities[i + 1]);
+          }
+        }
+
+        if (settledActive !== lastSettledActive) {
+          lastSettledActive = settledActive;
+          lastActiveInset = -1;
+          for (let i = 0; i < total; i++) {
+            const active = i === settledActive;
+            items[i].classList.toggle('is-active', active);
+            const zoomBtn = zooms[i];
+            if (zoomBtn) zoomBtn.tabIndex = active ? 0 : -1;
+            const overlay = overlays[i];
+            if (overlay) overlay.setAttribute('aria-hidden', String(!active));
+          }
+        }
+
+        if (clampedIndex !== lastDotIdx) {
+          lastDotIdx = clampedIndex;
+          for (let i = 0; i < total; i++) {
+            const active = i === clampedIndex;
+            const selBtn = selects[i];
+            if (selBtn) selBtn.setAttribute('aria-pressed', String(active));
+            const dot = dots[i];
+            if (dot) {
+              dot.classList.toggle('is-active', active);
+              dot.setAttribute('aria-selected', String(active));
+            }
+          }
+          if (counterEl) {
+            counterEl.textContent = `${clampedIndex + 1} / ${total}`;
+          }
+        }
+      };
+
+      const updateMetrics = () => {
+        const width = track.clientWidth;
+        if (width <= 0) return;
+        cachedTrackW = width;
+        isMobileCached = mobileQuery.matches;
+        gapCached = isMobileCached ? 6 : 8;
+        radiusCached = isMobileCached ? 24 : 28;
+        boxW = computeMaxHeroW(cachedTrackW, isMobileCached, gapCached);
+        lastActiveInset = -1;
+        track.style.setProperty('--m3ec-box-w', `${boxW}px`);
+        track.classList.add('is-composited');
+        render();
+      };
+
+      const spring = createSpringDriver({
+        stiffness: 240,
+        damping: 30,
+        restDelta: 0.0015,
+        restSpeed: 0.005,
+        signal,
+        onUpdate: (nextPos) => {
+          pos = nextPos;
+          render();
+        },
+      });
+
+      const stopSpring = () => spring.stop();
+
+      const animateTo = (nextIdx: number, initialVel = 0) => {
+        const wrapped = ((nextIdx % total) + total) % total;
+        targetIndex = wrapped;
+        spring.start(pos, targetIndex, initialVel);
+      };
+
+      const getStepPx = () => clamp((cachedTrackW || track.clientWidth) * 0.36, 120, 300);
+
+      const rubberBand = (raw: number) => {
+        if (raw < 0) return raw * 0.32;
+        if (raw > total - 1) return total - 1 + (raw - (total - 1)) * 0.32;
+        return raw;
+      };
+
+      attachContinuousScrub(track, {
+        signal,
+        onStart: () => {
+          stopSpring();
+          window.clearTimeout(wheelSnapTimer);
+          dragStartPos = pos;
+        },
+        onMove: (dx) => {
+          const raw = dragStartPos - dx / getStepPx();
+          pos = clamp(rubberBand(raw), -0.22, total - 1 + 0.22);
+          render();
+        },
+        onEnd: (_dx, velocityX, didDrag) => {
+          if (!didDrag) return;
+          const stepPx = getStepPx();
+          const velPos = (-velocityX * 1000) / stepPx;
+          const projected = pos + velPos * 0.14;
+          const next = clamp(Math.round(projected), 0, total - 1);
+          animateTo(next, clamp(velPos, -12, 12));
+        },
+        onWheelDelta: (deltaX) => {
+          stopSpring();
+          const stepPx = getStepPx();
+          pos = clamp(pos + deltaX / (stepPx * 0.9), 0, total - 1);
+          render();
+          window.clearTimeout(wheelSnapTimer);
+          wheelSnapTimer = window.setTimeout(() => {
+            animateTo(clamp(Math.round(pos), 0, total - 1));
+          }, 130);
+        },
+      });
+
+      const ro = new ResizeObserver(() => updateMetrics());
+      ro.observe(track);
+      mobileQuery.addEventListener('change', updateMetrics, { signal });
+      updateMetrics();
+
+      selects.forEach((btn, i) => {
+        btn.addEventListener(
+          'focus',
+          () => {
+            if (btn.matches(':focus-visible') && i !== targetIndex) {
+              animateTo(i);
+            }
+          },
+          { signal }
+        );
+        btn.addEventListener(
+          'click',
+          () => {
+            const settledIdx = clamp(Math.round(pos), 0, total - 1);
+            if (i === settledIdx && Math.abs(pos - settledIdx) < 0.24) {
+              zooms[i]?.click();
+            } else {
+              animateTo(i);
+            }
+          },
+          { signal }
+        );
+      });
+
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => animateTo(i), { signal });
+      });
+
+      prevBtn?.addEventListener('click', () => animateTo(targetIndex - 1), { signal });
+      nextBtn?.addEventListener('click', () => animateTo(targetIndex + 1), { signal });
+
+      root.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            animateTo(targetIndex - 1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            animateTo(targetIndex + 1);
+          }
+        },
+        { signal }
+      );
+
+      signal.addEventListener(
+        'abort',
+        () => {
+          ro.disconnect();
+          stopSpring();
+          window.clearTimeout(wheelSnapTimer);
+        },
+        { once: true }
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initM3ECarousel);
+</script>

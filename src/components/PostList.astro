@@ -1,0 +1,48 @@
+---
+import type { BlogPost } from '@/utils/posts';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: BlogPost[];
+  id?: string;
+  variant?: 'default' | 'featured' | 'grid';
+  idPrefix?: string;
+  enableTransition?: boolean;
+  emptyText?: string;
+}
+
+const {
+  posts,
+  id,
+  variant = 'default',
+  idPrefix = '',
+  enableTransition = true,
+  emptyText = '暂无文章。',
+} = Astro.props;
+---
+
+{posts.length > 0 ? (
+  <div class="m3-grouped-list" id={id}>
+    {posts.map((post) => (
+      <PostCard
+        post={post}
+        variant={variant}
+        idPrefix={idPrefix}
+        enableTransition={enableTransition}
+      />
+    ))}
+  </div>
+) : (
+  <div class="m3-post-list-empty">{emptyText}</div>
+)}
+
+<style>
+  .m3-post-list-empty {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.95rem;
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+import MaterialIcon, { type MaterialIconName } from './MaterialIcon.astro';
+
+interface Props {
+  title: string;
+  badge?: string;
+  icon?: MaterialIconName;
+}
+
+const { title, badge, icon } = Astro.props;
+---
+
+<div
+  class="m3-tab-panel"
+  role="tabpanel"
+  data-tab-title={title}
+  data-tab-badge={badge}
+>
+  {icon && (
+    <span class="m3-tab-panel__icon" hidden aria-hidden="true">
+      <MaterialIcon name={icon} size={16} />
+    </span>
+  )}
+  <div class="m3-tab-panel__content">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .m3-tab-panel[hidden] {
+    display: none;
+  }
+
+  .m3-tab-panel__content :global(*:first-child) {
+    margin-top: 0;
+  }
+
+  .m3-tab-panel__content :global(*:last-child) {
+    margin-bottom: 0;
+  }
+</style>

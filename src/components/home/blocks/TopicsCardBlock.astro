@@ -1,0 +1,95 @@
+---
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import TagList from '@/components/TagList.astro';
+import type { TopicsCardBlockConfig } from '../types';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<TopicsCardBlockConfig, 'type'> {
+  allTags: { tag: string; count: number }[];
+}
+
+const {
+  allTags,
+  title,
+  subtitle,
+  limit,
+  variant = 'bento',
+  showAllButton = true,
+} = Astro.props;
+
+const defaultLimit = variant === 'editorial' ? 12 : 10;
+const tags = allTags.slice(0, limit ?? defaultLimit);
+const resolvedTitle =
+  title ?? (variant === 'editorial' ? '话题索引' : tt('home.topics'));
+const resolvedSubtitle = subtitle;
+const headingClass = variant === 'editorial' ? 'm3-title-lg' : 'm3-headline-lg';
+---
+
+{tags.length > 0 && (
+  <section class:list={['m3-topics-card', `m3-topics-card--${variant}`]} aria-label={resolvedTitle}>
+    <div class="m3-topics-card__head">
+      <div>
+        <h2 class:list={[headingClass, 'm3-topics-card__title', { 'has-sub': Boolean(resolvedSubtitle) }]}>
+          {resolvedTitle}
+        </h2>
+        {resolvedSubtitle && <p class="m3-topics-card__sub">{resolvedSubtitle}</p>}
+      </div>
+      {showAllButton && (
+        <md-text-button href="/tags" trailing-icon>
+          <span>{tt('home.allTagsCount', { count: allTags.length })}</span>
+          <MaterialIcon name="arrow_outward" size={18} slot="icon" />
+        </md-text-button>
+      )}
+    </div>
+    <TagList tags={tags} ariaLabel={resolvedTitle} />
+  </section>
+)}
+
+<style>
+  .m3-topics-card {
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    --md-assist-chip-elevated-container-color: var(--md-sys-color-surface-container-lowest);
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+  }
+
+  .m3-topics-card--editorial {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    gap: 1.1rem;
+  }
+
+  .m3-topics-card--compact {
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    gap: 1.2rem;
+  }
+
+  .m3-topics-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  .m3-topics-card__title {
+    margin: 0;
+  }
+
+  .m3-topics-card__title.has-sub {
+    margin-bottom: 0.35rem;
+  }
+
+  .m3-topics-card__head :global(md-text-button) {
+    --md-text-button-label-text-color: var(--md-sys-color-primary);
+    --md-text-button-icon-color: var(--md-sys-color-primary);
+  }
+
+  .m3-topics-card__sub {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.95rem;
+  }
+</style>

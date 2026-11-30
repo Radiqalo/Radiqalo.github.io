@@ -1,0 +1,627 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { Image } from 'astro:assets';
+import 'katex/dist/katex.min.css';
+import BaseLayout from './BaseLayout.astro';
+import ExpressiveShape from '@/components/ExpressiveShape.astro';
+import ReadingProgress from '@/components/ReadingProgress.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import PostMeta from '@/components/PostMeta.astro';
+import TagList from '@/components/TagList.astro';
+import AuthorCard from '@/components/AuthorCard.astro';
+import RelatedPosts from '@/components/RelatedPosts.astro';
+import Callout from '@/components/Callout.astro';
+import GiscusComments from '@/components/GiscusComments.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+import { formatDate, getPostStats, type BlogPost } from '@/utils/posts';
+
+interface Props {
+  post: BlogPost;
+  headings: MarkdownHeading[];
+  prevPost?: BlogPost | null;
+  nextPost?: BlogPost | null;
+  relatedPosts?: BlogPost[];
+}
+
+const { post, headings, prevPost, nextPost, relatedPosts = [] } = Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  category,
+  tags,
+  readingTime,
+  accentShape,
+  accentTone,
+  cover,
+  coverAlt,
+  coverCaption,
+} = post.data;
+
+const coverSrc = cover ? (typeof cover === 'string' ? cover : cover.src) : undefined;
+const isAssetCover = cover !== undefined && typeof cover !== 'string';
+const resolvedCoverAlt = coverAlt ?? title;
+
+const postStats = getPostStats(post.body);
+const readTime = readingTime ?? postStats.readingTime;
+const hasToc = headings.some(
+  (h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label'
+);
+
+const outdatedDaysThreshold = SITE.post.outdatedDays;
+const referenceDate = updatedDate ?? pubDate;
+const ageInDays = Math.floor((Date.now() - referenceDate.valueOf()) / 86_400_000);
+const isOutdated =
+  typeof outdatedDaysThreshold === 'number' &&
+  outdatedDaysThreshold > 0 &&
+  ageInDays >= outdatedDaysThreshold;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={coverSrc}
+  ogType="article"
+  headings={headings}
+  article={{
+    publishedTime: pubDate,
+    modifiedTime: updatedDate,
+    section: category,
+    tags,
+    image: coverSrc,
+  }}
+>
+  <ReadingProgress />
+
+  <article class="m3-container m3-article-page" data-pagefind-body>
+    <!-- Expressive Article Hero -->
+    <header class:list={['m3-article-hero', `m3-article-hero--${accentTone}`]} data-morph-trigger>
+      <div class="m3-article-hero__content">
+        <div data-pagefind-ignore="all">
+          <PostMeta
+            category={category}
+            pubDate={pubDate}
+            updatedDate={updatedDate}
+            wordCount={postStats.wordCountText}
+            readingTime={readTime}
+            variant="hero"
+            linkCategory
+          />
+        </div>
+
+        <h1
+          class="m3-display-lg m3-article-hero__title"
+          data-pagefind-meta="title"
+        >{title}</h1>
+        <p class="m3-article-hero__desc" data-pagefind-meta="description">{description}</p>
+
+        <div data-pagefind-ignore="all">
+          <TagList tags={tags} surface="hero" />
+        </div>
+      </div>
+
+      <div class="m3-article-hero__art" aria-hidden="true">
+        <div>
+          <ExpressiveShape shape={accentShape} morphTo="auto" tone={accentTone} appearance="solid" size={136}>
+            <MaterialIcon name="auto_stories" size={40} />
+          </ExpressiveShape>
+        </div>
+      </div>
+    </header>
+
+    {cover && coverSrc && (
+      <figure class="m3-article-cover">
+        <button
+          type="button"
+          class="m3-article-cover__zoom"
+          data-lightbox-src={coverSrc}
+          data-lightbox-alt={resolvedCoverAlt}
+          data-lightbox-caption={coverCaption ?? resolvedCoverAlt}
+          aria-label={tt('post.coverZoomAria', { title: resolvedCoverAlt })}
+        >
+          {isAssetCover && typeof cover !== 'string' ? (
+            <Image
+              src={cover}
+              alt={resolvedCoverAlt}
+              sizes="(max-width: 1120px) 100vw, 1080px"
+              loading="eager"
+              decoding="async"
+            />
+          ) : (
+            <img src={coverSrc} alt={resolvedCoverAlt} loading="eager" decoding="async" />
+          )}
+          <span class="m3-article-cover__pill m3-zoom-pill" aria-hidden="true">
+            <MaterialIcon name="zoom_in" size={18} />
+          </span>
+        </button>
+        {coverCaption && <figcaption class="m3-article-cover__caption">{coverCaption}</figcaption>}
+      </figure>
+    )}
+
+    <!-- Article Body -->
+    <div class="m3-article-main">
+      {hasToc && (
+        <div class="m3-article-toc-inline" data-pagefind-ignore="all">
+          <TableOfContents headings={headings} variant="inline" />
+        </div>
+      )}
+      <div class="m3-prose m3-article-body" id="m3-article-body">
+        {isOutdated && (
+          <Callout type="warning" title={tt('post.outdatedTitle')}>
+            {tt('post.outdatedBody', { date: formatDate(referenceDate), days: ageInDays })}
+          </Callout>
+        )}
+        <slot />
+      </div>
+    </div>
+
+    <div data-pagefind-ignore="all">
+      {SITE.post.showShareBar && (
+        <div class="m3-post-share">
+          <span class="m3-post-share__label">{tt('post.share')}</span>
+          <div class="m3-post-share__actions" data-share-split>
+            <div class="m3-split-btn m3-split-btn--tonal" role="group" aria-label={tt('post.share')}>
+              <button
+                type="button"
+                class="m3-split-btn__lead"
+                data-copy-post-link
+                data-copy-label={tt('post.copyLink')}
+                data-copied-label={tt('post.copiedLink')}
+              >
+                <md-ripple></md-ripple>
+                <MaterialIcon name="link" size={18} />
+                <span data-copy-post-text>{tt('post.copyLink')}</span>
+              </button>
+              <button
+                type="button"
+                class="m3-split-btn__trail"
+                id="m3-share-menu-btn"
+                data-share-menu-btn
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="m3-share-popover"
+                aria-label={tt('post.shareMoreAria')}
+                title={tt('post.shareMoreAria')}
+              >
+                <md-ripple></md-ripple>
+                <MaterialIcon name="keyboard_arrow_down" size={18} class="m3-split-btn__chevron" />
+              </button>
+            </div>
+
+            <div
+              class="m3-share-popover m3-popover-surface"
+              id="m3-share-popover"
+              data-share-menu
+              role="menu"
+              hidden
+            >
+              <div class="m3-grouped-list m3-grouped-list--compact">
+                <button
+                  type="button"
+                  class="m3-grouped-item m3-share-menu__item"
+                  role="menuitem"
+                  data-share-markdown
+                  data-post-title={title}
+                >
+                  <md-ripple></md-ripple>
+                  <MaterialIcon name="markdown" size={18} />
+                  <span>{tt('post.copyMarkdown')}</span>
+                </button>
+                <button
+                  type="button"
+                  class="m3-grouped-item m3-share-menu__item"
+                  role="menuitem"
+                  data-share-native
+                  data-post-title={title}
+                  data-post-desc={description}
+                >
+                  <md-ripple></md-ripple>
+                  <MaterialIcon name="share" size={18} />
+                  <span>{tt('post.nativeShare')}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {SITE.post.showAuthorCard && <AuthorCard variant="article" />}
+
+      <div class="m3-article-connections" data-article-connections>
+        {SITE.post.showRelatedPosts && relatedPosts.length > 0 && (
+          <RelatedPosts posts={relatedPosts} />
+        )}
+
+        <!-- Prev / Next Navigation -->
+        {(prevPost || nextPost) && (
+          <nav class="m3-post-nav" aria-label={tt('post.navAria')}>
+            {prevPost && (
+              <a
+                href={`/blog/${prevPost.id}`}
+                class="m3-post-nav__card m3-post-nav__card--prev"
+                data-vt-direction="backward"
+              >
+                <md-elevation></md-elevation>
+                <md-ripple></md-ripple>
+                <span class="m3-post-nav__label">
+                  <MaterialIcon name="arrow_back" size={16} />
+                  <span>{tt('post.prevPost')}</span>
+                </span>
+                <span class="m3-post-nav__title">{prevPost.data.title}</span>
+              </a>
+            )}
+            {nextPost && (
+              <a
+                href={`/blog/${nextPost.id}`}
+                class="m3-post-nav__card m3-post-nav__card--next"
+                data-vt-direction="forward"
+              >
+                <md-elevation></md-elevation>
+                <md-ripple></md-ripple>
+                <span class="m3-post-nav__label">
+                  <span>{tt('post.nextPost')}</span>
+                  <MaterialIcon name="arrow_forward" size={16} />
+                </span>
+                <span class="m3-post-nav__title">{nextPost.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </div>
+
+      {post.data.comments !== false && <GiscusComments />}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .m3-article-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.75rem, 4vw, 3.25rem);
+    border-radius: var(--md-sys-shape-group-outer);
+    margin-bottom: clamp(2rem, 4vw, 2.75rem);
+    overflow: hidden;
+    transition:
+      background-color var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized),
+      color var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized);
+  }
+
+  .m3-article-hero--primary {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-article-hero--secondary {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-article-hero--tertiary {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .m3-article-hero__content {
+    min-width: 0;
+    width: 100%;
+    max-width: 68ch;
+  }
+
+  .m3-article-hero__title {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 1rem;
+  }
+
+  .m3-article-hero__desc {
+    margin: 0 0 1.25rem;
+    font-size: clamp(0.98rem, 2.2vw, 1.1rem);
+    opacity: 0.9;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .m3-article-hero__art {
+    flex-shrink: 0;
+    opacity: 0.92;
+  }
+
+  .m3-article-hero:hover :global(.m3e-shape__svg) {
+    transform: rotate(12deg) scale(1.06);
+  }
+
+  .m3-article-cover {
+    --_cover-pad: 0.75rem;
+    --_cover-radius: var(--md-sys-shape-group-outer);
+    margin: calc(clamp(2rem, 4vw, 2.75rem) * -0.5) 0 clamp(2rem, 4vw, 2.75rem);
+    padding: var(--_cover-pad);
+    border-radius: var(--_cover-radius);
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .m3-article-cover__zoom {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--_cover-radius) - var(--_cover-pad));
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-highest);
+    cursor: zoom-in;
+    aspect-ratio: 21 / 9;
+    max-height: 480px;
+  }
+
+  .m3-article-cover__zoom:focus-visible {
+    outline: 2.5px solid var(--md-sys-color-primary);
+    outline-offset: -3px;
+  }
+
+  .m3-article-cover__zoom :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--md-sys-motion-duration-long) var(--md-sys-motion-emphasized);
+  }
+
+  .m3-article-cover__zoom:hover :global(img) {
+    transform: scale(1.02);
+  }
+
+  .m3-article-cover__caption {
+    padding: 0.6rem 0.5rem 0.25rem;
+    font-size: 0.86rem;
+    color: var(--md-sys-color-on-surface-variant);
+    text-align: center;
+  }
+
+  @media (max-width: 720px) {
+    .m3-article-cover__zoom {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  .m3-article-main {
+    min-width: 0;
+  }
+
+
+  .m3-article-toc-inline {
+    display: none;
+  }
+
+  .m3-post-nav {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-sys-shape-group-gap);
+  }
+
+  .m3-post-share {
+    position: relative;
+    z-index: 20;
+    margin-top: clamp(1.75rem, 4vw, 2.5rem);
+    padding: 0.9rem 1.25rem;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+  }
+
+  .m3-post-share__label {
+    font-family: var(--md-sys-typescale-display-font);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-post-share__actions {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .m3-post-share__actions .m3-split-btn {
+    --_split-lead-pl: 16px;
+    --_split-lead-pr: 18px;
+  }
+
+  .m3-share-popover {
+    position: absolute;
+    --_pop-pad: 0.45rem;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    min-width: 210px;
+    max-width: min(260px, calc(100vw - 2rem));
+    padding: var(--_pop-pad);
+    border-radius: calc(var(--md-sys-shape-corner-lg) + var(--_pop-pad) + 1px);
+    z-index: 40;
+    transform-origin: top right;
+    animation: m3-share-pop-in 220ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-share-popover.is-closing {
+    pointer-events: none;
+    animation: m3-share-pop-out 160ms var(--md-sys-motion-emphasized-accel) forwards;
+  }
+
+  .m3-share-popover[hidden] {
+    display: none;
+  }
+
+  .m3-share-menu__item {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.58rem 0.8rem;
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 70%, transparent);
+    color: var(--md-sys-color-on-surface);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    transition:
+      background-color 150ms ease,
+      border-radius 220ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-share-menu__item:hover {
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  @keyframes m3-share-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92) translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes m3-share-pop-out {
+    from {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.92) translateY(-4px);
+    }
+  }
+
+  .m3-post-nav__card {
+    --m3-post-nav-radius: var(--md-sys-shape-group-outer) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-outer);
+    --md-elevation-level: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: clamp(1.15rem, 2.5vw, 1.5rem);
+    border-radius: var(--m3-post-nav-radius);
+    background-color: var(--md-sys-color-surface-container);
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      border-radius 240ms var(--md-sys-motion-emphasized),
+      background-color 150ms ease;
+  }
+
+  .m3-post-nav__card md-elevation {
+    transition-duration: 220ms;
+    transition-timing-function: var(--md-sys-motion-emphasized);
+  }
+
+  .m3-post-nav__card--next {
+    --m3-post-nav-radius: var(--md-sys-shape-group-inner) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-inner);
+    text-align: right;
+  }
+
+  .m3-post-nav__card:only-child {
+    --m3-post-nav-radius: var(--md-sys-shape-group-outer);
+  }
+
+  .m3-post-nav__card--next:only-child {
+    grid-column: 2;
+  }
+
+  .m3-post-nav__card:hover {
+    --md-elevation-level: 2;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .m3-post-nav__card:active {
+    transform: scale(0.988);
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-post-nav__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-post-nav__card--next .m3-post-nav__label {
+    justify-content: flex-end;
+  }
+
+  .m3-post-nav__title {
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 700;
+    font-size: 1.05rem;
+    text-wrap: balance;
+  }
+
+  @media (max-width: 960px) {
+    .m3-article-toc-inline {
+      display: block;
+    }
+    .m3-article-hero__art :global(.m3e-shape) {
+      width: 96px !important;
+      height: 96px !important;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .m3-article-hero__art {
+      display: none;
+    }
+    .m3-post-nav {
+      grid-template-columns: 1fr;
+    }
+    .m3-post-nav__card {
+      --m3-post-nav-radius: var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner);
+    }
+    .m3-post-nav__card--next {
+      --m3-post-nav-radius: var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer);
+      text-align: left;
+    }
+    .m3-post-nav__card--next .m3-post-nav__label {
+      justify-content: flex-start;
+    }
+    .m3-post-nav__card:only-child,
+    .m3-post-nav__card--next:only-child {
+      --m3-post-nav-radius: var(--md-sys-shape-group-outer);
+      grid-column: 1;
+    }
+  }
+</style>
+
+<script>
+  import { initArticleEnhancements } from '@/utils/articleEnhancements';
+
+  let articleAbort: AbortController | null = null;
+
+  function setupArticlePage() {
+    articleAbort?.abort();
+    articleAbort = new AbortController();
+    initArticleEnhancements(articleAbort.signal);
+  }
+
+  document.addEventListener('astro:page-load', setupArticlePage);
+  document.addEventListener('astro:before-swap', () => {
+    articleAbort?.abort();
+  });
+</script>

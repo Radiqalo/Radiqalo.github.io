@@ -1,0 +1,899 @@
+---
+import type { MarkdownHeading } from "astro";
+import { tt } from "@/i18n";
+import MaterialIcon from "./MaterialIcon.astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+  /** `sidebar` = sticky desktop panel, `inline` = collapsible panel for small screens */
+  variant?: "sidebar" | "inline";
+}
+
+const { headings, variant = "sidebar" } = Astro.props;
+const toc = headings.filter(
+  (h) => h.depth >= 2 && h.depth <= 3 && h.slug !== "footnote-label",
+);
+---
+
+{toc.length > 0 &&
+  (variant === "sidebar" ? (
+    <aside class="m3-toc" aria-label={tt('post.tocAria')}>
+      <div class="m3-toc__header">
+        <span class="m3-toc__title">{tt('post.tocShort')}</span>
+        <span class="m3-toc__pct" data-reading-pct aria-hidden="true">0%</span>
+      </div>
+      <nav class="m3-toc__nav" data-toc-rail-container>
+        <span class="m3-spring-indicator m3-toc__rail" aria-hidden="true" data-toc-rail></span>
+        <span class="m3-spring-indicator m3-toc__bg" aria-hidden="true" data-toc-bg></span>
+        <ul class="m3-grouped-list m3-grouped-list--dense m3-toc__list">
+          {toc.map((h) => (
+            <li
+              class:list={[
+                "m3-grouped-item",
+                "m3-toc__item",
+                { "is-sub": h.depth === 3 },
+              ]}
+            >
+              <a
+                href={`#${h.slug}`}
+                class="m3-toc__link"
+                data-toc-slug={h.slug}
+              >
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
+  ) : (
+    <>
+      <details class="m3-toc-inline" data-toc-inline>
+        <summary class="m3-toc-inline__summary">
+          <MaterialIcon name="toc" size={20} />
+          <span class="m3-toc-inline__label">{tt('post.tocShort')}</span>
+          <span class="m3-toc-inline__count">{tt('post.tocCount', { count: toc.length })}</span>
+          <MaterialIcon
+            name="keyboard_arrow_down"
+            size={22}
+            class="m3-toc-inline__chevron"
+          />
+        </summary>
+        <nav class="m3-toc__nav m3-toc-inline__nav" data-toc-rail-container aria-label={tt('post.tocAria')}>
+          <span class="m3-spring-indicator m3-toc__rail" aria-hidden="true" data-toc-rail></span>
+          <span class="m3-spring-indicator m3-toc__bg" aria-hidden="true" data-toc-bg></span>
+          <ul class="m3-toc-inline__list">
+            {toc.map((h) => (
+              <li class:list={["m3-toc__item", { "is-sub": h.depth === 3 }]}>
+                <a
+                  href={`#${h.slug}`}
+                  class="m3-toc__link"
+                  data-toc-slug={h.slug}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
+
+      <div class="m3-toc-float" data-toc-float>
+        <div
+          id="m3-toc-float-panel"
+          class="m3-toc-float__panel m3-popover-surface"
+          data-toc-float-panel
+          role="region"
+          aria-label={tt('post.tocFloatAria')}
+          hidden
+        >
+          <div class="m3-toc-float__header">
+            <span class="m3-toc__title">{tt('post.tocShort')}</span>
+            <span class="m3-toc-inline__count">{tt('post.tocCount', { count: toc.length })}</span>
+          </div>
+          <nav class="m3-toc__nav" data-toc-rail-container aria-label={tt('post.tocAria')}>
+            <span class="m3-spring-indicator m3-toc__rail" aria-hidden="true" data-toc-rail></span>
+            <span class="m3-spring-indicator m3-toc__bg" aria-hidden="true" data-toc-bg></span>
+            <ul class="m3-grouped-list m3-grouped-list--dense m3-toc__list">
+              {toc.map((h) => (
+                <li
+                  class:list={[
+                    "m3-grouped-item",
+                    "m3-toc__item",
+                    { "is-sub": h.depth === 3 },
+                  ]}
+                >
+                  <a
+                    href={`#${h.slug}`}
+                    class="m3-toc__link"
+                    data-toc-slug={h.slug}
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        <button
+          type="button"
+          class="m3-toc-float__trigger"
+          data-toc-float-trigger
+          aria-expanded="false"
+          aria-controls="m3-toc-float-panel"
+          aria-label={tt('post.tocOpenAria')}
+        >
+          <md-ripple></md-ripple>
+          <MaterialIcon name="toc" size={20} />
+          <span class="m3-toc-float__label" data-toc-active-label>
+            {tt('post.tocOutline')}
+          </span>
+          <span class="m3-toc-float__pct" data-reading-pct aria-hidden="true">0%</span>
+          <MaterialIcon
+            name="keyboard_arrow_up"
+            size={20}
+            class="m3-toc-float__chevron"
+          />
+        </button>
+      </div>
+    </>
+  ))}
+
+<style>
+  .m3-toc {
+    position: sticky;
+    top: 5.5rem;
+    padding: 1.25rem;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: color-mix(
+      in srgb,
+      var(--md-sys-color-surface-container) 94%,
+      transparent
+    );
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--md-sys-elevation-1);
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    transition:
+      top var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized),
+      max-height var(--md-sys-motion-duration-medium)
+        var(--md-sys-motion-emphasized),
+      box-shadow var(--md-sys-motion-duration-medium)
+        var(--md-sys-motion-emphasized),
+      background-color var(--md-sys-motion-duration-short) ease;
+  }
+
+  :global(html[data-reading-body="true"]) .m3-toc {
+    top: 1.5rem;
+    max-height: calc(100dvh - 3rem);
+    box-shadow: var(--md-sys-elevation-2);
+  }
+
+  .m3-toc__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .m3-toc__header .m3-toc__title {
+    margin-bottom: 0;
+  }
+
+  .m3-toc__title {
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 800;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--md-sys-color-on-surface-variant);
+    margin-bottom: 0.85rem;
+  }
+
+  .m3-toc__pct,
+  .m3-toc-float__pct {
+    flex-shrink: 0;
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-toc-float__pct {
+    padding: 0.12rem 0.42rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, var(--md-sys-color-primary-container) 75%, transparent);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-toc__nav {
+    position: relative;
+    padding-left: 0.7rem;
+  }
+
+  .m3-toc__nav::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 3px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, var(--md-sys-color-outline-variant) 42%, transparent);
+    pointer-events: none;
+  }
+
+  .m3-toc__nav :global(.m3-toc__bg) {
+    --_indicator-bg: var(--md-sys-color-primary-container);
+    --_indicator-radius: var(--md-sys-shape-corner-md);
+    z-index: 0;
+  }
+
+  .m3-toc__nav :global(.m3-toc__rail) {
+    --_indicator-bg: var(--md-sys-color-primary);
+    --_indicator-radius: var(--md-sys-shape-corner-full);
+    z-index: 2;
+  }
+
+  .m3-toc__list {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .m3-toc__item {
+    overflow: hidden;
+    transition: border-radius 240ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-toc__item.is-sub .m3-toc__link {
+    padding-left: 1.45rem;
+  }
+
+  .m3-toc__link {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    border-radius: inherit;
+    font-size: 0.86rem;
+    font-weight: 560;
+    font-variation-settings: 'opsz' 16, 'GRAD' 0;
+    color: var(--md-sys-color-on-surface-variant);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      font-variation-settings 220ms var(--md-sys-motion-spring-fast),
+      border-radius 240ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-toc__link:hover:not(.is-active) {
+    background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+    color: var(--md-sys-color-on-surface);
+    font-variation-settings: 'opsz' 16, 'GRAD' 45;
+  }
+
+  .m3-toc__link.is-active {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font-variation-settings: 'opsz' 16, 'GRAD' 90;
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-toc__nav[data-spring-ready="true"] .m3-toc__link.is-active {
+    background-color: transparent;
+  }
+
+  /* Inline (mobile) variant */
+  .m3-toc-inline {
+    margin-bottom: 2rem;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    overflow: hidden;
+  }
+
+  .m3-toc-inline__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.95rem 1.15rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    user-select: none;
+  }
+
+  .m3-toc-inline__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .m3-toc-inline__label {
+    font-family: var(--md-sys-typescale-display-font);
+  }
+
+  .m3-toc-inline__count {
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-toc-inline__summary :global(.m3-toc-inline__chevron) {
+    margin-left: auto;
+    transition: transform var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-toc-inline[open] :global(.m3-toc-inline__chevron) {
+    transform: rotate(180deg);
+  }
+
+  .m3-toc-inline__nav {
+    margin: 0 0.6rem 0.75rem;
+  }
+
+  .m3-toc-inline__list {
+    position: relative;
+    z-index: 1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .m3-toc-inline[open] .m3-toc-inline__list {
+    animation: m3-toc-slide var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-emphasized-decel);
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    .m3-toc-inline::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition:
+        block-size var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized),
+        opacity 200ms ease,
+        content-visibility var(--md-sys-motion-duration-medium) ease allow-discrete;
+    }
+
+    .m3-toc-inline[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+
+    .m3-toc-inline[open] .m3-toc-inline__list {
+      animation: none;
+    }
+  }
+
+  @keyframes m3-toc-slide {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .m3-toc-inline .m3-toc__item {
+    border-radius: var(--md-sys-shape-corner-sm);
+  }
+
+  .m3-toc-inline .m3-toc__link {
+    padding-block: 0.55rem;
+    font-size: 0.92rem;
+  }
+
+  /* Floating mobile/narrow-viewport TOC pill + sheet */
+  .m3-toc-float {
+    position: fixed;
+    left: clamp(1rem, 3vw, 2rem);
+    bottom: clamp(1.25rem, 3vw, 2rem);
+    z-index: 46;
+    max-width: calc(100vw - 6.75rem);
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+    pointer-events: none;
+    transition:
+      opacity var(--md-sys-motion-duration-medium)
+        var(--md-sys-motion-emphasized),
+      transform var(--md-sys-motion-duration-medium)
+        var(--md-sys-motion-spring-spatial);
+  }
+
+  :global(html[data-reading-body="true"]) .m3-toc-float {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  @media (min-width: 961px) {
+    .m3-toc-float {
+      display: none;
+    }
+  }
+
+  .m3-toc-float__trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    height: 48px;
+    padding: 0 1rem 0 0.9rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(
+      in srgb,
+      var(--md-sys-color-surface-container-high) 94%,
+      transparent
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--md-sys-color-on-surface);
+    box-shadow: var(--md-sys-elevation-2);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    overflow: hidden;
+    transition:
+      background-color var(--md-sys-motion-duration-short) ease,
+      color var(--md-sys-motion-duration-short) ease,
+      box-shadow var(--md-sys-motion-duration-short) ease,
+      transform var(--md-sys-motion-duration-short)
+        var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-toc-float.is-open .m3-toc-float__trigger {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    box-shadow: var(--md-sys-elevation-3);
+  }
+
+  .m3-toc-float__trigger:active {
+    transform: scale(0.96);
+  }
+
+  .m3-toc-float__trigger :global(.m3-icon) {
+    flex-shrink: 0;
+  }
+
+  .m3-toc-float__label {
+    display: inline-block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    will-change: transform, opacity;
+  }
+
+  .m3-toc-float__trigger :global(.m3-toc-float__chevron) {
+    flex-shrink: 0;
+    transition: transform var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-toc-float.is-open .m3-toc-float__trigger :global(.m3-toc-float__chevron) {
+    transform: rotate(180deg);
+  }
+
+  .m3-toc-float__panel {
+    position: absolute;
+    --_toc-pad: 0.85rem;
+    bottom: calc(100% + 0.65rem);
+    left: 0;
+    width: min(320px, calc(100vw - 2rem));
+    max-height: min(60dvh, 420px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding: var(--_toc-pad);
+    border-radius: calc(var(--md-sys-shape-corner-md) + var(--_toc-pad) + 1px);
+    transform-origin: bottom left;
+  }
+
+  .m3-toc-float.is-open .m3-toc-float__panel {
+    animation: m3-toc-float-pop var(--md-sys-motion-duration-medium)
+      var(--md-sys-motion-emphasized-decel);
+  }
+
+  @keyframes m3-toc-float-pop {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .m3-toc-float__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .m3-toc-float__header .m3-toc__title {
+    margin-bottom: 0;
+  }
+</style>
+
+<script>
+  import { prefersReducedMotion } from "@/utils/motion";
+  import { createSlidingIndicator, type SlidingIndicator } from "@/utils/springIndicator";
+
+  interface TocRailBinding {
+    container: HTMLElement;
+    rail: SlidingIndicator;
+    bg: SlidingIndicator;
+  }
+
+  let tocAbort: AbortController | null = null;
+  const triggerWidthAnimations = new WeakMap<HTMLElement, Animation>();
+  const labelTextAnimations = new WeakMap<HTMLElement, Animation>();
+
+  function setActiveTocSlug(
+    slug: string,
+    links: NodeListOf<HTMLAnchorElement>,
+    activeLabels: NodeListOf<HTMLElement>,
+    rails: TocRailBinding[],
+    animate = true,
+  ) {
+    let prevIndex = -1;
+    let nextIndex = -1;
+    let activeText = "";
+    links.forEach((l, index) => {
+      if (prevIndex === -1 && l.classList.contains("is-active")) {
+        prevIndex = index;
+      }
+      const active = l.dataset.tocSlug === slug;
+      if (active && nextIndex === -1) {
+        nextIndex = index;
+      }
+      l.classList.toggle("is-active", active);
+      if (active) {
+        l.setAttribute("aria-current", "location");
+        if (!activeText) activeText = l.textContent?.trim() ?? "";
+      } else {
+        l.removeAttribute("aria-current");
+      }
+    });
+
+    const slideDir =
+      prevIndex !== -1 && nextIndex !== -1 && nextIndex < prevIndex ? -1 : 1;
+
+    if (activeText) {
+      activeLabels.forEach((label) => {
+        if (label.textContent === activeText) return;
+        const trigger = label.closest<HTMLElement>("[data-toc-float-trigger]");
+        const shouldAnimate =
+          animate &&
+          !prefersReducedMotion() &&
+          Boolean(trigger && trigger.getClientRects().length > 0);
+
+        if (!shouldAnimate || !trigger) {
+          label.textContent = activeText;
+          return;
+        }
+
+        const oldWidth = trigger.getBoundingClientRect().width;
+        triggerWidthAnimations.get(trigger)?.cancel();
+        label.textContent = activeText;
+        const newWidth = trigger.getBoundingClientRect().width;
+
+        if (Math.abs(newWidth - oldWidth) > 1) {
+          const widthAnim = trigger.animate(
+            [{ width: `${oldWidth}px` }, { width: `${newWidth}px` }],
+            {
+              duration: 280,
+              easing: "cubic-bezier(0.2, 1.2, 0.3, 1)",
+            },
+          );
+          triggerWidthAnimations.set(trigger, widthAnim);
+        }
+
+        labelTextAnimations.get(label)?.cancel();
+        const fromY = slideDir >= 0 ? "7px" : "-7px";
+        const textAnim = label.animate(
+          [
+            {
+              opacity: 0,
+              transform: `translateY(${fromY})`,
+              filter: "blur(1.5px)",
+            },
+            {
+              opacity: 1,
+              transform: "translateY(0)",
+              filter: "blur(0px)",
+            },
+          ],
+          {
+            duration: 240,
+            easing: "cubic-bezier(0.05, 0.7, 0.1, 1)",
+          },
+        );
+        labelTextAnimations.set(label, textAnim);
+      });
+    }
+
+    for (const { container, rail, bg } of rails) {
+      const activeInContainer = container.querySelector<HTMLElement>(
+        ".m3-toc__link.is-active",
+      );
+      rail.moveTo(activeInContainer, animate);
+      bg.moveTo(activeInContainer, animate);
+    }
+
+    const sidebarToc = document.querySelector<HTMLElement>(".m3-toc");
+    const activeSidebarLink = sidebarToc?.querySelector<HTMLElement>(
+      ".m3-toc__link.is-active",
+    );
+    if (sidebarToc && activeSidebarLink) {
+      const boxRect = sidebarToc.getBoundingClientRect();
+      const linkRect = activeSidebarLink.getBoundingClientRect();
+      const pad = 24;
+      let delta = 0;
+      if (linkRect.top < boxRect.top + pad) {
+        delta = -(boxRect.top + pad - linkRect.top);
+      } else if (linkRect.bottom > boxRect.bottom - pad) {
+        delta = linkRect.bottom - (boxRect.bottom - pad);
+      }
+      if (delta !== 0) {
+        sidebarToc.scrollTo({
+          top: sidebarToc.scrollTop + delta,
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+        });
+      }
+    }
+  }
+
+  function initTocHighlight() {
+    tocAbort?.abort();
+    tocAbort = new AbortController();
+    const { signal } = tocAbort;
+
+    const links =
+      document.querySelectorAll<HTMLAnchorElement>("[data-toc-slug]");
+    if (links.length === 0) return;
+
+    const activeLabels = document.querySelectorAll<HTMLElement>(
+      "[data-toc-active-label]",
+    );
+    const rails: TocRailBinding[] = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-toc-rail-container]"),
+    ).map((container) => ({
+      container,
+      rail: createSlidingIndicator({
+        container,
+        indicatorEl: container.querySelector<HTMLElement>("[data-toc-rail]"),
+        fixedX: 0,
+        fixedWidth: 3,
+        insetY: 6,
+        stiffness: 280,
+        damping: 28,
+        sizeStiffness: 300,
+        sizeDamping: 28,
+        signal,
+      }),
+      bg: createSlidingIndicator({
+        container,
+        indicatorEl: container.querySelector<HTMLElement>("[data-toc-bg]"),
+        stretch: false,
+        stiffness: 280,
+        damping: 28,
+        sizeStiffness: 300,
+        sizeDamping: 28,
+        signal,
+      }),
+    }));
+
+    const slugs = Array.from(
+      new Set(Array.from(links).map((l) => l.dataset.tocSlug || "")),
+    );
+    const headings = slugs
+      .map((slug) => document.getElementById(slug))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    const resolveActiveSlug = (): string => {
+      if (headings.length === 0) return "";
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        return headings[headings.length - 1].id;
+      }
+      const cutoff = Math.max(120, window.innerHeight * 0.28);
+      let activeId = headings[0].id;
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top <= cutoff) activeId = h.id;
+        else break;
+      }
+      return activeId;
+    };
+
+    let currentSlug = resolveActiveSlug();
+    if (currentSlug) {
+      setActiveTocSlug(currentSlug, links, activeLabels, rails, false);
+    }
+
+    let clickLocked = false;
+    let lockTimer: number | null = null;
+    const clearClickLock = () => {
+      clickLocked = false;
+      if (lockTimer !== null) {
+        window.clearTimeout(lockTimer);
+        lockTimer = null;
+      }
+    };
+
+    links.forEach((link) => {
+      link.addEventListener(
+        "click",
+        () => {
+          const slug = link.dataset.tocSlug;
+          if (!slug) return;
+          clearClickLock();
+          clickLocked = true;
+          lockTimer = window.setTimeout(clearClickLock, 700);
+          currentSlug = slug;
+          setActiveTocSlug(slug, links, activeLabels, rails, true);
+        },
+        { signal },
+      );
+    });
+
+    let scrollRaf = 0;
+    const syncFromScroll = () => {
+      scrollRaf = 0;
+      if (clickLocked) return;
+      const nextSlug = resolveActiveSlug();
+      if (nextSlug && nextSlug !== currentSlug) {
+        currentSlug = nextSlug;
+        setActiveTocSlug(nextSlug, links, activeLabels, rails, true);
+      }
+    };
+
+    const onScroll = () => {
+      if (clickLocked || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(syncFromScroll);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true, signal });
+    window.addEventListener("wheel", clearClickLock, { passive: true, signal });
+    window.addEventListener("touchstart", clearClickLock, { passive: true, signal });
+    window.addEventListener("scrollend", clearClickLock, { passive: true, signal });
+    window.addEventListener("resize", onScroll, { passive: true, signal });
+
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearClickLock();
+        if (scrollRaf) {
+          cancelAnimationFrame(scrollRaf);
+          scrollRaf = 0;
+        }
+      },
+      { once: true },
+    );
+
+    // Collapse the inline (mobile) TOC after jumping to a section; snap indicators when expanded
+    document
+      .querySelectorAll<HTMLDetailsElement>("[data-toc-inline]")
+      .forEach((details) => {
+        details.addEventListener(
+          "toggle",
+          () => {
+            if (!details.open) return;
+            const binding = rails.find((r) => details.contains(r.container));
+            const active = details.querySelector<HTMLElement>(".m3-toc__link.is-active");
+            binding?.rail.snap(active);
+            binding?.bg.snap(active);
+          },
+          { signal },
+        );
+        details.addEventListener(
+          "click",
+          (e) => {
+            if ((e.target as HTMLElement).closest("a")) details.open = false;
+          },
+          { signal },
+        );
+      });
+
+    // Floating mobile/narrow TOC drawer toggle & auto-dismiss
+    const floatWrap = document.querySelector<HTMLElement>("[data-toc-float]");
+    const floatTrigger = floatWrap?.querySelector<HTMLButtonElement>(
+      "[data-toc-float-trigger]",
+    );
+    const floatPanel = floatWrap?.querySelector<HTMLElement>(
+      "[data-toc-float-panel]",
+    );
+
+    if (floatWrap && floatTrigger && floatPanel) {
+      const floatRail = rails.find((r) => floatPanel.contains(r.container));
+      const setFloatOpen = (open: boolean) => {
+        floatPanel.hidden = !open;
+        floatWrap.classList.toggle("is-open", open);
+        floatTrigger.setAttribute("aria-expanded", String(open));
+        if (open) {
+          const active = floatPanel.querySelector<HTMLElement>(".m3-toc__link.is-active");
+          floatRail?.rail.snap(active);
+          floatRail?.bg.snap(active);
+        }
+      };
+
+      floatTrigger.addEventListener(
+        "click",
+        () => {
+          const isOpen = floatWrap.classList.contains("is-open");
+          setFloatOpen(!isOpen);
+        },
+        { signal },
+      );
+
+      floatPanel.addEventListener(
+        "click",
+        (e) => {
+          if ((e.target as HTMLElement).closest("a")) setFloatOpen(false);
+        },
+        { signal },
+      );
+
+      document.addEventListener(
+        "pointerdown",
+        (e) => {
+          if (!floatWrap.classList.contains("is-open")) return;
+          if (!floatWrap.contains(e.target as Node)) setFloatOpen(false);
+        },
+        { signal },
+      );
+
+      document.addEventListener(
+        "keydown",
+        (e) => {
+          if (e.key === "Escape" && floatWrap.classList.contains("is-open")) {
+            setFloatOpen(false);
+            floatTrigger.focus();
+          }
+        },
+        { signal },
+      );
+
+      const readingObserver = new MutationObserver(() => {
+        if (document.documentElement.dataset.readingBody !== "true") {
+          setFloatOpen(false);
+        }
+      });
+      readingObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-reading-body"],
+      });
+      signal.addEventListener(
+        "abort",
+        () => {
+          readingObserver.disconnect();
+          setFloatOpen(false);
+        },
+        { once: true },
+      );
+    }
+  }
+
+  document.addEventListener("astro:page-load", initTocHighlight);
+  document.addEventListener("astro:before-swap", () => tocAbort?.abort());
+</script>

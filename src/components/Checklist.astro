@@ -1,0 +1,38 @@
+---
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  title?: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="m3-checklist">
+  {title && (
+    <div class="m3-checklist__head">
+      <MaterialIcon name="checklist" size={18} />
+      <span>{title}</span>
+    </div>
+  )}
+  <div class="m3-grouped-list m3-grouped-list--compact">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .m3-checklist {
+    margin: 1.5rem 0;
+  }
+
+  .m3-checklist__head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.65rem 0.35rem;
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+</style>

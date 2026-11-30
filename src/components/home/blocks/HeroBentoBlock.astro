@@ -1,0 +1,247 @@
+---
+import AuthorCard from '@/components/AuthorCard.astro';
+import ExpressiveShape from '@/components/ExpressiveShape.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import QuickThemeSwatches from '../QuickThemeSwatches.astro';
+import type { HeroBentoBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<HeroBentoBlockConfig, 'type'> {
+  posts: BlogPost[];
+  categories: { category: string; count: number }[];
+  allTags: { tag: string; count: number }[];
+}
+
+const {
+  posts,
+  categories,
+  allTags,
+  badge = 'Material 3 Expressive',
+  showAuthorCard = true,
+  showStatsCard = true,
+} = Astro.props;
+
+const hasSidebar = showAuthorCard || showStatsCard;
+---
+
+<section
+  class:list={['m3-bento-hero', { 'm3-bento-hero--single': !hasSidebar }]}
+  aria-label="欢迎"
+>
+  <div class="m3-hero-main m3-enter" data-morph-trigger>
+    {badge && (
+      <div class="m3-hero-badge">
+        <span class="m3-hero-dot" aria-hidden="true"></span>
+        <span>{badge}</span>
+      </div>
+    )}
+    <h1 class="m3-display-xl m3-hero-title">
+      有温度的排版，<br />
+      充满<span class="m3-hero-highlight">表现力</span>的表达。
+    </h1>
+    <p class="m3-hero-lead">
+      {SITE.description}
+    </p>
+    <div class="m3-hero-cta">
+      <div class="m3-split-btn" role="group" aria-label={tt('home.ctaBrowse')}>
+        <a href="/blog" class="m3-split-btn__lead">
+          <md-ripple></md-ripple>
+          <span>{tt('home.ctaBrowse')}</span>
+        </a>
+        <a
+          href="/tags"
+          class="m3-split-btn__trail"
+          aria-label={tt('home.ctaTags')}
+          title={tt('home.ctaTags')}
+        >
+          <md-ripple></md-ripple>
+          <MaterialIcon name="sell" size={18} />
+        </a>
+      </div>
+      <md-filled-tonal-button href="/about">
+        <span>{tt('home.authorMore')}</span>
+      </md-filled-tonal-button>
+    </div>
+
+    <div class="m3-hero-deco" aria-hidden="true">
+      <ExpressiveShape shape="scallop" morphTo="Flower" tone="primary" size={180} />
+    </div>
+  </div>
+
+  {hasSidebar && (
+    <div class="m3-hero-side m3-enter m3-enter--delay-1">
+      {showAuthorCard && <AuthorCard variant="bento" />}
+
+      {showStatsCard && (
+        <div class="m3-bento-card m3-bento-card--surface">
+          <div class="m3-bento-card__kicker">{tt('home.quickPalette')}</div>
+          <QuickThemeSwatches />
+          <div class="m3-bento-stats">
+            <div>
+              <strong>{posts.length}</strong>
+              <span>{tt('home.statPosts')}</span>
+            </div>
+            <div>
+              <strong>{categories.length}</strong>
+              <span>{tt('home.statCategories')}</span>
+            </div>
+            <div>
+              <strong>{allTags.length}</strong>
+              <span>{tt('home.statTags')}</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )}
+</section>
+
+<style>
+  .m3-bento-hero {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 1rem;
+  }
+
+  .m3-bento-hero--single {
+    grid-template-columns: 1fr;
+  }
+
+  .m3-hero-main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(1.4rem, 4.5vw, 3.5rem);
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    overflow: hidden;
+  }
+
+  .m3-hero-deco {
+    position: absolute;
+    right: -36px;
+    bottom: -44px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .m3-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 1.35rem;
+  }
+
+  .m3-hero-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-tertiary);
+  }
+
+  .m3-hero-title {
+    margin: 0 0 1.15rem;
+    font-size: clamp(1.68rem, 5.4vw, 4.25rem);
+  }
+
+  .m3-hero-highlight {
+    color: var(--md-sys-color-primary);
+    position: relative;
+    display: inline-block;
+    font-weight: 850;
+    font-variation-settings: 'wght' 850, 'opsz' 144;
+    transition: transform 280ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-hero-main:hover .m3-hero-highlight {
+    transform: translateY(-1px);
+  }
+
+  .m3-hero-lead {
+    margin: 0 0 1.85rem;
+    font-size: 1.08rem;
+    color: var(--md-sys-color-on-surface-variant);
+    max-width: 48ch;
+  }
+
+  .m3-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .m3-hero-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--md-sys-shape-group-gap);
+  }
+
+  .m3-bento-card {
+    flex: 1;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .m3-bento-card--surface {
+    border-radius: var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .m3-bento-card__kicker {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.78;
+  }
+
+  .m3-bento-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .m3-bento-stats div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .m3-bento-stats strong {
+    font-family: var(--md-sys-typescale-display-font);
+    font-optical-sizing: auto;
+    font-size: clamp(1.65rem, 2.5vw, 2.2rem);
+    font-weight: 800;
+    font-variation-settings: 'wght' 800, 'opsz' 96;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m3-bento-stats span {
+    font-size: 0.78rem;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .m3-bento-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

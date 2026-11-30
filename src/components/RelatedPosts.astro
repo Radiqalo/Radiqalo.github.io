@@ -1,0 +1,195 @@
+---
+import { tt } from '@/i18n';
+import { formatDate, getPostStats, type BlogPost } from '@/utils/posts';
+import ExpressiveShape from './ExpressiveShape.astro';
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  posts: BlogPost[];
+  title?: string;
+}
+
+const { posts, title = tt('post.related') } = Astro.props;
+---
+
+{posts.length > 0 && (
+  <section class="m3-related" aria-labelledby="m3-related-title">
+    <h2 id="m3-related-title" class="m3-headline-lg m3-related__title">{title}</h2>
+    <div class="m3-related__grid">
+      {posts.map((post) => {
+        const stats = getPostStats(post.body);
+        const readTime = post.data.readingTime ?? stats.readingTime;
+        return (
+          <a href={`/blog/${post.id}`} class="m3-related__card" data-morph-trigger>
+            <md-elevation></md-elevation>
+            <md-ripple></md-ripple>
+            <div class="m3-related__top">
+              <ExpressiveShape shape={post.data.accentShape} morphTo="auto" tone={post.data.accentTone} size={44}>
+                <MaterialIcon name="arrow_outward" size={18} class="m3-related__arrow" />
+              </ExpressiveShape>
+              <span class="m3-related__cat">{post.data.category}</span>
+            </div>
+            <h3 class="m3-related__name">{post.data.title}</h3>
+            <div class="m3-related__meta">
+              <time datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+              <span class="m3-related__stat">
+                <MaterialIcon name="notes" size={14} class="m3-related__stat-icon" />
+                <span>{stats.wordCountText}</span>
+              </span>
+              <span class="m3-related__stat">
+                <MaterialIcon name="schedule" size={14} class="m3-related__stat-icon" />
+                <span>{readTime}</span>
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+<style>
+  .m3-related {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .m3-related__title {
+    margin: 0 0 1.25rem;
+  }
+
+  .m3-related__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-sys-shape-group-gap);
+  }
+
+  .m3-related__card {
+    position: relative;
+    --md-elevation-level: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.35rem;
+    border-radius: var(--md-sys-shape-group-inner);
+    background-color: var(--md-sys-color-surface-container);
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial),
+      border-radius 240ms var(--md-sys-motion-emphasized),
+      background-color 150ms ease;
+  }
+
+  .m3-related__card md-elevation {
+    transition-duration: 220ms;
+    transition-timing-function: var(--md-sys-motion-emphasized);
+  }
+
+  .m3-related__card:first-child {
+    border-radius: var(--md-sys-shape-group-outer) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-outer);
+  }
+
+  .m3-related__card:last-child {
+    border-radius: var(--md-sys-shape-group-inner) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-inner);
+  }
+
+  .m3-related__card:only-child {
+    border-radius: var(--md-sys-shape-group-outer);
+  }
+
+  .m3-related__card:hover {
+    --md-elevation-level: 2;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .m3-related__card:active {
+    transform: scale(0.988);
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-related__card :global(.m3-related__arrow) {
+    transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-related__card:hover :global(.m3e-shape__svg) {
+    transform: rotate(20deg) scale(1.08);
+  }
+
+  .m3-related__card:hover :global(.m3-related__arrow) {
+    transform: translate(2px, -2px);
+  }
+
+  .m3-related__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .m3-related__cat {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  .m3-related__name {
+    margin: 0;
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .m3-related__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    margin-top: auto;
+    font-size: 0.8rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-related__meta time {
+    white-space: nowrap;
+  }
+
+  .m3-related__stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    white-space: nowrap;
+  }
+
+  .m3-related__card :global(.m3-related__stat-icon) {
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  @media (max-width: 768px) {
+    .m3-related__grid {
+      grid-template-columns: 1fr;
+    }
+    .m3-related__card:first-child {
+      border-radius: var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner);
+    }
+    .m3-related__card:last-child {
+      border-radius: var(--md-sys-shape-group-inner) var(--md-sys-shape-group-inner) var(--md-sys-shape-group-outer) var(--md-sys-shape-group-outer);
+    }
+    .m3-related__card:only-child {
+      border-radius: var(--md-sys-shape-group-outer);
+    }
+  }
+</style>

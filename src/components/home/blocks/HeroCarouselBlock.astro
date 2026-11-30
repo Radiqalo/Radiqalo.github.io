@@ -1,0 +1,789 @@
+---
+import { Image } from 'astro:assets';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import type { HeroCarouselBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { SITE, type HeroSlide } from '@/data/site';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<HeroCarouselBlockConfig, 'type'> {
+  posts: BlogPost[];
+}
+
+const { posts, showSidebar = true } = Astro.props;
+
+const slides: HeroSlide[] =
+  SITE.heroSlides.length > 0
+    ? SITE.heroSlides
+    : posts
+        .filter((p) => Boolean(p.data.cover))
+        .slice(0, 4)
+        .map((p, idx) => ({
+          badge: p.data.category,
+          title: p.data.title,
+          subtitle: p.data.description,
+          href: `/blog/${p.id}`,
+          ctaLabel: '阅读全文',
+          image: p.data.cover!,
+          imageAlt: p.data.coverAlt ?? p.data.title,
+          tone: idx === 0 ? 'primary' : idx === 1 ? 'secondary' : 'tertiary',
+        }));
+---
+
+{slides.length > 0 && (
+  <section
+    class:list={['m3-hc', { 'm3-hc--single': !showSidebar }]}
+    data-home-hero-carousel
+    role="region"
+    aria-roledescription="轮播"
+    aria-label="多头图焦点展示"
+  >
+    <div class="m3-hc__stage">
+      <div class="m3-hc__media">
+        <div class="m3-hc__track" data-hc-track>
+          {slides.map((slide, idx) => {
+            const isAsset = typeof slide.image !== 'string';
+            return (
+              <a
+                href={slide.href}
+                class:list={['m3-hc__slide-frame', { 'is-active': idx === 0 }]}
+                data-hc-frame={idx}
+                aria-hidden={idx === 0 ? 'false' : 'true'}
+                tabindex={idx === 0 ? undefined : -1}
+              >
+                {isAsset && typeof slide.image !== 'string' ? (
+                  <Image
+                    src={slide.image}
+                    alt={slide.imageAlt}
+                    sizes="(max-width: 920px) 100vw, 720px"
+                    loading="eager"
+                    decoding="async"
+                    draggable="false"
+                  />
+                ) : (
+                  <img
+                    src={slide.image as string}
+                    alt={slide.imageAlt}
+                    loading="eager"
+                    decoding="async"
+                    draggable="false"
+                  />
+                )}
+              </a>
+            );
+          })}
+        </div>
+
+        {slides.length > 1 && (
+          <div class="m3-hc__media-controls">
+            <span class="m3-hc__counter" data-hc-counter aria-live="polite">
+              1 / {slides.length}
+            </span>
+            <div class="m3-hc__nav-group m3-connected-group m3-connected-group--icons">
+              <button
+                type="button"
+                class="m3-hc__nav-btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+                data-hc-prev
+                aria-label={tt('home.carouselPrev')}
+              >
+                <md-ripple></md-ripple>
+                <MaterialIcon name="chevron_left" size={20} />
+              </button>
+              <button
+                type="button"
+                class="m3-hc__nav-btn m3-icon-btn m3-cg-item m3-cg-item--icon"
+                data-hc-next
+                aria-label="下一张头图"
+              >
+                <md-ripple></md-ripple>
+                <MaterialIcon name="chevron_right" size={20} />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div class="m3-hc__captions">
+        {slides.map((slide, idx) => (
+          <div
+            class:list={['m3-hc__caption', `m3-hc__caption--${slide.tone ?? 'primary'}`, { 'is-active': idx === 0 }]}
+            data-hc-caption={idx}
+            hidden={idx !== 0}
+          >
+            <div class="m3-hc__caption-body">
+              <span class="m3-hc__badge">{slide.badge}</span>
+              {idx === 0 ? (
+                <h1 class="m3-headline-lg m3-hc__title">
+                  <a href={slide.href} class="m3-hc__title-link">{slide.title}</a>
+                </h1>
+              ) : (
+                <h2 class="m3-headline-lg m3-hc__title">
+                  <a href={slide.href} class="m3-hc__title-link">{slide.title}</a>
+                </h2>
+              )}
+              <p class="m3-hc__subtitle">{slide.subtitle}</p>
+            </div>
+            <div class="m3-hc__caption-foot">
+              <md-filled-tonal-button href={slide.href}>
+                {slide.ctaLabel ?? '阅读全文'}
+                <MaterialIcon name="arrow_forward" size={18} slot="icon" />
+              </md-filled-tonal-button>
+              {slides.length > 1 && (
+                <div class="m3-hc__dots" role="tablist" aria-label="头图分页指示">
+                  {slides.map((s, dotIdx) => (
+                    <button
+                      type="button"
+                      role="tab"
+                      class:list={['m3-hc__dot', { 'is-active': dotIdx === 0 }]}
+                      data-hc-dot={dotIdx}
+                      aria-selected={dotIdx === 0 ? 'true' : 'false'}
+                      aria-label={`切换到第 ${dotIdx + 1} 张头图：${s.title}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {showSidebar && (
+      <div class="m3-hc__sidebar">
+        <div class="m3-hc__side-head">
+          <span class="m3-hc__side-kicker">{slides.length} 张封面</span>
+          <a href="/blog" class="m3-hc__side-all">
+            全部文章
+            <MaterialIcon name="arrow_outward" size={16} />
+          </a>
+        </div>
+
+        <div class="m3-grouped-list m3-hc__thumbs" role="group" aria-label="选择展示头图">
+          {slides.map((slide, idx) => {
+            const isAsset = typeof slide.image !== 'string';
+            return (
+              <button
+                type="button"
+                class:list={['m3-grouped-item', 'm3-hc__thumb', { 'is-active': idx === 0 }]}
+                data-hc-thumb={idx}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+              >
+                <md-ripple></md-ripple>
+                <div class="m3-hc__thumb-img">
+                  {isAsset && typeof slide.image !== 'string' ? (
+                    <Image
+                      src={slide.image}
+                      alt=""
+                      sizes="120px"
+                      loading="eager"
+                      decoding="async"
+                    />
+                  ) : (
+                    <img src={slide.image as string} alt="" loading="eager" decoding="async" />
+                  )}
+                </div>
+                <div class="m3-hc__thumb-info">
+                  <div class="m3-hc__thumb-top">
+                    <span class="m3-hc__thumb-num">{String(idx + 1).padStart(2, '0')}</span>
+                    <span class="m3-hc__thumb-badge">{slide.badge}</span>
+                  </div>
+                  <div class="m3-hc__thumb-title">{slide.title}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .m3-hc {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(270px, 0.9fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+
+  .m3-hc--single {
+    grid-template-columns: 1fr;
+  }
+
+  .m3-hc__stage {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+    overflow: hidden;
+  }
+
+  .m3-hc__media {
+    position: relative;
+    margin: 0.75rem 0.75rem 0;
+    aspect-ratio: 16 / 10;
+    border-radius: calc(var(--md-sys-shape-group-outer) - 0.75rem);
+    overflow: hidden;
+    contain: layout paint;
+    background-color: var(--md-sys-color-surface-container-highest);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .m3-hc__media.is-dragging,
+  .m3-hc__media.is-dragging .m3-hc__slide-frame {
+    cursor: grabbing;
+  }
+
+  .m3-hc__track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .m3-hc__slide-frame {
+    position: relative;
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+
+  .m3-hc__slide-frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  .m3-hc__media-controls {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 92%, transparent);
+    border: 1px solid var(--md-sys-color-outline-variant);
+    box-shadow: var(--md-sys-elevation-1);
+  }
+
+  .m3-hc__counter {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding-inline: 0.55rem 0.25rem;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-hc__captions {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .m3-hc__caption {
+    padding: 1.25rem 1.45rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 100%;
+  }
+
+  .m3-hc__caption[hidden] {
+    display: none;
+  }
+
+  .m3-hc__caption-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .m3-hc__badge {
+    align-self: flex-start;
+    padding: 0.24rem 0.75rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .m3-hc__caption--secondary .m3-hc__badge {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-hc__caption--tertiary .m3-hc__badge {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .m3-hc__title {
+    margin: 0;
+  }
+
+  .m3-hc__title-link {
+    color: inherit;
+    transition: color 150ms ease;
+  }
+
+  .m3-hc__title-link:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-hc__subtitle {
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .m3-hc__caption-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .m3-hc__dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .m3-hc__dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-outline-variant);
+    transition:
+      width 240ms var(--md-sys-motion-spring-spatial),
+      background-color 180ms ease;
+  }
+
+  .m3-hc__dot::after {
+    content: '';
+    position: absolute;
+    inset: -12px -4px;
+  }
+
+  .m3-hc__dot.is-active {
+    width: 24px;
+    background-color: var(--md-sys-color-primary);
+  }
+
+  .m3-hc__sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .m3-hc__side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 0.25rem;
+  }
+
+  .m3-hc__side-kicker {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-hc__side-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--md-sys-color-primary);
+  }
+
+  .m3-hc__thumbs {
+    flex: 1;
+  }
+
+  .m3-hc__thumb {
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    padding: 0.7rem;
+    text-align: left;
+    background-color: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-radius 220ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-hc__thumb:hover {
+    background-color: var(--md-sys-color-surface-container-high);
+  }
+
+  .m3-hc__thumb.is-active {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    border-radius: var(--md-sys-shape-corner-lg);
+  }
+
+  .m3-hc__thumb.is-active:hover {
+    border-radius: var(--md-sys-shape-corner-md);
+  }
+
+  .m3-hc__thumb-img {
+    width: 88px;
+    height: 58px;
+    border-radius: var(--md-sys-shape-corner-sm);
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-highest);
+    flex-shrink: 0;
+  }
+
+  .m3-hc__thumb-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .m3-hc__thumb-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+
+  .m3-hc__thumb-top {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    opacity: 0.82;
+  }
+
+  .m3-hc__thumb-num {
+    font-family: var(--md-sys-typescale-mono-font);
+    font-weight: 700;
+  }
+
+  .m3-hc__thumb-badge {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+
+  .m3-hc__thumb-title {
+    font-family: var(--md-sys-typescale-display-font);
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.32;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (max-width: 920px) {
+    .m3-hc {
+      grid-template-columns: 1fr;
+    }
+
+    .m3-hc__thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .m3-hc__thumb {
+      border-radius: var(--md-sys-shape-corner-lg) !important;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .m3-hc__media {
+      margin: 0.6rem 0.6rem 0;
+      border-radius: calc(var(--md-sys-shape-group-outer) - 0.6rem);
+    }
+
+    .m3-hc__caption {
+      padding: 1.05rem 1.1rem 1.2rem;
+    }
+
+    .m3-hc__thumbs {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      gap: 0.6rem;
+      padding-bottom: 0.25rem;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .m3-hc__thumbs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .m3-hc__thumb {
+      flex: 0 0 min(260px, 76vw);
+      scroll-snap-align: start;
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: 0.7rem;
+      padding: 0.6rem;
+    }
+
+    .m3-hc__thumb-img {
+      width: 76px;
+      height: 52px;
+    }
+  }
+</style>
+
+<script>
+  import { createSpringDriver, getMotionEasing, prefersReducedMotion } from '@/utils/motion';
+  import { attachContinuousScrub } from '@/utils/swipe';
+
+  let hcAbort: AbortController | null = null;
+
+  function initHomeHeroCarousel() {
+    hcAbort?.abort();
+    hcAbort = new AbortController();
+    const { signal } = hcAbort;
+
+    document.querySelectorAll<HTMLElement>('[data-home-hero-carousel]').forEach((root) => {
+      const mediaEl = root.querySelector<HTMLElement>('.m3-hc__media');
+      const trackEl = root.querySelector<HTMLElement>('[data-hc-track]');
+      const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-hc-frame]'));
+      const captions = Array.from(root.querySelectorAll<HTMLElement>('[data-hc-caption]'));
+      const thumbs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hc-thumb]'));
+      const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hc-dot]'));
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-hc-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-hc-next]');
+      const counterEl = root.querySelector<HTMLElement>('[data-hc-counter]');
+      const total = frames.length;
+      if (total === 0 || !mediaEl || !trackEl) return;
+
+      let activeIndex = 0;
+      let pos = 0;
+      let wheelTimer = 0;
+      let dragStartPos = 0;
+
+      const mobileQuery = window.matchMedia('(max-width: 760px)');
+
+      const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+
+      const rubberBand = (raw: number) => {
+        if (raw < 0) return raw * 0.32;
+        if (raw > total - 1) return total - 1 + (raw - (total - 1)) * 0.32;
+        return raw;
+      };
+
+      const renderTrack = () => {
+        trackEl.style.transform = `translate3d(${-pos * 100}%, 0, 0)`;
+      };
+
+      const spring = createSpringDriver({
+        stiffness: 240,
+        damping: 30,
+        restDelta: 0.0008,
+        restSpeed: 0.01,
+        signal,
+        onUpdate: (nextPos) => {
+          pos = nextPos;
+          renderTrack();
+        },
+      });
+
+      const stopAnim = () => spring.stop();
+
+      const syncUI = (idx: number, animateCaption = true) => {
+        frames.forEach((frame, i) => {
+          const active = i === idx;
+          frame.classList.toggle('is-active', active);
+          frame.setAttribute('aria-hidden', String(!active));
+          if (active) {
+            frame.removeAttribute('tabindex');
+          } else {
+            frame.setAttribute('tabindex', '-1');
+          }
+        });
+
+        captions.forEach((cap, i) => {
+          const active = i === idx;
+          cap.classList.toggle('is-active', active);
+          cap.hidden = !active;
+          if (active && animateCaption && !prefersReducedMotion()) {
+            cap.animate(
+              [
+                { opacity: 0.25, transform: 'translateY(6px)' },
+                { opacity: 1, transform: 'translateY(0)' },
+              ],
+              { duration: 240, easing: getMotionEasing('emphasized') }
+            );
+          }
+        });
+
+        thumbs.forEach((thumb, i) => {
+          const active = i === idx;
+          thumb.classList.toggle('is-active', active);
+          thumb.setAttribute('aria-pressed', String(active));
+        });
+
+        if (mobileQuery.matches) {
+          thumbs[idx]?.scrollIntoView({
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+            inline: 'nearest',
+            block: 'nearest',
+          });
+        }
+
+        dots.forEach((dot, i) => {
+          const active = i === idx;
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute('aria-selected', String(active));
+        });
+
+        if (counterEl) {
+          counterEl.textContent = `${idx + 1} / ${total}`;
+        }
+      };
+
+      const animateTo = (target: number, initialVelocity = 0) => {
+        spring.start(pos, target, initialVelocity);
+      };
+
+      const goTo = (nextIdx: number, initialVelocity = 0) => {
+        const normalized = ((nextIdx % total) + total) % total;
+        const changed = normalized !== activeIndex;
+        activeIndex = normalized;
+        if (changed) {
+          syncUI(activeIndex, true);
+        }
+        animateTo(activeIndex, initialVelocity);
+      };
+
+      let cachedMediaW = mediaEl.clientWidth || 1;
+      const ro = new ResizeObserver(() => {
+        cachedMediaW = mediaEl.clientWidth || 1;
+      });
+      ro.observe(mediaEl);
+
+      attachContinuousScrub(mediaEl, {
+        signal,
+        onStart: () => {
+          stopAnim();
+          if (wheelTimer) {
+            window.clearTimeout(wheelTimer);
+            wheelTimer = 0;
+          }
+          cachedMediaW = mediaEl.clientWidth || 1;
+          dragStartPos = pos;
+        },
+        onMove: (dx) => {
+          pos = rubberBand(dragStartPos - dx / cachedMediaW);
+          renderTrack();
+        },
+        onEnd: (_dx, velocityX, didDrag) => {
+          const width = cachedMediaW || 1;
+          const slideVel = (-velocityX * 1000) / width;
+          if (!didDrag) {
+            animateTo(activeIndex, 0);
+            return;
+          }
+          const projected = pos + slideVel * 0.14;
+          const target = clamp(Math.round(projected), 0, total - 1);
+          const changed = target !== activeIndex;
+          activeIndex = target;
+          if (changed) {
+            syncUI(activeIndex, true);
+          }
+          animateTo(activeIndex, clamp(slideVel, -12, 12));
+        },
+        onWheelDelta: (deltaX) => {
+          stopAnim();
+          const width = cachedMediaW || mediaEl.clientWidth || 1;
+          pos = rubberBand(pos + deltaX / width);
+          renderTrack();
+
+          const nearest = clamp(Math.round(pos), 0, total - 1);
+          if (nearest !== activeIndex) {
+            activeIndex = nearest;
+            syncUI(activeIndex, false);
+          }
+
+          if (wheelTimer) window.clearTimeout(wheelTimer);
+          wheelTimer = window.setTimeout(() => {
+            wheelTimer = 0;
+            const target = clamp(Math.round(pos), 0, total - 1);
+            const changed = target !== activeIndex;
+            activeIndex = target;
+            if (changed) {
+              syncUI(activeIndex, true);
+            }
+            animateTo(activeIndex, 0);
+          }, 130);
+        },
+      });
+
+      signal.addEventListener('abort', () => {
+        ro.disconnect();
+        stopAnim();
+        if (wheelTimer) {
+          window.clearTimeout(wheelTimer);
+          wheelTimer = 0;
+        }
+      });
+
+      prevBtn?.addEventListener('click', () => goTo(activeIndex - 1), { signal });
+      nextBtn?.addEventListener('click', () => goTo(activeIndex + 1), { signal });
+
+      thumbs.forEach((thumb, i) => {
+        thumb.addEventListener('click', () => goTo(i), { signal });
+      });
+
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', () => goTo(i), { signal });
+      });
+
+      root.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            goTo(activeIndex - 1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            goTo(activeIndex + 1);
+          }
+        },
+        { signal }
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initHomeHeroCarousel);
+</script>

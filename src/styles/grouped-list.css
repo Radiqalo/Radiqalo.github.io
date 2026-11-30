@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Material 3 Expressive Grouped List (Unified Outer / Inner Corner System)
+   ========================================================================== */
+.m3-grouped-list {
+  --m3-group-outer: var(--md-sys-shape-group-outer);
+  --m3-group-inner: var(--md-sys-shape-group-inner);
+  --m3-group-hover: var(--md-sys-shape-corner-lg);
+  --m3-group-active: var(--md-sys-shape-corner-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-sys-shape-group-gap);
+}
+
+.m3-grouped-list--compact {
+  --m3-group-outer: var(--md-sys-shape-corner-lg);
+}
+
+.m3-grouped-list--dense {
+  --m3-group-outer: var(--md-sys-shape-corner-md);
+  --m3-group-hover: var(--md-sys-shape-corner-sm);
+  --m3-group-active: var(--md-sys-shape-corner-xs);
+}
+
+.m3-grouped-list > .m3-grouped-item,
+.m3-grouped-list > .m3-card {
+  --m3-group-radius: var(--m3-group-inner);
+  border-radius: var(--m3-group-radius);
+}
+
+.m3-grouped-list > .m3-grouped-item:first-child,
+.m3-grouped-list > .m3-card:first-child {
+  --m3-group-radius: var(--m3-group-outer) var(--m3-group-outer) var(--m3-group-inner) var(--m3-group-inner);
+}
+
+.m3-grouped-list > .m3-grouped-item:last-child,
+.m3-grouped-list > .m3-card:last-child {
+  --m3-group-radius: var(--m3-group-inner) var(--m3-group-inner) var(--m3-group-outer) var(--m3-group-outer);
+}
+
+.m3-grouped-list > .m3-grouped-item:only-child,
+.m3-grouped-list > .m3-card:only-child {
+  --m3-group-radius: var(--m3-group-outer);
+}
+
+.m3-grouped-list > .m3-grouped-item:not(:only-child):hover,
+.m3-grouped-list > .m3-card:not(:only-child):hover {
+  --m3-group-inner: var(--m3-group-hover);
+}
+
+.m3-grouped-list > .m3-grouped-item:only-child:hover,
+.m3-grouped-list > .m3-card:only-child:hover {
+  --m3-group-outer: var(--m3-group-hover);
+}
+
+.m3-grouped-list > .m3-grouped-item:not(:only-child):active,
+.m3-grouped-list > .m3-card:not(:only-child):active {
+  --m3-group-inner: var(--m3-group-active);
+}
+
+.m3-grouped-list > .m3-grouped-item:only-child:active,
+.m3-grouped-list > .m3-card:only-child:active {
+  --m3-group-outer: var(--m3-group-active);
+}
+
+/* Auto-connected consecutive siblings placed outside .m3-grouped-list */
+:not(.m3-grouped-list) > :is(
+  .m3-link-card:has(+ .m3-link-card),
+  .m3-link-card + .m3-link-card,
+  .m3-repo-card:has(+ .m3-repo-card),
+  .m3-repo-card + .m3-repo-card,
+  .m3-accordion:has(+ .m3-accordion),
+  .m3-accordion + .m3-accordion
+) {
+  --m3-group-outer: var(--md-sys-shape-group-outer);
+  --m3-group-inner: var(--md-sys-shape-group-inner);
+  --m3-group-hover: var(--md-sys-shape-corner-lg);
+  --m3-group-active: var(--md-sys-shape-corner-md);
+}
+
+:not(.m3-grouped-list) > :is(
+  .m3-link-card:not(.m3-link-card + .m3-link-card):has(+ .m3-link-card),
+  .m3-repo-card:not(.m3-repo-card + .m3-repo-card):has(+ .m3-repo-card),
+  .m3-accordion:not(.m3-accordion + .m3-accordion):has(+ .m3-accordion)
+) {
+  --m3-group-radius: var(--m3-group-outer) var(--m3-group-outer) var(--m3-group-inner) var(--m3-group-inner);
+  border-radius: var(--m3-group-radius);
+}
+
+:not(.m3-grouped-list) > :is(
+  .m3-link-card + .m3-link-card:has(+ .m3-link-card),
+  .m3-repo-card + .m3-repo-card:has(+ .m3-repo-card),
+  .m3-accordion + .m3-accordion:has(+ .m3-accordion)
+) {
+  --m3-group-radius: var(--m3-group-inner);
+  border-radius: var(--m3-group-radius);
+}
+
+:not(.m3-grouped-list) > :is(
+  .m3-link-card + .m3-link-card:not(:has(+ .m3-link-card)),
+  .m3-repo-card + .m3-repo-card:not(:has(+ .m3-repo-card)),
+  .m3-accordion + .m3-accordion:not(:has(+ .m3-accordion))
+) {
+  --m3-group-radius: var(--m3-group-inner) var(--m3-group-inner) var(--m3-group-outer) var(--m3-group-outer);
+  border-radius: var(--m3-group-radius);
+}
+
+:not(.m3-grouped-list) > :is(
+  .m3-link-card:has(+ .m3-link-card),
+  .m3-link-card + .m3-link-card,
+  .m3-repo-card:has(+ .m3-repo-card),
+  .m3-repo-card + .m3-repo-card,
+  .m3-accordion:has(+ .m3-accordion),
+  .m3-accordion + .m3-accordion
+):hover {
+  --m3-group-inner: var(--m3-group-hover);
+}
+
+:not(.m3-grouped-list) > :is(
+  .m3-link-card:has(+ .m3-link-card),
+  .m3-link-card + .m3-link-card,
+  .m3-repo-card:has(+ .m3-repo-card),
+  .m3-repo-card + .m3-repo-card,
+  .m3-accordion:has(+ .m3-accordion),
+  .m3-accordion + .m3-accordion
+):active {
+  --m3-group-inner: var(--m3-group-active);
+}
+

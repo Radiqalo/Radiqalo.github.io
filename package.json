@@ -1,0 +1,35 @@
+{
+  "name": "m3e-blog",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "A Material 3 Expressive blog template built with Astro",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "template:init": "node scripts/template-sync.mjs init",
+    "template:sync": "node scripts/template-sync.mjs sync",
+    "template:status": "node scripts/template-sync.mjs status"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.0.0",
+    "@astrojs/rss": "^4.0.0",
+    "@astrojs/sitemap": "^3.2.0",
+    "@material-symbols/svg-400": "^0.49.0",
+    "@material/web": "^2.5.0",
+    "astro": "^5.0.0",
+    "katex": "^0.19.1",
+    "material-shapes-ts": "^0.3.0",
+    "mermaid": "^12.3.0",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "simple-icons": "^16.38.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "pagefind": "^1.6.0",
+    "typescript": "^5.9.3"
+  }
+}

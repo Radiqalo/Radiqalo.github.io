@@ -1,0 +1,343 @@
+---
+import type { MDXInstance } from 'astro';
+import 'katex/dist/katex.min.css';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import AuthorCard from '@/components/AuthorCard.astro';
+import DesignShowcase from '@/components/about/DesignShowcase.astro';
+import GiscusComments from '@/components/GiscusComments.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import SocialIcon from '@/components/SocialIcon.astro';
+import { SITE, isSocialIcon, type AboutActionLink } from '@/data/site';
+import { tt } from '@/i18n';
+
+interface UserAboutFrontmatter {
+  title?: string;
+  description?: string;
+  kicker?: string;
+}
+
+type UserAboutModule = Partial<
+  Pick<MDXInstance<UserAboutFrontmatter>, 'Content' | 'frontmatter' | 'getHeadings'>
+>;
+
+const userAboutModules = import.meta.glob<UserAboutModule>('../user/about.{md,mdx}', {
+  eager: true,
+});
+const userAboutModule = Object.entries(userAboutModules).sort(([a], [b]) =>
+  a.endsWith('.mdx') === b.endsWith('.mdx') ? a.localeCompare(b) : a.endsWith('.mdx') ? -1 : 1
+)[0]?.[1];
+const UserAboutContent = userAboutModule?.Content;
+const aboutHeadings = userAboutModule?.getHeadings?.() ?? [];
+
+const about = SITE.about;
+const kicker = about.kicker ?? userAboutModule?.frontmatter?.kicker ?? 'About';
+const heading =
+  about.title ??
+  userAboutModule?.frontmatter?.title ??
+  tt('about.heading', { site: SITE.title });
+const description =
+  about.description ??
+  userAboutModule?.frontmatter?.description ??
+  SITE.description;
+
+const defaultActions: AboutActionLink[] = [
+  { label: tt('about.browsePosts'), href: '/blog', variant: 'filled' },
+  { label: tt('about.friends'), href: '/friends', variant: 'tonal', icon: 'group' },
+  { label: tt('about.components'), href: '/components', variant: 'tonal', icon: 'widgets' },
+  { label: tt('about.timeline'), href: '/archive', variant: 'tonal', icon: 'history' },
+  { label: tt('about.tags'), href: '/tags', variant: 'outlined' },
+];
+
+const showIntroCard = about.introCard.enabled;
+const showStackCard = about.stackCard.enabled;
+const introTitle = about.introCard.title ?? tt('about.templateTitle');
+const introParagraphs = about.introCard.paragraphs;
+const introActions = about.introCard.actions ?? defaultActions;
+
+const stackTitle = about.stackCard.title ?? tt('about.stackTitle');
+const stackChips = about.stackCard.chips;
+const stackHighlights = about.stackCard.highlights;
+---
+
+<BaseLayout
+  title={tt('about.title')}
+  description={heading}
+  headings={aboutHeadings.length > 0 ? aboutHeadings : undefined}
+>
+  <div class="m3-container">
+    <PageHeader
+      kicker={kicker}
+      title={heading}
+      description={description}
+    />
+
+    <section class="m3-about-bento" aria-label={tt('about.title')}>
+      {about.showAuthorCard && <AuthorCard variant="hero" />}
+
+      {UserAboutContent && (
+        <article class="m3-about-card m3-about-card--prose" id="m3-about-prose">
+          <div class="m3-prose">
+            <UserAboutContent />
+          </div>
+        </article>
+      )}
+
+      {showIntroCard && (
+        <article
+          class:list={[
+            'm3-about-card',
+            'm3-about-card--secondary',
+            { 'm3-about-card--full': !showStackCard },
+          ]}
+        >
+          <h2 class="m3-title-lg">{introTitle}</h2>
+          {introParagraphs ? (
+            introParagraphs.map((paragraph) => <p>{paragraph}</p>)
+          ) : (
+            <p>
+              <strong>{SITE.title}</strong> 是一套基于 Astro 5 构建的 Material 3 Expressive 博客模板。它把 M3 Expressive 的核心特征——动态色调层级（Tonal Surfaces）、有机几何（Organic Shapes）、弹性动效（Spring Motion）与高对比度排版——融入零运行时负担的静态博客体验中。
+            </p>
+          )}
+          {introActions.length > 0 && (
+            <div class="m3-about-actions">
+              {introActions.map((action) => {
+                const isExternal = action.external ?? action.href.startsWith('http');
+                const variant = action.variant ?? 'tonal';
+                const target = isExternal ? '_blank' : undefined;
+                const rel = isExternal ? 'noopener noreferrer' : undefined;
+                if (variant === 'filled') {
+                  return (
+                    <md-filled-button href={action.href} target={target} rel={rel}>
+                      {action.icon && (
+                        isSocialIcon(action.icon) ? (
+                          <SocialIcon name={action.icon} size={18} slot="icon" />
+                        ) : (
+                          <MaterialIcon name={action.icon} size={18} slot="icon" />
+                        )
+                      )}
+                      <span>{action.label}</span>
+                    </md-filled-button>
+                  );
+                }
+                if (variant === 'outlined') {
+                  return (
+                    <md-outlined-button href={action.href} target={target} rel={rel}>
+                      {action.icon && (
+                        isSocialIcon(action.icon) ? (
+                          <SocialIcon name={action.icon} size={18} slot="icon" />
+                        ) : (
+                          <MaterialIcon name={action.icon} size={18} slot="icon" />
+                        )
+                      )}
+                      <span>{action.label}</span>
+                    </md-outlined-button>
+                  );
+                }
+                return (
+                  <md-filled-tonal-button href={action.href} target={target} rel={rel}>
+                    {action.icon && (
+                      isSocialIcon(action.icon) ? (
+                        <SocialIcon name={action.icon} size={18} slot="icon" />
+                      ) : (
+                        <MaterialIcon name={action.icon} size={18} slot="icon" />
+                      )
+                    )}
+                    <span>{action.label}</span>
+                  </md-filled-tonal-button>
+                );
+              })}
+            </div>
+          )}
+        </article>
+      )}
+
+      {showStackCard && (
+        <article
+          class:list={[
+            'm3-about-card',
+            'm3-about-card--surface',
+            { 'm3-about-card--full': !showIntroCard },
+          ]}
+        >
+          <h2 class="m3-title-lg">{stackTitle}</h2>
+          {stackChips.length > 0 && (
+            <ul class="m3-about-chips m3-list-reset">
+              {stackChips.map((item) => (
+                <li class="m3-about-chip">{item}</li>
+              ))}
+            </ul>
+          )}
+          {stackHighlights.length > 0 && (
+            <ul class="m3-about-list">
+              {stackHighlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+        </article>
+      )}
+
+      {about.showDesignShowcase && <DesignShowcase />}
+    </section>
+
+    {about.showComments && <GiscusComments title={heading} />}
+  </div>
+</BaseLayout>
+
+<style>
+  .m3-about-bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--md-sys-shape-group-gap);
+  }
+
+  .m3-about-card {
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    border-radius: var(--md-sys-shape-group-inner);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .m3-about-card h2 {
+    margin: 0 0 0.85rem;
+  }
+
+  .m3-about-card p {
+    margin: 0;
+    line-height: 1.75;
+  }
+
+  .m3-about-card p + p {
+    margin-top: 0.75rem;
+  }
+
+  .m3-about-card--full {
+    grid-column: 1 / -1;
+  }
+
+  .m3-about-card--prose {
+    grid-column: 1 / -1;
+    background-color: var(--md-sys-color-surface-container-low);
+  }
+
+  .m3-about-card--prose .m3-prose {
+    max-width: none;
+  }
+
+  .m3-about-card--secondary {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-about-card--surface {
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .m3-about-bento > .m3-about-card--prose:first-child,
+  .m3-about-bento > .m3-about-card--full:first-child,
+  .m3-about-bento > :global(.m3-about-card--showcase:first-child) {
+    border-top-left-radius: var(--md-sys-shape-group-outer);
+    border-top-right-radius: var(--md-sys-shape-group-outer);
+  }
+
+  .m3-about-bento > :global(.m3-author-hero:last-child),
+  .m3-about-bento > .m3-about-card--prose:last-child,
+  .m3-about-bento > .m3-about-card--full:last-child {
+    border-bottom-left-radius: var(--md-sys-shape-group-outer);
+    border-bottom-right-radius: var(--md-sys-shape-group-outer);
+  }
+
+  .m3-about-bento > .m3-about-card--secondary:first-child {
+    border-top-left-radius: var(--md-sys-shape-group-outer);
+  }
+
+  .m3-about-bento > .m3-about-card--secondary:first-child + .m3-about-card--surface {
+    border-top-right-radius: var(--md-sys-shape-group-outer);
+  }
+
+  .m3-about-bento > .m3-about-card--secondary:nth-last-child(2) {
+    border-bottom-left-radius: var(--md-sys-shape-group-outer);
+  }
+
+  .m3-about-bento > .m3-about-card--secondary:nth-last-child(2) + .m3-about-card--surface:last-child {
+    border-bottom-right-radius: var(--md-sys-shape-group-outer);
+  }
+
+  .m3-about-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+
+  .m3-about-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .m3-about-chip {
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-about-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    color: var(--md-sys-color-on-surface-variant);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  @media (max-width: 768px) {
+    .m3-about-bento {
+      grid-template-columns: 1fr;
+    }
+
+    .m3-about-bento > .m3-about-card--secondary:first-child {
+      border-top-right-radius: var(--md-sys-shape-group-outer);
+    }
+
+    .m3-about-bento > .m3-about-card--secondary:first-child + .m3-about-card--surface {
+      border-top-right-radius: var(--md-sys-shape-group-inner);
+    }
+
+    .m3-about-bento > .m3-about-card--secondary:nth-last-child(2) {
+      border-bottom-left-radius: var(--md-sys-shape-group-inner);
+    }
+
+    .m3-about-bento > .m3-about-card--secondary:nth-last-child(2) + .m3-about-card--surface:last-child {
+      border-bottom-left-radius: var(--md-sys-shape-group-outer);
+    }
+  }
+</style>
+
+<script>
+  import { initProseEnhancements } from '@/utils/articleEnhancements';
+
+  let aboutAbort: AbortController | null = null;
+
+  function setupAboutPage() {
+    aboutAbort?.abort();
+    const proseRoot = document.getElementById('m3-about-prose');
+    if (!proseRoot) {
+      aboutAbort = null;
+      return;
+    }
+    aboutAbort = new AbortController();
+    initProseEnhancements(proseRoot, aboutAbort.signal);
+  }
+
+  document.addEventListener('astro:page-load', setupAboutPage);
+  document.addEventListener('astro:before-swap', () => {
+    aboutAbort?.abort();
+  });
+</script>

@@ -1,0 +1,55 @@
+---
+interface Props {
+  tone?: 'outline' | 'primary' | 'tertiary';
+}
+
+const { tone = 'outline' } = Astro.props;
+const patternId = `m3-wavy-${crypto.randomUUID().slice(0, 8)}`;
+---
+
+<div class:list={['m3-wavy-divider', `m3-wavy-divider--${tone}`]} aria-hidden="true">
+  <svg width="100%" height="14" aria-hidden="true">
+    <defs>
+      <pattern id={patternId} width="48" height="14" patternUnits="userSpaceOnUse">
+        <path
+          d="M -24 7 Q -12 13.5, 0 7 T 24 7 T 48 7 T 72 7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </pattern>
+    </defs>
+    <rect width="100%" height="14" fill={`url(#${patternId})`} />
+  </svg>
+</div>
+
+<style>
+  .m3-wavy-divider {
+    width: 100%;
+    height: 14px;
+    margin-block: clamp(1.75rem, 4vw, 2.5rem);
+    opacity: 0.55;
+    overflow: hidden;
+  }
+
+  .m3-wavy-divider svg {
+    display: block;
+    width: 100%;
+    height: 14px;
+  }
+
+  .m3-wavy-divider--outline {
+    color: var(--md-sys-color-outline-variant);
+  }
+
+  .m3-wavy-divider--primary {
+    color: var(--md-sys-color-primary);
+    opacity: 0.35;
+  }
+
+  .m3-wavy-divider--tertiary {
+    color: var(--md-sys-color-tertiary);
+    opacity: 0.35;
+  }
+</style>

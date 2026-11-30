@@ -1,0 +1,129 @@
+---
+import type { NavChildLink } from '@/data/site';
+import { tt } from '@/i18n';
+import { isNavPathActive } from '@/utils/nav';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+
+interface Props {
+  items: NavChildLink[];
+  pathname: string;
+}
+
+const { items, pathname } = Astro.props;
+---
+
+<div class="m3-nav-dropdown m3-popover-surface" data-nav-dropdown-menu role="menu" hidden>
+  <ul class="m3-grouped-list m3-grouped-list--compact m3-nav-dropdown__list m3-list-reset" role="none">
+    {items.map((child) => {
+      const active = isNavPathActive(pathname, child.href);
+      return (
+        <li class="m3-grouped-item m3-nav-dropdown__row" role="none">
+          <a
+            href={child.href}
+            role="menuitem"
+            class:list={['m3-nav-dropdown__item', { 'is-active': active }]}
+            aria-current={active ? 'page' : undefined}
+          >
+            <md-ripple></md-ripple>
+            <MaterialIcon name={child.icon} size={18} />
+            <span>{tt(child.i18nKey)}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</div>
+
+<style>
+  .m3-nav-dropdown {
+    position: absolute;
+    top: calc(100% + 0.65rem);
+    left: 50%;
+    transform-origin: top center;
+    transform: translateX(-50%);
+    --_menu-pad-y: 0.45rem;
+    --_menu-pad-x: 0.38rem;
+    min-width: 168px;
+    padding: var(--_menu-pad-y) var(--_menu-pad-x);
+    border-radius: calc(var(--md-sys-shape-corner-lg) + var(--_menu-pad-x) + 1px) / calc(var(--md-sys-shape-corner-lg) + var(--_menu-pad-y) + 1px);
+    z-index: 60;
+    animation: m3-nav-pop-down 240ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-nav-dropdown::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 0.85rem;
+  }
+
+  .m3-nav-dropdown.is-closing {
+    pointer-events: none;
+    animation: m3-nav-pop-out 180ms var(--md-sys-motion-emphasized-accel) forwards;
+  }
+
+  .m3-nav-dropdown[hidden] {
+    display: none;
+  }
+
+  .m3-nav-dropdown__list {
+    gap: 0.2rem;
+  }
+
+  .m3-nav-dropdown__row {
+    overflow: hidden;
+    background-color: color-mix(in srgb, var(--md-sys-color-surface-container-lowest) 70%, transparent);
+    transition:
+      background-color 150ms ease,
+      border-radius 240ms var(--md-sys-motion-emphasized);
+  }
+
+  .m3-nav-dropdown__row:hover {
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  .m3-nav-dropdown__row:has(.m3-nav-dropdown__item.is-active) {
+    background-color: var(--md-sys-color-secondary-container);
+  }
+
+  .m3-nav-dropdown__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.62rem 0.85rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface);
+    text-decoration: none;
+  }
+
+  .m3-nav-dropdown__item.is-active {
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  @keyframes m3-nav-pop-down {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.92) translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-50%) scale(1) translateY(0);
+    }
+  }
+
+  @keyframes m3-nav-pop-out {
+    from {
+      opacity: 1;
+      transform: translateX(-50%) scale(1) translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.92) translateY(-6px);
+    }
+  }
+</style>

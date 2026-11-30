@@ -1,0 +1,189 @@
+---
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  label: string;
+  hint?: string;
+  checked?: boolean;
+  interactive?: boolean;
+  badge?: string;
+}
+
+const {
+  label,
+  hint,
+  checked = false,
+  interactive = false,
+  badge,
+} = Astro.props;
+---
+
+{interactive ? (
+  <label
+    class:list={['m3-check-item', 'm3-grouped-item', 'is-interactive', { 'is-checked': checked }]}
+    data-check-interactive
+  >
+    <md-ripple></md-ripple>
+    <span class="m3-check-item__control">
+      <md-checkbox checked={checked} touch-target="wrapper"></md-checkbox>
+    </span>
+    <span class="m3-check-item__text">
+      <span class="m3-check-item__label">{label}</span>
+      {hint && <span class="m3-check-item__hint">{hint}</span>}
+    </span>
+    {badge && <span class="m3-check-item__badge">{badge}</span>}
+  </label>
+) : (
+  <div class:list={['m3-check-item', 'm3-grouped-item', { 'is-checked': checked }]}>
+    <span class="m3-check-item__static" aria-hidden="true">
+      {checked ? (
+        <MaterialIcon name="check_circle" size={20} />
+      ) : (
+        <span class="m3-check-item__circle" />
+      )}
+    </span>
+    <span class="m3-check-item__text">
+      <span class="m3-check-item__label">{label}</span>
+      {hint && <span class="m3-check-item__hint">{hint}</span>}
+    </span>
+    {badge && <span class="m3-check-item__badge">{badge}</span>}
+  </div>
+)}
+
+<style>
+  .m3-check-item {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1.15rem;
+    border-radius: var(--m3-group-radius, var(--md-sys-shape-corner-md));
+    background-color: var(--md-sys-color-surface-container-low);
+    transition:
+      background-color 200ms var(--md-sys-motion-emphasized),
+      border-radius 200ms var(--md-sys-motion-emphasized),
+      transform 220ms var(--md-sys-motion-spring-fast);
+  }
+
+  .m3-check-item.is-checked {
+    background-color: color-mix(in srgb, var(--md-sys-color-secondary-container) 42%, var(--md-sys-color-surface-container));
+  }
+
+  .m3-check-item.is-interactive {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .m3-check-item.is-interactive:hover {
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .m3-check-item.is-interactive.is-checked:hover {
+    background-color: color-mix(in srgb, var(--md-sys-color-secondary-container) 56%, var(--md-sys-color-surface-container));
+  }
+
+  .m3-check-item.is-interactive:active {
+    transform: scale(0.992);
+  }
+
+  :global(:not(.m3-grouped-list)) > .m3-check-item.is-interactive:hover {
+    border-radius: var(--md-sys-shape-corner-sm);
+  }
+
+  .m3-check-item__control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .m3-check-item__static {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: var(--md-sys-color-primary);
+    flex-shrink: 0;
+  }
+
+  .m3-check-item__circle {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 2px solid var(--md-sys-color-outline);
+  }
+
+  .m3-check-item__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .m3-check-item__label {
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--md-sys-color-on-surface);
+    transition: color 180ms ease;
+  }
+
+  .m3-check-item.is-checked .m3-check-item__label {
+    color: var(--md-sys-color-on-surface-variant);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, var(--md-sys-color-primary) 70%, currentColor);
+  }
+
+  .m3-check-item__hint {
+    font-size: 0.82rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-check-item__badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.16rem 0.58rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    flex-shrink: 0;
+  }
+</style>
+
+<script>
+  import '@material/web/checkbox/checkbox.js';
+  import { getMotionEasing, prefersReducedMotion } from '@/utils/motion';
+
+  let checklistAbort: AbortController | null = null;
+
+  function initChecklistItems() {
+    checklistAbort?.abort();
+    checklistAbort = new AbortController();
+    const { signal } = checklistAbort;
+
+    document.querySelectorAll<HTMLElement>('[data-check-interactive]').forEach((row) => {
+      const box = row.querySelector<HTMLElement & { checked: boolean }>('md-checkbox');
+      if (!box) return;
+      row.classList.toggle('is-checked', Boolean(box.checked));
+      box.addEventListener(
+        'change',
+        () => {
+          row.classList.toggle('is-checked', Boolean(box.checked));
+          if (!prefersReducedMotion()) {
+            row.animate(
+              [{ transform: 'scale(0.992)' }, { transform: 'scale(1)' }],
+              { duration: 220, easing: getMotionEasing('spring-fast') }
+            );
+          }
+        },
+        { signal }
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initChecklistItems);
+</script>

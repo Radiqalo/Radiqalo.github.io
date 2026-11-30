@@ -1,0 +1,21 @@
+---
+import PostListBlock from './PostListBlock.astro';
+import { SITE } from '@/data/site';
+import type { HomeTemplateProps } from '../types';
+interface Props extends HomeTemplateProps {}
+const { posts, featuredPost, enableTransition = false } = Astro.props;
+---
+<section class="personal-home" aria-label={SITE.title}>
+  <h1 class="sr-only">{SITE.title} — {SITE.subtitle}</h1>
+  <div class="personal-feed">
+    <div class="personal-feed__intro"><span>随笔与记录</span><span>{posts.length} 篇文章 · 慢慢更新</span></div>
+    <PostListBlock posts={posts} featuredPost={featuredPost} title="最近写下的" limit={6} excludeFeatured={false} moreHref="/blog" idPrefix="personal" enableTransition={enableTransition} />
+  </div>
+</section>
+<style>
+  .personal-feed { min-width: 0; }
+  .personal-feed__intro { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--md-sys-color-outline-variant); font-size: .8rem; color: var(--md-sys-color-on-surface-variant); }
+  @media (max-width: 960px) {
+    .personal-feed__intro { flex-wrap: wrap; }
+  }
+</style>

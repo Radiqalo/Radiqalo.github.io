@@ -1,0 +1,225 @@
+---
+import ExpressiveShape from './ExpressiveShape.astro';
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  title: string;
+  bvid?: string;
+  page?: number;
+  src?: string;
+  caption?: string;
+  ratio?: '16/9' | '4/3';
+  poster?: string;
+  tone?: 'primary' | 'secondary' | 'tertiary';
+}
+
+const {
+  title,
+  bvid,
+  page = 1,
+  src,
+  caption,
+  ratio = '16/9',
+  poster,
+  tone = 'primary',
+} = Astro.props;
+
+const isNativeVideo = Boolean(src && /\.(mp4|webm|ogg)(\?.*)?$/i.test(src));
+const bilibiliSrc = bvid
+  ? `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bvid)}&page=${page}&high_quality=1&danmaku=0&autoplay=1`
+  : undefined;
+---
+
+<figure class:list={['m3-video', `m3-video--${tone}`]}>
+  <div class="m3-video__frame" style={`aspect-ratio: ${ratio};`}>
+    {bilibiliSrc ? (
+      <button
+        type="button"
+        class="m3-video__facade"
+        data-video-facade={bilibiliSrc}
+        data-video-title={title}
+        data-morph-trigger
+        aria-label={`播放 Bilibili 视频：${title}`}
+      >
+        <md-ripple></md-ripple>
+        {poster && <img src={poster} alt="" class="m3-video__poster" loading="lazy" />}
+        <div class="m3-video__overlay">
+          <span class="m3-video__source">
+            <MaterialIcon name="live_tv" size={16} />
+            <span>Bilibili {bvid}</span>
+          </span>
+          <span class="m3-video__play">
+            <ExpressiveShape shape="scallop" morphTo="auto" tone={tone} size={64}>
+              <MaterialIcon name="play_arrow" size={30} />
+            </ExpressiveShape>
+          </span>
+          <span class="m3-video__title">{title}</span>
+          <span class="m3-video__hint">点击加载播放器</span>
+        </div>
+      </button>
+    ) : isNativeVideo && src ? (
+      <video src={src} poster={poster} controls playsinline preload="metadata" class="m3-video__el" />
+    ) : src ? (
+      <iframe
+        src={src}
+        title={title}
+        loading="lazy"
+        allowfullscreen
+        class="m3-video__el"
+      />
+    ) : (
+      <div class="m3-video__empty">请提供 bvid 或 src 视频地址</div>
+    )}
+  </div>
+  {caption && <figcaption class="m3-video__caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .m3-video {
+    margin: 1.75rem 0;
+    padding: 0.75rem;
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .m3-video__frame {
+    position: relative;
+    width: 100%;
+    border-radius: calc(var(--md-sys-shape-group-outer) - 0.75rem);
+    overflow: hidden;
+    background-color: var(--md-sys-color-surface-container-highest);
+  }
+
+  .m3-video__el {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .m3-video__facade {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    border-radius: inherit;
+    color: var(--md-sys-color-on-surface);
+    background-color: var(--md-sys-color-surface-container-low);
+    border: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .m3-video__poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+  }
+
+  .m3-video__facade:focus-visible {
+    outline: 2.5px solid var(--md-sys-color-primary);
+    outline-offset: -3px;
+  }
+
+  .m3-video__overlay {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    text-align: center;
+    max-width: 42ch;
+  }
+
+  .m3-video__source {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.72rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .m3-video__play {
+    display: inline-flex;
+    transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-video__facade:hover .m3-video__play {
+    transform: scale(1.08);
+  }
+
+  .m3-video__facade:active .m3-video__play {
+    transform: scale(0.94);
+  }
+
+  .m3-video__title {
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 700;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    line-height: 1.35;
+  }
+
+  .m3-video__hint {
+    font-size: 0.8rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-video__empty {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.9rem;
+  }
+
+  .m3-video__caption {
+    padding: 0.7rem 0.5rem 0.15rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+</style>
+
+<script>
+  let videoAbort: AbortController | null = null;
+
+  function initVideoFacades() {
+    videoAbort?.abort();
+    videoAbort = new AbortController();
+    const { signal } = videoAbort;
+
+    document.querySelectorAll<HTMLButtonElement>('[data-video-facade]').forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const src = btn.dataset.videoFacade;
+          if (!src) return;
+          const iframe = document.createElement('iframe');
+          iframe.src = src;
+          iframe.title = btn.dataset.videoTitle || 'Embedded video';
+          iframe.allowFullscreen = true;
+          iframe.className = 'm3-video__el';
+          iframe.style.width = '100%';
+          iframe.style.height = '100%';
+          iframe.style.border = '0';
+          iframe.style.display = 'block';
+          btn.replaceWith(iframe);
+          iframe.focus({ preventScroll: true });
+        },
+        { signal }
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initVideoFacades);
+</script>

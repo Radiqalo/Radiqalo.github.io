@@ -1,0 +1,144 @@
+---
+import MaterialIcon from './MaterialIcon.astro';
+
+interface Props {
+  label?: string;
+  showControls?: boolean;
+}
+
+const { label = '横向画廊', showControls = true } = Astro.props;
+---
+
+<section
+  class="m3-carousel"
+  data-m3-carousel
+  role="region"
+  aria-roledescription="轮播"
+  aria-label={label}
+>
+  {showControls && (
+    <div class="m3-carousel__controls m3-connected-group m3-connected-group--icons" aria-hidden="false">
+      <button type="button" class="m3-carousel__nav m3-icon-btn m3-cg-item m3-cg-item--icon" data-carousel-prev aria-label="上一张">
+        <md-ripple></md-ripple>
+        <MaterialIcon name="chevron_left" size={20} />
+      </button>
+      <button type="button" class="m3-carousel__nav m3-icon-btn m3-cg-item m3-cg-item--icon" data-carousel-next aria-label="下一张">
+        <md-ripple></md-ripple>
+        <MaterialIcon name="chevron_right" size={20} />
+      </button>
+    </div>
+  )}
+  <div class="m3-carousel__track" tabindex="0">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .m3-carousel {
+    position: relative;
+    margin: 1.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .m3-carousel__controls {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .m3-carousel__track {
+    display: flex;
+    align-items: stretch;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0.25rem;
+    padding: 0.35rem 0.2rem 0.45rem;
+    margin-inline: -0.2rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    border-radius: var(--md-sys-shape-group-outer);
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+
+  .m3-carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .m3-carousel__track.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+  }
+
+  .m3-carousel__track.is-dragging * {
+    cursor: grabbing !important;
+  }
+
+  .m3-carousel__track:focus-visible {
+    outline: 2.5px solid var(--md-sys-color-primary);
+    outline-offset: 4px;
+  }
+</style>
+
+<script>
+  import { attachDragScroll } from '@/utils/swipe';
+
+  let carouselAbort: AbortController | null = null;
+
+  function initCarousels() {
+    carouselAbort?.abort();
+    carouselAbort = new AbortController();
+    const { signal } = carouselAbort;
+
+    document.querySelectorAll<HTMLElement>('[data-m3-carousel]').forEach((root) => {
+      const track = root.querySelector<HTMLElement>('.m3-carousel__track');
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
+      if (!track) return;
+
+      attachDragScroll(track, signal);
+
+      const syncNav = () => {
+        const maxScroll = track.scrollWidth - track.clientWidth - 2;
+        if (prevBtn) prevBtn.disabled = track.scrollLeft <= 2;
+        if (nextBtn) nextBtn.disabled = track.scrollLeft >= maxScroll;
+      };
+
+      const stepScroll = (dir: -1 | 1) => {
+        const delta = Math.max(240, track.clientWidth * 0.72) * dir;
+        track.scrollBy({ left: delta, behavior: 'smooth' });
+      };
+
+      prevBtn?.addEventListener('click', () => stepScroll(-1), { signal });
+      nextBtn?.addEventListener('click', () => stepScroll(1), { signal });
+      track.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepScroll(-1);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepScroll(1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            track.scrollTo({ left: 0, behavior: 'smooth' });
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+          }
+        },
+        { signal }
+      );
+      track.addEventListener('scroll', syncNav, { passive: true, signal });
+      window.addEventListener('resize', syncNav, { passive: true, signal });
+      syncNav();
+    });
+  }
+
+  document.addEventListener('astro:page-load', initCarousels);
+</script>

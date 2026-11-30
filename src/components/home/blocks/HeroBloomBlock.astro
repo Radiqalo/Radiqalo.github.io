@@ -1,0 +1,269 @@
+---
+import MeadowImage from '@/components/MeadowImage.astro';
+import AuthorCard from '@/components/AuthorCard.astro';
+import ExpressiveShape from '@/components/ExpressiveShape.astro';
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import QuickThemeSwatches from '../QuickThemeSwatches.astro';
+import type { HeroBloomBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { SITE } from '@/data/site';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<HeroBloomBlockConfig, 'type'> {
+  posts: BlogPost[];
+  categories: { category: string; count: number }[];
+  allTags: { tag: string; count: number }[];
+}
+
+const {
+  posts,
+  categories,
+  allTags,
+  badge = 'Material 3 Expressive',
+  showAuthorCard = true,
+  showStatsCard = true,
+} = Astro.props;
+
+const hasSidebar = showAuthorCard || showStatsCard;
+---
+
+<section
+  class:list={['m3-bloom-hero', { 'm3-bloom-hero--single': !hasSidebar }]}
+  aria-label="欢迎"
+>
+  <div class="m3-hero-main m3-enter" data-morph-trigger>
+    <div class="m3-hero-copy">
+    {badge && (
+      <div class="m3-hero-badge">
+        <span class="m3-hero-dot" aria-hidden="true"></span>
+        <span>{badge}</span>
+      </div>
+    )}
+    <h1 class="m3-display-xl m3-hero-title">
+      让灵感，<br />
+      <span class="m3-hero-highlight">自在生长。</span>
+    </h1>
+    <p class="m3-hero-lead">
+      {SITE.description}
+    </p>
+    <div class="m3-hero-cta">
+      <div class="m3-split-btn" role="group" aria-label={tt('home.ctaBrowse')}>
+        <a href="/blog" class="m3-split-btn__lead">
+          <md-ripple></md-ripple>
+          <span>{tt('home.ctaBrowse')}</span>
+        </a>
+        <a
+          href="/tags"
+          class="m3-split-btn__trail"
+          aria-label={tt('home.ctaTags')}
+          title={tt('home.ctaTags')}
+        >
+          <md-ripple></md-ripple>
+          <MaterialIcon name="sell" size={18} />
+        </a>
+      </div>
+      <md-filled-tonal-button href="/about">
+        <span>{tt('home.authorMore')}</span>
+      </md-filled-tonal-button>
+    </div>
+
+    </div>
+    <div class="m3-hero-art" aria-hidden="true">
+      <div class="m3-art-orbit"></div>
+      <div class="m3-art-sun"><ExpressiveShape shape="scallop" morphTo="Flower" tone="tertiary" appearance="solid" size="100%" /></div>
+      <div class="m3-art-window">
+        <MeadowImage alt="" sizes="(max-width: 700px) 320px, 480px" />
+      </div>
+      <div class="m3-art-sticker">Ideas in bloom <span>✳</span></div>
+      <div class="m3-art-flower"><ExpressiveShape shape="clover" morphTo="auto" tone="tertiary" appearance="solid" size="100%" /></div>
+      <span class="m3-art-caption">A LITTLE SPACE FOR BIG IDEAS</span>
+    </div>
+  </div>
+
+  {hasSidebar && (
+    <div class="m3-hero-side m3-enter m3-enter--delay-1">
+      {showAuthorCard && <AuthorCard variant="bento" />}
+
+      {showStatsCard && (
+        <div class="m3-bloom-card m3-bloom-card--surface">
+          <div class="m3-bloom-card__kicker">{tt('home.quickPalette')}</div>
+          <QuickThemeSwatches />
+          <div class="m3-bloom-stats">
+            <div>
+              <strong>{posts.length}</strong>
+              <span>{tt('home.statPosts')}</span>
+            </div>
+            <div>
+              <strong>{categories.length}</strong>
+              <span>{tt('home.statCategories')}</span>
+            </div>
+            <div>
+              <strong>{allTags.length}</strong>
+              <span>{tt('home.statTags')}</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )}
+</section>
+
+<style>
+  .m3-bloom-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .m3-bloom-hero--single {
+    grid-template-columns: 1fr;
+  }
+
+  .m3-hero-main {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    min-height: 490px;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    overflow: hidden;
+  }
+
+  .m3-hero-copy { position: relative; z-index: 2; min-width: 0; }
+  .m3-hero-art { position: relative; height: 400px; min-width: 0; isolation: isolate; }
+  .m3-art-window { position: absolute; inset: 20px 14% 20px 12%; border-radius: 160px 160px 28px 28px; overflow: hidden; transform: rotate(7deg); border: 8px solid var(--md-sys-color-surface); }
+  .m3-art-window :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 48% center; }
+  .m3-art-orbit { position: absolute; inset: 10% 0; border: 1px solid var(--md-sys-color-primary); border-radius: 50%; transform: rotate(-25deg); opacity: .3; }
+  .m3-art-sun { position: absolute; width: 120px; height: 120px; right: 0; top: 0; z-index: 2; transform: rotate(12deg); }
+  .m3-art-flower { position: absolute; width: 105px; height: 105px; left: 0; bottom: 15px; z-index: 2; transform: rotate(-15deg); }
+  .m3-art-sticker { position: absolute; right: 0; bottom: 60px; z-index: 3; padding: 12px 20px; border-radius: 12px; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); transform: rotate(-10deg); font-size: 1rem; font-weight: 700; }
+  .m3-art-sticker span { margin-left: 12px; color: var(--md-sys-color-tertiary); }
+  .m3-art-caption { position: absolute; bottom: -12px; left: 22%; font-size: .6rem; letter-spacing: .16em; font-weight: 700; }
+
+  .m3-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 1.35rem;
+  }
+
+  .m3-hero-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--md-sys-shape-corner-full);
+    background-color: var(--md-sys-color-tertiary);
+  }
+
+  .m3-hero-title {
+    margin: 0 0 1.15rem;
+    font-size: clamp(2.8rem, 5.8vw, 5.25rem);
+    line-height: 1.15;
+    letter-spacing: -.045em;
+  }
+
+  .m3-hero-highlight {
+    color: var(--md-sys-color-primary);
+    position: relative;
+    display: inline-block;
+    font-weight: 850;
+    font-variation-settings: 'wght' 850, 'opsz' 144;
+    transition: transform 280ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-hero-main:hover .m3-hero-highlight {
+    transform: translateY(-1px);
+  }
+
+  .m3-hero-lead {
+    margin: 0 0 1.85rem;
+    font-size: 1.08rem;
+    color: var(--md-sys-color-on-surface-variant);
+    max-width: 48ch;
+  }
+
+  .m3-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .m3-hero-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .m3-bloom-card {
+    flex: 1;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .m3-bloom-card--surface {
+    border-radius: var(--md-sys-shape-group-outer);
+    background-color: var(--md-sys-color-surface-container);
+  }
+
+  .m3-bloom-card__kicker {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.78;
+  }
+
+  .m3-bloom-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .m3-bloom-stats div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .m3-bloom-stats strong {
+    font-family: var(--md-sys-typescale-display-font);
+    font-optical-sizing: auto;
+    font-size: clamp(1.65rem, 2.5vw, 2.2rem);
+    font-weight: 800;
+    font-variation-settings: 'wght' 800, 'opsz' 96;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .m3-bloom-stats span {
+    font-size: 0.78rem;
+    color: var(--md-sys-color-on-surface-variant);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 700px) {
+    .m3-hero-main { grid-template-columns: 1fr; gap: 1.5rem; }
+    .m3-hero-art { height: 300px; width: min(100%, 360px); margin-inline: auto; }
+    .m3-hero-side { grid-template-columns: 1fr; }
+    .m3-art-sun { width: 90px; height: 90px; }
+    .m3-art-flower { width: 80px; height: 80px; }
+    .m3-bloom-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

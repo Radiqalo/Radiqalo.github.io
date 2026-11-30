@@ -1,0 +1,33 @@
+---
+import PostCard from '@/components/PostCard.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import type { FeaturedPostBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<FeaturedPostBlockConfig, 'type'> {
+  featuredPost?: BlogPost;
+  enableTransition?: boolean;
+}
+
+const {
+  featuredPost,
+  title = tt('home.heroFeatured'),
+  moreHref = '/blog',
+  moreLabel,
+  idPrefix = 'featured',
+  enableTransition = false,
+} = Astro.props;
+---
+
+{featuredPost && (
+  <section class="m3-home-block" aria-label={title}>
+    <SectionHeader title={title} moreHref={moreHref} moreLabel={moreLabel} />
+    <PostCard
+      post={featuredPost}
+      variant="featured"
+      idPrefix={idPrefix}
+      enableTransition={enableTransition}
+    />
+  </section>
+)}

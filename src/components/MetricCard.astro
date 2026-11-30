@@ -1,0 +1,152 @@
+---
+import ExpressiveShape from './ExpressiveShape.astro';
+import MaterialIcon, { type MaterialIconName } from './MaterialIcon.astro';
+import type { ExpressiveShapeInput } from '@/utils/morph';
+
+interface Props {
+  label: string;
+  value: string;
+  unit?: string;
+  hint?: string;
+  icon?: MaterialIconName;
+  shape?: ExpressiveShapeInput;
+  tone?: 'surface' | 'primary' | 'secondary' | 'tertiary';
+}
+
+const {
+  label,
+  value,
+  unit,
+  hint,
+  icon,
+  shape,
+  tone = 'surface',
+} = Astro.props;
+const shapeTone = tone === 'surface' ? 'primary' : tone;
+---
+
+<div class:list={['m3-metric-card', `m3-metric-card--${tone}`]} data-morph-trigger={shape ? '' : undefined}>
+  <div class="m3-metric-card__top">
+    <span class="m3-metric-card__label">{label}</span>
+    {shape ? (
+      <ExpressiveShape
+        shape={shape}
+        morphTo="auto"
+        tone={shapeTone}
+        appearance={tone === 'surface' ? 'container' : 'solid'}
+        size={34}
+      >
+        {icon && <MaterialIcon name={icon} size={16} />}
+      </ExpressiveShape>
+    ) : (
+      icon && (
+        <span class="m3-metric-card__icon" aria-hidden="true">
+          <MaterialIcon name={icon} size={18} />
+        </span>
+      )
+    )}
+  </div>
+  <div class="m3-metric-card__value-row">
+    <span class="m3-metric-card__value">{value}</span>
+    {unit && <span class="m3-metric-card__unit">{unit}</span>}
+  </div>
+  {hint && <div class="m3-metric-card__hint">{hint}</div>}
+</div>
+
+<style>
+  .m3-metric-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1.2rem 1.35rem;
+    border-radius: var(--md-sys-shape-corner-xs);
+    background-color: var(--md-sys-color-surface-container-low);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-metric-card--primary {
+    background-color: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .m3-metric-card--secondary {
+    background-color: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-metric-card--tertiary {
+    background-color: var(--md-sys-color-tertiary-container);
+    color: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .m3-metric-card:hover :global(.m3e-shape__svg) {
+    transform: rotate(12deg) scale(1.08);
+  }
+
+  .m3-metric-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 34px;
+  }
+
+  .m3-metric-card__label {
+    font-family: var(--md-sys-typescale-display-font);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    opacity: 0.82;
+  }
+
+  .m3-metric-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--md-sys-shape-corner-md);
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  .m3-metric-card__value-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.5rem;
+    margin-block: 0.15rem 0.1rem;
+  }
+
+  .m3-metric-card__value {
+    font-family: var(--md-sys-typescale-display-font);
+    font-optical-sizing: auto;
+    font-weight: 800;
+    font-variation-settings: 'wght' 800, 'opsz' 144, 'GRAD' 0;
+    font-size: clamp(2.1rem, 4.2vw, 3.05rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    transition:
+      font-variation-settings 240ms var(--md-sys-motion-spring-fast),
+      transform 260ms var(--md-sys-motion-spring-spatial);
+  }
+
+  .m3-metric-card:hover .m3-metric-card__value {
+    font-variation-settings: 'wght' 800, 'opsz' 144, 'GRAD' 65;
+  }
+
+  .m3-metric-card__unit {
+    font-family: var(--md-sys-typescale-display-font);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    opacity: 0.78;
+  }
+
+  .m3-metric-card__hint {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    opacity: 0.78;
+    margin-top: auto;
+  }
+</style>

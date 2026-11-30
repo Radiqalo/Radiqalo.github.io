@@ -1,0 +1,222 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Avatar from './Avatar.astro';
+import MaterialIcon from './MaterialIcon.astro';
+import SocialIcon from './SocialIcon.astro';
+import TableOfContents from './TableOfContents.astro';
+import { SITE } from '@/data/site';
+import { getPublishedPosts, getAllCategories } from '@/utils/posts';
+
+interface Props {
+  categories?: { category: string; count: number }[];
+  headings?: MarkdownHeading[];
+}
+
+const categories = Astro.props.categories ?? getAllCategories(await getPublishedPosts());
+const headings = Astro.props.headings;
+const hasToc = Boolean(
+  headings?.some((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label')
+);
+const activeCategory = Astro.url.searchParams.get('category');
+const isBlogIndex = Astro.url.pathname.replace(/\/$/, '') === '/blog';
+---
+
+<aside class="m3-sidebar" aria-label="个人信息与文章导航" data-pagefind-ignore="all">
+  <section class="m3-sidebar__panel m3-sidebar__profile" transition:persist="m3-sidebar-profile">
+    <a href="/about" class="m3-sidebar__avatar" aria-label={`关于 ${SITE.author.name}`}>
+      <Avatar src={SITE.author.avatarSrc} alt={SITE.author.avatarAlt} size={96} shape={SITE.author.avatarShape} tone="tertiary" eager />
+    </a>
+    <h2 class="m3-sidebar__name">{SITE.author.name}</h2>
+    {SITE.author.role && <p class="m3-sidebar__role">{SITE.author.role}</p>}
+    {SITE.author.bio && <p class="m3-sidebar__bio">{SITE.author.bio}</p>}
+    <nav class="m3-sidebar__socials" aria-label="社交链接">
+      {SITE.socials.map((social) => (
+        <a
+          href={social.href}
+          class="m3-icon-btn m3-sidebar__social-btn"
+          aria-label={social.label}
+          title={social.label}
+          target={social.href.startsWith('http') ? '_blank' : undefined}
+          rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+          data-astro-reload={social.href === '/rss.xml' ? '' : undefined}
+        >
+          <md-ripple></md-ripple>
+          <SocialIcon name={social.icon} size={18} />
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  {categories.length > 0 && (
+    <nav class="m3-sidebar__panel m3-sidebar__categories-panel" aria-label="文章分类" transition:persist="m3-sidebar-categories">
+      <h2 class="m3-sidebar__heading"><MaterialIcon name="article" size={18} />文章分类</h2>
+      <ul class="m3-sidebar__categories">
+        {categories.map(({ category, count }) => (
+          <li>
+            <a
+              href={`/blog?category=${encodeURIComponent(category)}`}
+              data-sidebar-category={category}
+              aria-current={isBlogIndex && activeCategory === category ? 'page' : undefined}
+            >
+              <span>{category}</span><span class="m3-sidebar__count">{count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  <div class="m3-sidebar__toc" id="m3-sidebar-toc">
+    {hasToc && headings && <TableOfContents headings={headings} variant="sidebar" />}
+  </div>
+</aside>
+
+<style>
+  .m3-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+    font-family: var(--md-sys-typescale-body-font);
+  }
+  .m3-sidebar__categories-panel:not(:has(~ .m3-sidebar__toc .m3-toc)) {
+    position: sticky;
+    top: 5.5rem;
+  }
+  .m3-sidebar__toc {
+    position: sticky;
+    top: 5.5rem;
+    min-width: 0;
+    transition: top var(--md-sys-motion-duration-medium) var(--md-sys-motion-emphasized);
+  }
+  .m3-sidebar__toc:empty {
+    display: none;
+  }
+  :global(html[data-reading-body='true']) .m3-sidebar__toc {
+    top: 1.5rem;
+  }
+  .m3-sidebar__toc :global(.m3-toc) {
+    position: static;
+    animation: m3-sidebar-toc-in 280ms var(--md-sys-motion-emphasized-decel) 40ms backwards;
+  }
+  @keyframes m3-sidebar-toc-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .m3-sidebar__panel { padding: 1.25rem; border-radius: var(--md-sys-shape-group-outer); background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); }
+  .m3-sidebar__profile { text-align: center; }
+  .m3-sidebar__avatar { display: inline-flex; border-radius: var(--md-sys-shape-corner-full); transition: transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial); }
+  .m3-sidebar h2, .m3-sidebar p { margin: 0; }
+  .m3-sidebar__name { margin-top: .75rem !important; font-family: var(--md-sys-typescale-display-font); font-size: 1.5rem; font-weight: 700; line-height: 1.4; }
+  .m3-sidebar__role { margin-top: .25rem !important; font-size: .75rem; line-height: 1.5; color: var(--md-sys-color-on-surface-variant); }
+  .m3-sidebar__bio { margin-top: .75rem !important; font-size: .875rem; line-height: 1.75; color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
+  .m3-sidebar__socials { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: 1rem; }
+  .m3-sidebar a.m3-sidebar__social-btn { background-color: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant); }
+  .m3-sidebar a.m3-sidebar__social-btn:hover { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .m3-sidebar__heading { display: flex; align-items: center; gap: .5rem; font-family: var(--md-sys-typescale-display-font); font-size: 1rem; font-weight: 700; line-height: 1.5; }
+  .m3-sidebar__categories { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-direction: column; gap: var(--md-sys-shape-group-gap); }
+  .m3-sidebar__categories a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 44px; padding: .625rem .75rem; border-radius: var(--md-sys-shape-corner-xs); background: var(--md-sys-color-surface-container); font-size: .875rem; line-height: 1.5; }
+  .m3-sidebar__categories li:first-child a { border-start-start-radius: var(--md-sys-shape-corner-lg); border-start-end-radius: var(--md-sys-shape-corner-lg); }
+  .m3-sidebar__categories li:last-child a { border-end-start-radius: var(--md-sys-shape-corner-lg); border-end-end-radius: var(--md-sys-shape-corner-lg); }
+  .m3-sidebar__count { flex-shrink: 0; color: var(--md-sys-color-on-surface-variant); font-size: .75rem; font-variant-numeric: tabular-nums; }
+  .m3-sidebar a { text-decoration: none; color: inherit; }
+  .m3-sidebar__categories a { transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-emphasized), border-radius var(--md-sys-motion-duration-medium) var(--md-sys-motion-spring-spatial); }
+  .m3-sidebar a:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 3px; }
+  .m3-sidebar__categories a[aria-current='page'] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  @media (max-width: 960px) {
+    .m3-sidebar__categories-panel:not(:has(~ .m3-sidebar__toc .m3-toc)) {
+      position: static;
+    }
+    .m3-sidebar__toc {
+      display: none;
+    }
+  }
+  @media (hover: hover) {
+    .m3-sidebar__avatar:hover { transform: rotate(-4deg) scale(1.04); }
+    .m3-sidebar__categories a:hover { background: var(--md-sys-color-surface-container-highest); border-radius: var(--md-sys-shape-corner-lg); }
+  }
+  .m3-sidebar__categories a:active { background: var(--md-sys-color-secondary-container); }
+  @media (prefers-reduced-motion: reduce) {
+    .m3-sidebar a { transition: none; }
+    .m3-sidebar__avatar:hover { transform: none; }
+  }
+</style>
+
+<script>
+  import { prefersReducedMotion } from '@/utils/motion';
+
+  let sidebarAbort: AbortController | null = null;
+
+  function syncSidebarCategories(): void {
+    const isBlog = window.location.pathname.replace(/\/$/, '') === '/blog';
+    const active = isBlog ? new URLSearchParams(window.location.search).get('category') : null;
+    document.querySelectorAll<HTMLAnchorElement>('[data-sidebar-category]').forEach((link) => {
+      if (active && link.dataset.sidebarCategory === active) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function initSidebar(): void {
+    sidebarAbort?.abort();
+    sidebarAbort = new AbortController();
+    const { signal } = sidebarAbort;
+
+    syncSidebarCategories();
+
+    window.addEventListener('popstate', syncSidebarCategories, { signal });
+
+    // Sync highlight when filter chips on /blog update URL via history.replaceState
+    document.querySelectorAll<HTMLElement>('#m3-blog-list-root [data-filter-value]').forEach((chip) => {
+      chip.addEventListener(
+        'click',
+        () => {
+          queueMicrotask(syncSidebarCategories);
+        },
+        { signal }
+      );
+    });
+
+    // In-page category filtering when already on /blog
+    document.querySelectorAll<HTMLAnchorElement>('[data-sidebar-category]').forEach((link) => {
+      link.addEventListener(
+        'click',
+        (e) => {
+          const isBlog = window.location.pathname.replace(/\/$/, '') === '/blog';
+          const category = link.dataset.sidebarCategory;
+          if (!isBlog || !category) return;
+
+          const chip = Array.from(
+            document.querySelectorAll<HTMLElement & { selected?: boolean }>('#m3-blog-list-root [data-filter-value]')
+          ).find((el) => el.dataset.filterValue === category);
+          if (!chip) return;
+
+          e.preventDefault();
+          const currentCategory = new URLSearchParams(window.location.search).get('category');
+          if (currentCategory !== category) {
+            chip.click();
+          }
+          syncSidebarCategories();
+
+          const blogRoot = document.getElementById('m3-blog-list-root');
+          blogRoot?.scrollIntoView({
+            block: 'start',
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+          });
+        },
+        { signal }
+      );
+    });
+  }
+
+  document.addEventListener('astro:page-load', initSidebar);
+  document.addEventListener('astro:before-swap', () => sidebarAbort?.abort());
+</script>

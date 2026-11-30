@@ -1,0 +1,27 @@
+---
+import small from '@/assets/bloom-meadow-480.webp';
+import medium from '@/assets/bloom-meadow-800.webp';
+import large from '@/assets/bloom-meadow-1280.webp';
+import wide from '@/assets/bloom-meadow-1920.webp';
+
+interface Props {
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+}
+
+const { alt, sizes, priority = false } = Astro.props;
+const srcset = [small, medium, large, wide].map(({ src, width }) => `${src} ${width}w`).join(', ');
+---
+
+<img
+  src={medium.src}
+  srcset={srcset}
+  sizes={sizes}
+  width={medium.width}
+  height={medium.height}
+  alt={alt}
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : undefined}
+  decoding="async"
+/>

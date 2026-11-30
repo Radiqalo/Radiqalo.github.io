@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="108" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7ECFA" />
+      <stop offset="0.55" stop-color="#EAD7F6" />
+      <stop offset="1" stop-color="#FFD8E7" />
+    </linearGradient>
+    <linearGradient id="accent" x1="28" y1="74" x2="92" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#86468C" />
+      <stop offset="1" stop-color="#6750A4" />
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" fill="url(#bg)" />
+  <circle cx="96" cy="24" r="18" fill="#F5CBE4" opacity="0.7" />
+  <circle cx="22" cy="96" r="20" fill="#D9C4F3" opacity="0.65" />
+  <!-- Shoulders -->
+  <path d="M24 120C24 96.8 40.1 82 60 82C79.9 82 96 96.8 96 120H24Z" fill="url(#accent)" />
+  <!-- Collar highlight -->
+  <path d="M47 84L60 95L73 84" stroke="#F7ECFA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Head -->
+  <circle cx="60" cy="52" r="23" fill="#FFF7F4" />
+  <!-- Hair / Beret cap -->
+  <path d="M36 49C36 33.5 46.7 23 61.5 23C75.2 23 85 32.8 85 47C77.5 39.2 66.8 36 55.5 37.5C47.4 38.6 41.2 42.6 36 49Z" fill="#4A2559" />
+  <!-- Expressive glasses -->
+  <rect x="43" y="47" width="14" height="10.5" rx="5" fill="#EAD7F6" stroke="#4A2559" stroke-width="2.6" />
+  <rect x="63" y="47" width="14" height="10.5" rx="5" fill="#EAD7F6" stroke="#4A2559" stroke-width="2.6" />
+  <path d="M57 52H63" stroke="#4A2559" stroke-width="2.6" stroke-linecap="round" />
+  <!-- Smile -->
+  <path d="M54 64C56.8 66.8 63.2 66.8 66 64" stroke="#86468C" stroke-width="2.6" stroke-linecap="round" />
+  <!-- Sparkle -->
+  <path d="M94 34L96.2 40.8L103 43L96.2 45.2L94 52L91.8 45.2L85 43L91.8 40.8L94 34Z" fill="#86468C" opacity="0.85" />
+</svg>

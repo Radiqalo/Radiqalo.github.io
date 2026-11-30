@@ -1,0 +1,48 @@
+---
+import PostList from '@/components/PostList.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import type { PostListBlockConfig } from '../types';
+import type { BlogPost } from '@/utils/posts';
+import { tt } from '@/i18n';
+
+interface Props extends Omit<PostListBlockConfig, 'type'> {
+  posts: BlogPost[];
+  featuredPost?: BlogPost;
+  enableTransition?: boolean;
+}
+
+const {
+  posts,
+  featuredPost,
+  title,
+  moreHref,
+  moreLabel,
+  limit = 4,
+  excludeFeatured = false,
+  category,
+  idPrefix = 'list',
+  enableTransition = false,
+} = Astro.props;
+
+const filtered = posts.filter((p) => {
+  if (excludeFeatured && p.id === featuredPost?.id) return false;
+  if (category && p.data.category !== category) return false;
+  return true;
+});
+
+const listPosts = filtered.slice(0, limit);
+const resolvedTitle = title ?? category ?? tt('home.latest');
+const resolvedMoreHref = moreHref ?? (category ? `/blog?category=${encodeURIComponent(category)}` : '/blog');
+const resolvedMoreLabel = moreLabel ?? (resolvedMoreHref === '/archive' ? tt('nav.archive') : undefined);
+---
+
+{listPosts.length > 0 && (
+  <section class="m3-home-block" aria-label={resolvedTitle}>
+    <SectionHeader title={resolvedTitle} moreHref={resolvedMoreHref} moreLabel={resolvedMoreLabel} />
+    <PostList
+      posts={listPosts}
+      idPrefix={idPrefix}
+      enableTransition={enableTransition}
+    />
+  </section>
+)}

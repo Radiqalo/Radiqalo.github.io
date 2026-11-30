@@ -1,0 +1,42 @@
+---
+import MaterialIcon from '@/components/MaterialIcon.astro';
+import TagList from '@/components/TagList.astro';
+import type { MinimalFooterBlockConfig } from '../types';
+
+interface Props extends Omit<MinimalFooterBlockConfig, 'type'> {
+  allTags: { tag: string; count: number }[];
+}
+
+const {
+  allTags,
+  tagLimit = 8,
+  moreHref = '/blog',
+  moreLabel = '浏览全部文章',
+} = Astro.props;
+
+const tags = allTags.slice(0, tagLimit);
+---
+
+<footer class="m3-minimal-foot">
+  {tags.length > 0 && <TagList tags={tags} elevated={false} ariaLabel="文章标签" />}
+  <md-text-button href={moreHref} trailing-icon>
+    {moreLabel}
+    <MaterialIcon name="arrow_outward" size={18} slot="icon" />
+  </md-text-button>
+</footer>
+
+<style>
+  .m3-minimal-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.5rem;
+  }
+
+  .m3-minimal-foot :global(md-text-button) {
+    --md-text-button-label-text-color: var(--md-sys-color-primary);
+    --md-text-button-icon-color: var(--md-sys-color-primary);
+  }
+</style>

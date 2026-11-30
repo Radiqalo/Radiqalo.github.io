@@ -1,0 +1,119 @@
+---
+interface Props {
+  title: string;
+  step?: string | number;
+  tone?: 'primary' | 'secondary' | 'tertiary';
+}
+
+const { title, step, tone = 'primary' } = Astro.props;
+const hasCustomStep = step !== undefined && step !== null && String(step).length > 0;
+---
+
+<li class:list={['m3-step', `m3-step--${tone}`]}>
+  <div class="m3-step__rail" aria-hidden="true">
+    {hasCustomStep ? (
+      <span class="m3-step__badge">{step}</span>
+    ) : (
+      <span class="m3-step__badge m3-step__badge--auto"></span>
+    )}
+    <span class="m3-step__line"></span>
+  </div>
+  <div class="m3-step__card">
+    <h3 class="m3-step__title">{title}</h3>
+    <div class="m3-step__body">
+      <slot />
+    </div>
+  </div>
+</li>
+
+<style>
+  .m3-step {
+    counter-increment: m3-step;
+    --m3-step-bg: var(--md-sys-color-primary-container);
+    --m3-step-fg: var(--md-sys-color-on-primary-container);
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: stretch;
+  }
+
+  .m3-step--secondary {
+    --m3-step-bg: var(--md-sys-color-secondary-container);
+    --m3-step-fg: var(--md-sys-color-on-secondary-container);
+  }
+
+  .m3-step--tertiary {
+    --m3-step-bg: var(--md-sys-color-tertiary-container);
+    --m3-step-fg: var(--md-sys-color-on-tertiary-container);
+  }
+
+  .m3-step__rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .m3-step__badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--md-sys-shape-corner-pill-xs);
+    background-color: var(--m3-step-bg);
+    color: var(--m3-step-fg);
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 800;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .m3-step__badge--auto::before {
+    content: counter(m3-step, decimal-leading-zero);
+  }
+
+  .m3-step__line {
+    width: 2px;
+    flex: 1;
+    min-height: 12px;
+    border-radius: 1px;
+    background-color: var(--md-sys-color-outline-variant);
+    opacity: 0.7;
+  }
+
+  .m3-step:last-child .m3-step__line {
+    display: none;
+  }
+
+  .m3-step__card {
+    padding: 0.95rem 1.25rem;
+    border-radius: var(--md-sys-shape-corner-lg);
+    background-color: var(--md-sys-color-surface-container-low);
+    margin-bottom: 0.15rem;
+  }
+
+  .m3-step__title {
+    margin: 0 0 0.4rem;
+    font-family: var(--md-sys-typescale-display-font);
+    font-weight: 700;
+    font-size: 1.04rem;
+    line-height: 1.35;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .m3-step__body {
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .m3-step__body :global(*:first-child) {
+    margin-top: 0;
+  }
+
+  .m3-step__body :global(*:last-child) {
+    margin-bottom: 0;
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+interface Props {
+  columns?: 2 | 3 | 4;
+  label?: string;
+}
+
+const { columns = 3, label = '关键指标' } = Astro.props;
+---
+
+<div
+  class:list={['m3-metric-grid', `m3-metric-grid--cols-${columns}`]}
+  role="region"
+  aria-label={label}
+>
+  <slot />
+</div>
+
+<style>
+  .m3-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--md-sys-shape-group-gap);
+    margin: 1.5rem 0;
+    border-radius: var(--md-sys-shape-group-outer);
+    overflow: hidden;
+  }
+
+  .m3-metric-grid--cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .m3-metric-grid--cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (max-width: 780px) {
+    .m3-metric-grid,
+    .m3-metric-grid--cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .m3-metric-grid > :global(.m3-metric-card:last-child:nth-child(odd)) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .m3-metric-grid,
+    .m3-metric-grid--cols-2,
+    .m3-metric-grid--cols-4 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
