@@ -1,8 +1,8 @@
 {
   "source": "../m3e-blog",
   "ref": "main",
-  "syncedCommit": "6dc4705e859d095c3652fa49e1d058ea395fff39",
-  "syncedAt": "2026-11-30T14:21:52.237Z",
+  "syncedCommit": "c5e9c9a2085654c9fbf3f21cbbabdc542404a3d9",
+  "syncedAt": "2026-12-30T14:49:33.417Z",
   "managedFiles": [
     ".gitignore",
     "LICENSE",

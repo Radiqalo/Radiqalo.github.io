@@ -1,7 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import type { I18nKey } from '@/i18n';
 
-export type FriendGroupId = 'design' | 'engineering' | 'community';
+export type FriendGroupId = 'friends' | 'design' | 'engineering' | 'community';
 
 export interface FriendLink {
   name: string;

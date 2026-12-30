@@ -12,8 +12,14 @@ const totalCount = FRIEND_LINKS.length;
 const groupMetaMap = new Map(FRIEND_GROUPS.map((g) => [g.id, g]));
 const filterOptions = FRIEND_GROUPS.map((group) => ({
   value: group.id,
-  label: `${tt(group.labelKey)} (${FRIEND_LINKS.filter((item) => item.group === group.id).length})`,
-}));
+  count: FRIEND_LINKS.filter((item) => item.group === group.id).length,
+  labelKey: group.labelKey,
+}))
+  .filter(({ count }) => count > 0)
+  .map(({ value, count, labelKey }) => ({
+    value,
+    label: `${tt(labelKey)} (${count})`,
+  }));
 ---
 
 <BaseLayout title={tt('friends.title')} description={tt('friends.description')}>

@@ -12,6 +12,7 @@ export type {
 export { defineFriendsConfig } from './friends.types';
 
 export const DEFAULT_FRIEND_GROUPS: FriendGroupMeta[] = [
+  { id: 'friends', labelKey: 'friends.group.friends', tone: 'primary' },
   { id: 'design', labelKey: 'friends.group.design', tone: 'primary' },
   { id: 'engineering', labelKey: 'friends.group.engineering', tone: 'secondary' },
   { id: 'community', labelKey: 'friends.group.community', tone: 'tertiary' },

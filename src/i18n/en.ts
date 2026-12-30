@@ -177,6 +177,7 @@ export const en = {
   'friends.heading': 'Friend Links',
   'friends.filterAria': 'Filter friend links by group',
   'friends.filterAll': 'All ({count})',
+  'friends.group.friends': 'Friends',
   'friends.group.design': 'Design & Craft',
   'friends.group.engineering': 'Engineering',
   'friends.group.community': 'Tools & Community',

@@ -175,6 +175,7 @@ export const zh = {
   'friends.heading': '友情链接',
   'friends.filterAria': '按友链分组筛选',
   'friends.filterAll': '全部 ({count})',
+  'friends.group.friends': '朋友',
   'friends.group.design': '设计与灵感',
   'friends.group.engineering': '工程与开发',
   'friends.group.community': '工具与社区',

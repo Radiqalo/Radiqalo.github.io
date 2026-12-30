@@ -16,4 +16,16 @@ export default defineFriendsConfig({
     //         tags: ['Material'],
     //     },
     // ],
+    links: [
+        {
+            name: 'sadpotato',
+            url: 'https://blog.sadpotato.de5.net',
+            description: 'to be continued...',
+            descriptionEn: 'to be continued...',
+            group: 'friends',
+            avatar: '/avatars/sadpotato.jpg',
+            tags: ['Blog'],
+            tone: 'primary',
+        },
+    ]
 });
